@@ -110,6 +110,22 @@ export const portfolioData = {
       status: "Live"
     },
     {
+      title: "Agamani",
+      slug: "agamani",
+      problemStatement: "A Durga Puja day out in Kolkata means juggling hours-long pandal queues, crowd surges, lunch rushes, Metro timings and getting a whole group home late at night — and there is no open dataset of pandals or bus routes to plan any of it from.",
+      solution: "Built a mobile-first PWA that plans the complete outing — meetup, pandals, a well-timed lunch, a Ganga ghat, an old-Kolkata cabin and a way home for everyone — using a deterministic optimizer instead of an LLM, so every itinerary can be read, tested and explained.",
+      keyFeatures: [
+        "Deterministic itinerary optimizer — no LLM-generated routes",
+        "92 pandals, 487 restaurants, 33 cabins and 18 ghats, each sourced",
+        "Crowd-, queue- and Metro-aware timing for groups",
+        "Return-home routes for every member of the group",
+        "Interactive map built on MapLibre and open map tiles"
+      ],
+      technologies: ["Route Optimization", "Geospatial", "Progressive Web App"],
+      liveUrl: "https://agamani.vercel.app",
+      status: "Live"
+    },
+    {
       title: "Apex Intel",
       slug: "apex-intel",
       problemStatement: "Startup due diligence requires extensive research across markets, competitors, risks, and business viability, making investment analysis time-consuming and fragmented.",
