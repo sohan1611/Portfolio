@@ -6,7 +6,7 @@ import { Section } from "../ui/Section";
 import { Reveal } from "../ui/Reveal";
 import { SectionHeading } from "../ui/SectionHeading";
 import { PdfViewerButton } from "../ui/PdfViewerButton";
-import { ArrowRight, ExternalLink, FileText, Users } from "lucide-react";
+import { ArrowRight, ExternalLink, FileText, Trophy, Users } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 
 export function Projects() {
@@ -39,9 +39,15 @@ export function Projects() {
                         </Link>
                       </h3>
                       {project.team && (
-                        <p className="mb-3 flex items-center gap-1.5 text-xs font-display text-muted-foreground">
+                        <p className={`${project.event ? "mb-1.5" : "mb-3"} flex items-center gap-1.5 text-xs font-display text-muted-foreground`}>
                           <Users className="h-3.5 w-3.5" aria-hidden="true" />
                           Team project · {project.team}
+                        </p>
+                      )}
+                      {project.event && (
+                        <p className="mb-3 flex items-start gap-1.5 text-xs font-display text-primary/90">
+                          <Trophy className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          {project.event}
                         </p>
                       )}
                       <div className="flex flex-wrap gap-2">

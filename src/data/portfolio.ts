@@ -69,9 +69,29 @@ export const portfolioData = {
       status: "Live"
     },
     {
+      title: "NetCoop AI",
+      slug: "netcoop-ai",
+      team: "BloodCoded",
+      event: "Built in 24 hours · Agentic AI Hackathon Grand Finale, Tech Zephyr 4.0 · IIT Bhubaneswar",
+      problemStatement: "Campus network faults — congestion, weak Wi-Fi, failing interfaces, DNS and DHCP outages — surface as overlapping symptoms in telemetry that arrives incomplete, stale and in inconsistent formats, so alerting tools flag every symptom and nobody names the cause.",
+      solution: "Built on-site in 24 hours at the Tech Zephyr 4.0 Grand Finale, IIT Bhubaneswar: specialist agents read the telemetry from different angles, exchange typed messages over a documented protocol, and agree on one evidence-backed root-cause report — or answer insufficient evidence instead of guessing.",
+      keyFeatures: [
+        "Five specialist agents coordinated over a validating message bus",
+        "Interoperable JSON protocol: TASK, FINDING, QUERY, RESPONSE, ERROR",
+        "Weighted confidence scoring with an explicit insufficient-evidence verdict",
+        "Normalises renamed fields, mixed units and legacy schema versions",
+        "524 tests and 16/16 labelled fault scenarios passing"
+      ],
+      technologies: ["Multi-Agent AI", "Network Diagnostics", "Interoperability"],
+      githubUrl: "https://github.com/sohan1611/NetCoop-AI",
+      liveUrl: "https://netcoop-ai.vercel.app",
+      status: "Live"
+    },
+    {
       title: "CogniFlow",
       slug: "cogniflow",
       team: "BloodCoded",
+      event: "Qualifying round · Agentic AI Hackathon, Tech Zephyr 4.0 · IIT Bhubaneswar — earned the team a Grand Finale place",
       problemStatement: "When a student fails the same exercise twice, most AI tutors hand them an easier version of it — but the real gap is often a missing prerequisite, so they fail again for the same invisible reason.",
       solution: "Built an agentic tutor that traces repeated failure to its cause: it walks a prerequisite graph using live Bayesian mastery estimates, reassigns its own objective to the weakest unmastered skill, teaches it, then returns to the original goal.",
       keyFeatures: [
@@ -141,6 +161,17 @@ export const portfolioData = {
     }
   ],
   achievements: [
+    {
+      title: "Agentic AI Hackathon — Tech Zephyr 4.0",
+      issuer: "IIT Bhubaneswar",
+      programType: "Certificate of Merit · 24-hour Grand Finale",
+      status: "Completed",
+      certificateFile: "/certificates/techzephyr-iit-bhubaneswar-agentic-ai-hackathon-certificate.jpg",
+      certificateWidth: 2329,
+      certificateHeight: 1779,
+      showViewButton: true,
+      showDownloadButton: true,
+    },
     {
       title: "Machine Learning & Agentic AI",
       issuer: "E&ICT Academy, IIT Roorkee",

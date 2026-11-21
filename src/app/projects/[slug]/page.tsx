@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink, FileText, Users } from "lucide-react";
+import { ArrowLeft, ExternalLink, FileText, Trophy, Users } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 
 import { portfolioData } from "@/data/portfolio";
@@ -141,6 +141,12 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                   <p className="flex items-center gap-1.5 text-xs font-display text-muted-foreground">
                     <Users className="h-3.5 w-3.5" aria-hidden="true" />
                     Team project · {project.team}
+                  </p>
+                )}
+                {project.event && (
+                  <p className="flex items-start gap-1.5 text-xs font-display text-primary/90">
+                    <Trophy className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    {project.event}
                   </p>
                 )}
               </div>
