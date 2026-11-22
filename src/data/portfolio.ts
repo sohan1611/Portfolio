@@ -156,6 +156,7 @@ export const portfolioData = {
       ],
       technologies: ["Financial Forensics", "Risk Detection", "AI Analysis"],
       githubUrl: "https://github.com/sohan1611/SentinelIQ",
+      liveUrl: "https://frontend-mocha-three-o2mz4ia300.vercel.app",
       status: "In Progress"
     },
     {
