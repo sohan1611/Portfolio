@@ -9,6 +9,13 @@ import { createPortal } from "react-dom";
 import { Reveal } from "../ui/Reveal";
 import { SectionHeading } from "../ui/SectionHeading";
 
+interface CertificateVersion {
+  label?: string;
+  file: string;
+  width?: number;
+  height?: number;
+}
+
 interface Certificate {
   title: string;
   issuer: string;
@@ -19,12 +26,26 @@ interface Certificate {
   certificateFile: string | null;
   certificateWidth?: number;
   certificateHeight?: number;
+  versions?: CertificateVersion[];
   showViewButton: boolean;
   showDownloadButton: boolean;
 }
 
+interface SelectedCertificate extends CertificateVersion {
+  title: string;
+  issuer: string;
+}
+
+// A certificate can come in more than one form (e.g. a physical copy and a QR-verified
+// digital one). Single-file certificates are treated as one unlabelled version.
+function getVersions(cert: Certificate): CertificateVersion[] {
+  if (cert.versions?.length) return cert.versions;
+  if (!cert.certificateFile) return [];
+  return [{ file: cert.certificateFile, width: cert.certificateWidth, height: cert.certificateHeight }];
+}
+
 export function Achievements() {
-  const [selectedCert, setSelectedCert] = useState<Certificate | null>(null);
+  const [selectedCert, setSelectedCert] = useState<SelectedCertificate | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -161,29 +182,38 @@ export function Achievements() {
               </div>
 
               {item.status === "Completed" && item.showViewButton && (
-                <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-                  <button
-                    type="button"
-                    onClick={(event) => {
-                      triggerRef.current = event.currentTarget;
-                      setSelectedCert(item as Certificate);
-                    }}
-                    className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 text-sm font-display font-medium text-primary-foreground transition-all duration-200 hover:bg-primary/90 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    aria-label={`View ${item.title} certificate`}
-                  >
-                    <Eye className="mr-2 h-4 w-4" /> View Certificate
-                  </button>
-                  
-                  {item.showDownloadButton && item.certificateFile && (
-                    <a
-                      href={item.certificateFile}
-                      download
-                      className="inline-flex h-10 items-center justify-center rounded-md border border-primary px-4 text-sm font-display font-medium text-primary transition-all duration-200 hover:bg-primary/10 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      aria-label={`Download ${item.title} certificate`}
-                    >
-                      <Download className="mr-2 h-4 w-4" /> Download Certificate
-                    </a>
-                  )}
+                <div className="flex flex-col gap-3 shrink-0">
+                  {getVersions(item as Certificate).map((version) => {
+                    const labelled = version.label ? `${version.label} ` : "";
+                    return (
+                      <div key={version.file} className="flex flex-col sm:flex-row gap-3">
+                        <button
+                          type="button"
+                          onClick={(event) => {
+                            triggerRef.current = event.currentTarget;
+                            setSelectedCert({ ...version, title: item.title, issuer: item.issuer });
+                          }}
+                          className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 text-sm font-display font-medium text-primary-foreground transition-all duration-200 hover:bg-primary/90 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-w-[11rem]"
+                          aria-label={`View ${item.title} ${labelled.toLowerCase()}certificate`}
+                        >
+                          <Eye className="mr-2 h-4 w-4" />
+                          {version.label ? `View ${version.label}` : "View Certificate"}
+                        </button>
+
+                        {item.showDownloadButton && (
+                          <a
+                            href={version.file}
+                            download
+                            className="inline-flex h-10 items-center justify-center rounded-md border border-primary px-4 text-sm font-display font-medium text-primary transition-all duration-200 hover:bg-primary/10 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            aria-label={`Download ${item.title} ${labelled.toLowerCase()}certificate`}
+                          >
+                            <Download className="mr-2 h-4 w-4" />
+                            {version.label ? "Download" : "Download Certificate"}
+                          </a>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               )}
               </div>
@@ -193,7 +223,7 @@ export function Achievements() {
       </div>
 
       {/* Accessible Certificate Modal */}
-      {selectedCert && selectedCert.certificateFile && typeof document !== 'undefined' && createPortal(
+      {selectedCert && typeof document !== 'undefined' && createPortal(
         <div 
           className="fixed inset-0 z-50 flex items-center justify-center bg-background/90 backdrop-blur-sm p-4"
           role="dialog"
@@ -209,6 +239,9 @@ export function Achievements() {
             <div className="flex items-center justify-between">
               <h2 id="modal-title" className="text-lg font-semibold text-foreground">
                 {selectedCert.title} – {selectedCert.issuer}
+                {selectedCert.label && (
+                  <span className="text-muted-foreground font-normal"> · {selectedCert.label}</span>
+                )}
               </h2>
               <button
                 ref={closeBtnRef}
@@ -222,10 +255,10 @@ export function Achievements() {
             
             <div className="w-full bg-muted/50 rounded-lg overflow-hidden flex items-center justify-center">
               {renderCertificateViewer(
-                selectedCert.certificateFile,
-                selectedCert.title,
-                selectedCert.certificateWidth,
-                selectedCert.certificateHeight,
+                selectedCert.file,
+                selectedCert.label ? `${selectedCert.title} (${selectedCert.label})` : selectedCert.title,
+                selectedCert.width,
+                selectedCert.height,
               )}
             </div>
           </div>
