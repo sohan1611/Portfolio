@@ -43,3 +43,6 @@ services:
       - path: /projects/*/opengraph-image
         name: Content-Type
         value: image/png
+      - path: /manifest.webmanifest
+        name: Content-Type
+        value: application/manifest+json
