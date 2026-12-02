@@ -1,8 +1,9 @@
 # Portfolio — Project Rules
 
 Personal portfolio for Sohan Mandal. Next.js App Router, built as a static export and served as a **Render static site** from `main`
-(config in `render.yaml`; moved off Vercel 2026-12-02). The domain is still registered at Vercel
-and its DNS is managed there.
+(config in `render.yaml`; moved off Vercel 2026-12-02). The domain is still registered at Vercel;
+its DNS is on Cloudflare (free plan): apex `A` → `216.24.57.1`, `www` `CNAME` →
+`sohan-portfolio-4utr.onrender.com`, both DNS-only (grey cloud) so Render can issue TLS.
 Live at **https://sohan16.com** (`personal.siteUrl` in `src/data/portfolio.ts` is the single
 source of truth — metadata, JSON-LD, sitemap and robots all derive from it).
 

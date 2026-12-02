@@ -43,7 +43,7 @@ differ in exactly the area that already caused one shipped bug (see §5).
 
 - **Next.js 16** App Router, Turbopack, **React 19**, **TypeScript**, **Tailwind v4**.
 - Static export (`output: "export"`, `trailingSlash: true`) served as a Render static site
-  from `main` via `render.yaml`. Live at **https://sohan16.com** (domain + DNS stay at Vercel).
+  from `main` via `render.yaml`. Live at **https://sohan16.com** (domain registered at Vercel, DNS on Cloudflare, DNS-only records).
 - Routes: `/` plus four prerendered project pages at `/projects/<slug>` via
   `generateStaticParams`. There is no ISR: the GitHub Activity section is fetched once at
   build time and refreshes on each deploy. Response headers live in `render.yaml`, not
