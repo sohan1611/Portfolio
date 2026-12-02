@@ -28,11 +28,11 @@ const FALLBACK_DESCRIPTIONS: Record<string, string> = {
   "sentineliq": "Institutional-grade financial forensics engine to detect potential fraud, inconsistencies, and governance risks.",
 };
 
-// Optional. Render's build machines share IP addresses, and GitHub allows only 60
+// Optional. Hosted build machines share IP addresses, and GitHub allows only 60
 // unauthenticated API requests per hour per IP, so a build can occasionally be rate-limited
 // and fall back to GitHubFallback. Setting GITHUB_TOKEN (a fine-grained token with no extra
-// permissions is enough for public data) in the Render service's environment lifts that to
-// 5,000 per hour. It is read at build time only and never reaches the browser.
+// permissions is enough for public data) as a build variable on the Cloudflare Worker
+// (Settings > Build > Variables and secrets) lifts that to 5,000 per hour. It is read at build time only and never reaches the browser.
 const GITHUB_HEADERS: HeadersInit = {
   Accept: "application/vnd.github+json",
   ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}),

@@ -42,14 +42,16 @@ differ in exactly the area that already caused one shipped bug (see §5).
 ## 3. Architecture
 
 - **Next.js 16** App Router, Turbopack, **React 19**, **TypeScript**, **Tailwind v4**.
-- Static export (`output: "export"`, `trailingSlash: true`) served as a Render static site
-  from `main` via `render.yaml`. Live at **https://sohan16.com** (domain registered at Vercel, DNS on Cloudflare, DNS-only records).
+- Static export (`output: "export"`, `trailingSlash: true`) served from Cloudflare Workers
+  static assets (Worker `sohan-portfolio`, `wrangler.jsonc`), built by Workers Builds on push
+  to `main`. Live at **https://sohan16.com** (domain registered at Vercel, DNS on Cloudflare;
+  `www` redirects to the apex).
 - Routes: `/` plus four prerendered project pages at `/projects/<slug>` via
   `generateStaticParams`. There is no ISR: the GitHub Activity section is fetched once at
-  build time and refreshes on each deploy. Response headers live in `render.yaml`, not
+  build time and refreshes on each deploy. Response headers live in `public/_headers`, not
   `next.config.ts`.
 - No image optimizer on a static export: commit photos at most 2048px wide and compressed.
-  An optional `GITHUB_TOKEN` env var on the Render service lifts GitHub's anonymous rate limit
+  An optional `GITHUB_TOKEN` build variable on the Worker lifts GitHub's anonymous rate limit
   for the build-time GitHub Activity fetch.
 - **All content lives in `src/data/portfolio.ts`.** Edit that file, never hardcode copy into
   section components. `personal.siteUrl` is the single source of truth for the domain —
@@ -109,7 +111,7 @@ git log --all --format="%an|%ae|%cn|%ce" | sort -u
 
 - [ ] `git status -sb` clean, and `git log origin/main -1` matches local `HEAD` — unpushed
       commits do not travel
-- [ ] Render deploy for that commit is green
+- [ ] Cloudflare Workers Builds deploy for that commit is green
 - [ ] Nothing to salvage from `.next/`, `.vercel/`, `node_modules/`, `.claude/` — all ignored
       and all regenerate
 - [ ] Agent memory is machine-local and does **not** follow the repo. Claude's lives under
@@ -120,7 +122,7 @@ git log --all --format="%an|%ae|%cn|%ce" | sort -u
 
 - [ ] Set git identity (above) and run the verify command
 - [ ] `git clone` → `npm install` → `npm run lint` → `npm run build`, all clean
-- [ ] Nothing to link for deploys — pushing to `main` redeploys the Render static site.
+- [ ] Nothing to link for deploys — pushing to `main` redeploys the Cloudflare Worker.
 - [ ] Re-authenticate each agent's CLI — that auth is machine-local and is not in the repo
 - [ ] Confirm both entry docs are picked up: Codex reads `AGENTS.md`, Claude reads `CLAUDE.md`
 

@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
-// Static export: `next build` writes a plain HTML/CSS/JS site to `out/`, which Render serves
-// as a static site. Response headers live in `render.yaml`, because `headers()` is not
-// applied to an exported build.
+// Static export: `next build` writes a plain HTML/CSS/JS site to `out/`, which Cloudflare
+// serves as Workers static assets (see wrangler.jsonc). Response headers live in
+// `public/_headers`, because `headers()` is not applied to an exported build.
 const nextConfig: NextConfig = {
   output: "export",
   // Each route becomes `<route>/index.html`, so `/projects/<slug>/` is a directory holding both

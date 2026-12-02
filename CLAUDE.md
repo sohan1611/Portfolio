@@ -1,9 +1,10 @@
 # Portfolio — Project Rules
 
-Personal portfolio for Sohan Mandal. Next.js App Router, built as a static export and served as a **Render static site** from `main`
-(config in `render.yaml`; moved off Vercel 2026-12-02). The domain is still registered at Vercel;
-its DNS is on Cloudflare (free plan): apex `A` → `216.24.57.1`, `www` `CNAME` →
-`sohan-portfolio-4utr.onrender.com`, both DNS-only (grey cloud) so Render can issue TLS.
+Personal portfolio for Sohan Mandal. Next.js App Router, built as a static export and served
+from **Cloudflare Workers static assets** (Worker `sohan-portfolio`, config in `wrangler.jsonc`)
+from `main`. Moved off Vercel, then briefly Render, on 2026-12-02/03. The domain is still
+registered at Vercel; its DNS is on Cloudflare: `sohan16.com` and `www.sohan16.com` are Worker
+custom domains, and a Redirect Rule sends `www` to the apex. "Always Use HTTPS" is on.
 Live at **https://sohan16.com** (`personal.siteUrl` in `src/data/portfolio.ts` is the single
 source of truth — metadata, JSON-LD, sitemap and robots all derive from it).
 
@@ -84,13 +85,15 @@ Expected: `sohan1611|sohanmandal1611@gmail.com|sohan1611|sohanmandal1611@gmail.c
 
 ### 2. Deploys — nothing local needed
 
-Pushing to `main` redeploys the Render static site `sohan-portfolio` through its Blueprint
-(`render.yaml`). Response headers are set there too: `next.config.ts` uses `output: "export"`,
+Pushing to `main` redeploys through Cloudflare Workers Builds (`npm run build`, then
+`npx wrangler deploy`). The Worker has no script, so every request is a free static-asset
+request: do not add `main`, `run_worker_first` or Workers Cache. Response headers live in
+`public/_headers`, which Next copies into `out/`. `next.config.ts` uses `output: "export"`,
 so `headers()`, ISR/`revalidate`, image optimization and middleware are unavailable. Metadata
 routes (`robots`, `sitemap`, `icon`, OG images) need `export const dynamic = "force-static"`.
 Images are served as committed (no optimizer): keep photos at most 2048px wide and compressed.
-GitHub Activity is fetched at build time; an optional `GITHUB_TOKEN` env var on the Render
-service avoids GitHub's anonymous rate limit on shared build IPs.
+GitHub Activity is fetched at build time; an optional `GITHUB_TOKEN` build variable on the
+Worker avoids GitHub's anonymous rate limit on shared build IPs.
 
 ### First run
 
@@ -99,5 +102,5 @@ npm install
 npm run dev
 ```
 
-Render builds on Node 24 (`NODE_VERSION` in `render.yaml`). `.claude/`, `.next/`, `node_modules/` and `next-env.d.ts` are
+Cloudflare builds on Node 24 (`.node-version`). `.claude/`, `.next/`, `node_modules/` and `next-env.d.ts` are
 ignored and regenerate on their own — do not copy them across.
