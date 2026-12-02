@@ -119,8 +119,8 @@ export function Achievements() {
       <Image
         src={fileUrl}
         alt={`${title} Certificate`}
-        width={width ?? 3509}
-        height={height ?? 2712}
+        width={width ?? 2048}
+        height={height ?? 1583}
         sizes="(max-width: 1024px) 100vw, 1024px"
         className="w-full h-auto max-h-[75vh] object-contain rounded-md"
       />

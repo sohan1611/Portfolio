@@ -48,6 +48,9 @@ differ in exactly the area that already caused one shipped bug (see §5).
   `generateStaticParams`. There is no ISR: the GitHub Activity section is fetched once at
   build time and refreshes on each deploy. Response headers live in `render.yaml`, not
   `next.config.ts`.
+- No image optimizer on a static export: commit photos at most 2048px wide and compressed.
+  An optional `GITHUB_TOKEN` env var on the Render service lifts GitHub's anonymous rate limit
+  for the build-time GitHub Activity fetch.
 - **All content lives in `src/data/portfolio.ts`.** Edit that file, never hardcode copy into
   section components. `personal.siteUrl` is the single source of truth for the domain —
   metadata, JSON-LD, sitemap and robots all derive from it.

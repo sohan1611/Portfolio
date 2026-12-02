@@ -28,16 +28,26 @@ const FALLBACK_DESCRIPTIONS: Record<string, string> = {
   "sentineliq": "Institutional-grade financial forensics engine to detect potential fraud, inconsistencies, and governance risks.",
 };
 
+// Optional. Render's build machines share IP addresses, and GitHub allows only 60
+// unauthenticated API requests per hour per IP, so a build can occasionally be rate-limited
+// and fall back to GitHubFallback. Setting GITHUB_TOKEN (a fine-grained token with no extra
+// permissions is enough for public data) in the Render service's environment lifts that to
+// 5,000 per hour. It is read at build time only and never reaches the browser.
+const GITHUB_HEADERS: HeadersInit = {
+  Accept: "application/vnd.github+json",
+  ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}),
+};
+
 async function getGitHubData() {
   try {
     const username = "sohan1611";
     const [userRes, reposRes] = await Promise.all([
-      fetch(`https://api.github.com/users/${username}`),
-      fetch(`https://api.github.com/users/${username}/repos?sort=updated&per_page=${RECENT_REPO_COUNT + EXCLUDED_REPOS.length}`)
+      fetch(`https://api.github.com/users/${username}`, { headers: GITHUB_HEADERS }),
+      fetch(`https://api.github.com/users/${username}/repos?sort=updated&per_page=${RECENT_REPO_COUNT + EXCLUDED_REPOS.length}`, { headers: GITHUB_HEADERS })
     ]);
 
     if (!userRes.ok || !reposRes.ok) {
-      console.error("GitHub API rate limit or error.");
+      console.error(`GitHub API request failed (user ${userRes.status}, repos ${reposRes.status}); rendering the fallback card.`);
       return null;
     }
 

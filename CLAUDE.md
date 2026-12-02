@@ -88,6 +88,9 @@ Pushing to `main` redeploys the Render static site `sohan-portfolio` through its
 (`render.yaml`). Response headers are set there too: `next.config.ts` uses `output: "export"`,
 so `headers()`, ISR/`revalidate`, image optimization and middleware are unavailable. Metadata
 routes (`robots`, `sitemap`, `icon`, OG images) need `export const dynamic = "force-static"`.
+Images are served as committed (no optimizer): keep photos at most 2048px wide and compressed.
+GitHub Activity is fetched at build time; an optional `GITHUB_TOKEN` env var on the Render
+service avoids GitHub's anonymous rate limit on shared build IPs.
 
 ### First run
 
