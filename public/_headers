@@ -1,0 +1,24 @@
+# Response headers for the Cloudflare static-assets deployment (see wrangler.jsonc).
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: frame-ancestors 'self'
+  Strict-Transport-Security: max-age=63072000
+
+# Build output under /_next/static is content-hashed, so a changed file always gets a new
+# URL and the old one can be cached for a year.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Next exports these generated images and the manifest without a usable file extension.
+/icon
+  Content-Type: image/png
+/apple-icon
+  Content-Type: image/png
+/opengraph-image
+  Content-Type: image/png
+/projects/:slug/opengraph-image
+  Content-Type: image/png
+/manifest.webmanifest
+  Content-Type: application/manifest+json

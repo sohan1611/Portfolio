@@ -1,0 +1,20 @@
+// Cloudflare Workers static-assets deployment. `next build` writes a static export to `out/`;
+// this Worker has no script (`main`), so every request is served as a static asset, which
+// Cloudflare does not bill or count against Workers request limits. Do not add `main`,
+// `run_worker_first` or Workers Cache here without accepting that requests become billable.
+// Response headers live in `public/_headers`, which Next copies into `out/`.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "sohan-portfolio",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    // Routes are exported as `<route>/index.html` (trailingSlash: true); `/projects/x`
+    // redirects to `/projects/x/`.
+    "html_handling": "auto-trailing-slash",
+    // Unknown paths get the exported 404 page with a real 404 status.
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": true,
+  "preview_urls": false
+}
