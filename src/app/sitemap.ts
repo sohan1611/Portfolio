@@ -1,17 +1,20 @@
 import { MetadataRoute } from 'next';
 import { portfolioData } from '@/data/portfolio';
 
+// Rendered once at build time for the static export.
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const changeFrequency = 'monthly' as const;
 
   return [
     {
-      url: portfolioData.personal.siteUrl,
+      url: `${portfolioData.personal.siteUrl}/`,
       changeFrequency,
       priority: 1,
     },
     ...portfolioData.projects.map((project) => ({
-      url: `${portfolioData.personal.siteUrl}/projects/${project.slug}`,
+      url: `${portfolioData.personal.siteUrl}/projects/${project.slug}/`,
       changeFrequency,
       priority: 0.7,
     })),

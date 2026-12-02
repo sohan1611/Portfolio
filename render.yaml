@@ -1,0 +1,45 @@
+# Render Blueprint for the portfolio. `next build` writes a static export to `out/`, which
+# Render serves from its CDN. Pushing to `main` redeploys.
+services:
+  - type: web
+    runtime: static
+    name: sohan-portfolio
+    branch: main
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./out
+    pullRequestPreviewsEnabled: false
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+    domains:
+      - sohan16.com
+      - www.sohan16.com
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=()
+      - path: /*
+        name: Content-Security-Policy
+        value: frame-ancestors 'self'
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=63072000
+      # Next exports these generated images without a file extension.
+      - path: /icon
+        name: Content-Type
+        value: image/png
+      - path: /apple-icon
+        name: Content-Type
+        value: image/png
+      - path: /opengraph-image
+        name: Content-Type
+        value: image/png
+      - path: /projects/*/opengraph-image
+        name: Content-Type
+        value: image/png

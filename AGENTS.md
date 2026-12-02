@@ -42,13 +42,12 @@ differ in exactly the area that already caused one shipped bug (see §5).
 ## 3. Architecture
 
 - **Next.js 16** App Router, Turbopack, **React 19**, **TypeScript**, **Tailwind v4**.
-- Deployed to Vercel from `main`. Live at **https://sohan16.com**.
+- Static export (`output: "export"`, `trailingSlash: true`) served as a Render static site
+  from `main` via `render.yaml`. Live at **https://sohan16.com** (domain + DNS stay at Vercel).
 - Routes: `/` plus four prerendered project pages at `/projects/<slug>` via
-  `generateStaticParams`. `/` declares `export const revalidate = 3600` in `page.tsx`.
-  **Keep that export.** Before it existed the 1h window came only from GitHubActivity's
-  `fetch(..., { next: { revalidate: 3600 } })` calls — a route's window is the minimum of
-  its own value and every fetch inside it, so a component's fetch options silently governed
-  the whole page.
+  `generateStaticParams`. There is no ISR: the GitHub Activity section is fetched once at
+  build time and refreshes on each deploy. Response headers live in `render.yaml`, not
+  `next.config.ts`.
 - **All content lives in `src/data/portfolio.ts`.** Edit that file, never hardcode copy into
   section components. `personal.siteUrl` is the single source of truth for the domain —
   metadata, JSON-LD, sitemap and robots all derive from it.
@@ -107,7 +106,7 @@ git log --all --format="%an|%ae|%cn|%ce" | sort -u
 
 - [ ] `git status -sb` clean, and `git log origin/main -1` matches local `HEAD` — unpushed
       commits do not travel
-- [ ] Vercel deploy for that commit is green
+- [ ] Render deploy for that commit is green
 - [ ] Nothing to salvage from `.next/`, `.vercel/`, `node_modules/`, `.claude/` — all ignored
       and all regenerate
 - [ ] Agent memory is machine-local and does **not** follow the repo. Claude's lives under
@@ -118,8 +117,7 @@ git log --all --format="%an|%ae|%cn|%ce" | sort -u
 
 - [ ] Set git identity (above) and run the verify command
 - [ ] `git clone` → `npm install` → `npm run lint` → `npm run build`, all clean
-- [ ] `vercel link` → `sohan-portfolio`, only if you want CLI deploys. Pushing to `main`
-      deploys through the GitHub integration without it.
+- [ ] Nothing to link for deploys — pushing to `main` redeploys the Render static site.
 - [ ] Re-authenticate each agent's CLI — that auth is machine-local and is not in the repo
 - [ ] Confirm both entry docs are picked up: Codex reads `AGENTS.md`, Claude reads `CLAUDE.md`
 
@@ -294,7 +292,7 @@ unprompted.
 
   A real `script-src` needs a nonce for Next's inline bootstrap and for the JSON-LD block.
   Supplying a nonce requires middleware, and middleware makes the route dynamic — `/` is
-  currently statically prerendered with `revalidate: 3600` (§3). That is a concrete cost for
+  a static export (§3), and middleware cannot run there at all. That is a concrete cost for
   no concrete gain here: the site has no user input, no auth, no forms and no third-party
   scripts, so the injection surface a `script-src` defends is empty. `frame-ancestors`
   already covers the clickjacking case that does apply.

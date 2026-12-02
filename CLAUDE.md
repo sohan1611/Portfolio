@@ -1,6 +1,8 @@
 # Portfolio — Project Rules
 
-Personal portfolio for Sohan Mandal. Next.js App Router, deployed to Vercel from `main`.
+Personal portfolio for Sohan Mandal. Next.js App Router, built as a static export and served as a **Render static site** from `main`
+(config in `render.yaml`; moved off Vercel 2026-12-02). The domain is still registered at Vercel
+and its DNS is managed there.
 Live at **https://sohan16.com** (`personal.siteUrl` in `src/data/portfolio.ts` is the single
 source of truth — metadata, JSON-LD, sitemap and robots all derive from it).
 
@@ -79,10 +81,12 @@ git log --all --format="%an|%ae|%cn|%ce" | sort -u
 
 Expected: `sohan1611|sohanmandal1611@gmail.com|sohan1611|sohanmandal1611@gmail.com`
 
-### 2. Vercel link — only for CLI deploys
+### 2. Deploys — nothing local needed
 
-`.vercel/` is ignored. Pushing to `main` deploys through the GitHub integration and needs
-nothing local. Run `vercel link` and pick `sohan-portfolio` only if you want the `vercel` CLI.
+Pushing to `main` redeploys the Render static site `sohan-portfolio` through its Blueprint
+(`render.yaml`). Response headers are set there too: `next.config.ts` uses `output: "export"`,
+so `headers()`, ISR/`revalidate`, image optimization and middleware are unavailable. Metadata
+routes (`robots`, `sitemap`, `icon`, OG images) need `export const dynamic = "force-static"`.
 
 ### First run
 
@@ -91,5 +95,5 @@ npm install
 npm run dev
 ```
 
-Vercel builds on Node 24.x. `.claude/`, `.next/`, `node_modules/` and `next-env.d.ts` are
+Render builds on Node 24 (`NODE_VERSION` in `render.yaml`). `.claude/`, `.next/`, `node_modules/` and `next-env.d.ts` are
 ignored and regenerate on their own — do not copy them across.

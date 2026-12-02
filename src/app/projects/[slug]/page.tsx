@@ -76,7 +76,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     notFound();
   }
 
-  const canonicalUrl = `${portfolioData.personal.siteUrl}/projects/${project.slug}`;
+  const canonicalUrl = `${portfolioData.personal.siteUrl}/projects/${project.slug}/`;
 
   const projectJsonLd = {
     "@context": "https://schema.org",

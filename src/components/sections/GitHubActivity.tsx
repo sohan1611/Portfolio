@@ -32,8 +32,8 @@ async function getGitHubData() {
   try {
     const username = "sohan1611";
     const [userRes, reposRes] = await Promise.all([
-      fetch(`https://api.github.com/users/${username}`, { next: { revalidate: 3600 } }),
-      fetch(`https://api.github.com/users/${username}/repos?sort=updated&per_page=${RECENT_REPO_COUNT + EXCLUDED_REPOS.length}`, { next: { revalidate: 3600 } })
+      fetch(`https://api.github.com/users/${username}`),
+      fetch(`https://api.github.com/users/${username}/repos?sort=updated&per_page=${RECENT_REPO_COUNT + EXCLUDED_REPOS.length}`)
     ]);
 
     if (!userRes.ok || !reposRes.ok) {
@@ -44,8 +44,8 @@ async function getGitHubData() {
     const user = await userRes.json();
     const repos = await reposRes.json();
 
-    // The API already returns these sorted by most recently updated, so the
-    // section stays current on its own as repositories are pushed to.
+    // The API already returns these sorted by most recently updated. The site is a static
+    // export, so this snapshot is taken at build time and refreshes on every deploy.
     const recentRepos = repos
       .filter((repo: GitHubRepo) => !EXCLUDED_REPOS.includes(repo.name.toLowerCase()))
       .slice(0, RECENT_REPO_COUNT)
@@ -82,9 +82,8 @@ function GitHubFallback() {
   );
 }
 
-// Rendered directly rather than behind <Suspense>. The page is statically
-// prerendered with an hourly revalidate, so the data is already resolved at
-// build time and a streaming boundary only risks the fallback being left in
+// Rendered directly rather than behind <Suspense>. The page is a static export,
+// so the data is already resolved at build time and a streaming boundary only risks the fallback being left in
 // place if the client-side reveal never runs.
 export async function GitHubActivity() {
   const data = await getGitHubData();

@@ -1,27 +1,18 @@
 import type { NextConfig } from "next";
 
+// Static export: `next build` writes a plain HTML/CSS/JS site to `out/`, which Render serves
+// as a static site. Response headers live in `render.yaml`, because `headers()` is not
+// applied to an exported build.
 const nextConfig: NextConfig = {
+  output: "export",
+  // Each route becomes `<route>/index.html`, so `/projects/<slug>/` is a directory holding both
+  // the page and its `opengraph-image`, with no `<slug>.html` beside a `<slug>/` folder.
+  trailingSlash: true,
   poweredByHeader: false,
   reactStrictMode: true,
   images: {
-    formats: ["image/avif", "image/webp"],
-  },
-  async headers() {
-    return [
-      {
-        source: "/(.*)",
-        headers: [
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          {
-            key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=()",
-          },
-          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
-          { key: "Strict-Transport-Security", value: "max-age=63072000" },
-        ],
-      },
-    ];
+    // There is no image-optimization server behind a static export.
+    unoptimized: true,
   },
 };
 
