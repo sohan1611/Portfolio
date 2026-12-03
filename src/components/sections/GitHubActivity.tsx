@@ -10,10 +10,12 @@ interface GitHubRepo {
   html_url: string;
   description: string | null;
   language: string | null;
-  updated_at: string;
+  // Time of the last push to any branch. GitHub's `updated_at` is not used: it only moves when
+  // repository metadata changes (description, topics, stars), so it lags behind real commits.
+  pushed_at: string;
 }
 
-// How many of the most recently updated repositories to surface.
+// How many of the most recently pushed-to repositories to surface.
 const RECENT_REPO_COUNT = 4;
 
 // The portfolio's own repository would otherwise dominate this list as it is worked on most often.
@@ -43,7 +45,7 @@ async function getGitHubData() {
     const username = "sohan1611";
     const [userRes, reposRes] = await Promise.all([
       fetch(`https://api.github.com/users/${username}`, { headers: GITHUB_HEADERS }),
-      fetch(`https://api.github.com/users/${username}/repos?sort=updated&per_page=${RECENT_REPO_COUNT + EXCLUDED_REPOS.length}`, { headers: GITHUB_HEADERS })
+      fetch(`https://api.github.com/users/${username}/repos?sort=pushed&per_page=${RECENT_REPO_COUNT + EXCLUDED_REPOS.length}`, { headers: GITHUB_HEADERS })
     ]);
 
     if (!userRes.ok || !reposRes.ok) {
@@ -54,7 +56,7 @@ async function getGitHubData() {
     const user = await userRes.json();
     const repos = await reposRes.json();
 
-    // The API already returns these sorted by most recently updated. The site is a static
+    // The API already returns these sorted by most recent push. The site is a static
     // export, so this snapshot is taken at build time and refreshes on every deploy.
     const recentRepos = repos
       .filter((repo: GitHubRepo) => !EXCLUDED_REPOS.includes(repo.name.toLowerCase()))
@@ -159,7 +161,7 @@ export async function GitHubActivity() {
                         {repo.language}
                       </span>
                     )}
-                    <span>Last Updated: {new Date(repo.updated_at).toLocaleDateString()}</span>
+                    <span>Last Updated: {new Date(repo.pushed_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}</span>
                   </div>
                   </a>
                 </Reveal>
