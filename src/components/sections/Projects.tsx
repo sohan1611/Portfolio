@@ -6,6 +6,7 @@ import { Section } from "../ui/Section";
 import { Reveal } from "../ui/Reveal";
 import { SectionHeading } from "../ui/SectionHeading";
 import { PdfViewerButton } from "../ui/PdfViewerButton";
+import { LiveDemoNotice } from "../ui/LiveDemoNotice";
 import { ArrowRight, ExternalLink, FileText, Trophy, Users } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 
@@ -16,6 +17,12 @@ export function Projects() {
         <Reveal>
           <SectionHeading>Featured Projects</SectionHeading>
         </Reveal>
+
+        {portfolioData.projects.some((project) => project.liveDemoPaused) && (
+          <Reveal delay={40}>
+            <LiveDemoNotice />
+          </Reveal>
+        )}
 
         <div className="space-y-12">
           {portfolioData.projects.map((project, index) => (
@@ -125,11 +132,16 @@ export function Projects() {
                       href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`Live Demo for ${project.title}`}
+                      aria-label={`Live Demo for ${project.title}${project.liveDemoPaused ? ` (${portfolioData.liveDemoNotice?.pausedLabel})` : ""}`}
                       className="flex items-center rounded text-sm font-display font-medium text-muted-foreground hover:text-accent transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                     >
                       <ExternalLink className="mr-2 h-4 w-4" />
                       Live Demo
+                      {project.liveDemoPaused && (
+                        <span className="ml-2 rounded border border-border/70 px-1.5 py-0.5 text-[11px] font-medium leading-none text-muted-foreground">
+                          {portfolioData.liveDemoNotice?.pausedLabel}
+                        </span>
+                      )}
                     </a>
                   )}
                   {project.additionalLinks?.map((link) => (

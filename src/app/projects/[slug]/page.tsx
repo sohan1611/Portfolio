@@ -8,6 +8,7 @@ import { portfolioData } from "@/data/portfolio";
 import { Section } from "@/components/ui/Section";
 import { Reveal } from "@/components/ui/Reveal";
 import { PdfViewerButton } from "@/components/ui/PdfViewerButton";
+import { LiveDemoNotice } from "@/components/ui/LiveDemoNotice";
 
 type ProjectPageProps = {
   params: Promise<{ slug: string }>;
@@ -213,6 +214,12 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           </section>
         </Reveal>
 
+        {project.liveDemoPaused && (
+          <Reveal delay={300}>
+            <LiveDemoNotice />
+          </Reveal>
+        )}
+
         <Reveal delay={320}>
           <div className="border-t border-border/50 pt-6 flex flex-wrap items-center gap-6">
             {project.githubUrl && (
@@ -232,11 +239,16 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`Live Demo for ${project.title}`}
+                aria-label={`Live Demo for ${project.title}${project.liveDemoPaused ? ` (${portfolioData.liveDemoNotice?.pausedLabel})` : ""}`}
                 className="flex items-center rounded text-sm font-display font-medium text-muted-foreground hover:text-accent transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               >
                 <ExternalLink className="mr-2 h-4 w-4" />
                 Live Demo
+                {project.liveDemoPaused && (
+                  <span className="ml-2 rounded border border-border/70 px-1.5 py-0.5 text-[11px] font-medium leading-none text-muted-foreground">
+                    {portfolioData.liveDemoNotice?.pausedLabel}
+                  </span>
+                )}
               </a>
             )}
             {project.additionalLinks?.map((link) => (

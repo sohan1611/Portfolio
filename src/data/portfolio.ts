@@ -48,6 +48,14 @@ export const portfolioData = {
     "Developing Full Stack Applications using AI-assisted development workflows",
     "Improving Data Structures & Algorithms problem-solving skills"
   ],
+  // Temporary: the live demos hosted on Vercel are paused until January 2, 2027. Delete this
+  // block and every `liveDemoPaused: true` below once they are back online.
+  liveDemoNotice: {
+    heading: "Some live demos are temporarily offline",
+    message: "Projects deployed on Vercel are paused because of an account issue and will be back on January 2, 2027. Aspirova is not affected and remains live. The source code for every project is on GitHub, so feel free to explore any repository.",
+    linkLabel: "Browse all repositories on GitHub",
+    pausedLabel: "Paused until Jan 2",
+  },
   projects: [
     {
       title: "Aspirova",
@@ -85,6 +93,7 @@ export const portfolioData = {
       technologies: ["Multi-Agent AI", "Network Diagnostics", "Interoperability"],
       githubUrl: "https://github.com/sohan1611/NetCoop-AI",
       liveUrl: "https://netcoop-ai.vercel.app",
+      liveDemoPaused: true,
       status: "Live"
     },
     {
@@ -104,6 +113,7 @@ export const portfolioData = {
       technologies: ["Agentic AI", "Knowledge Tracing", "Adaptive Learning"],
       githubUrl: "https://github.com/sohan1611/BloodCoded_Agentic",
       liveUrl: "https://cogniflow-nine.vercel.app/",
+      liveDemoPaused: true,
       additionalLinks: [
         { label: "Streamlit Demo", url: "https://cogni-flow.streamlit.app/" }
       ],
@@ -123,6 +133,7 @@ export const portfolioData = {
       ],
       technologies: ["Route Optimization", "Geospatial", "Progressive Web App"],
       liveUrl: "https://agamani.vercel.app",
+      liveDemoPaused: true,
       status: "Live"
     },
     {
@@ -140,6 +151,7 @@ export const portfolioData = {
       technologies: ["Multi-Agent AI", "Due Diligence", "Investment Analysis"],
       githubUrl: "https://github.com/sohan1611/apex-intel",
       liveUrl: "https://apex-intel-nine.vercel.app",
+      liveDemoPaused: true,
       status: "In Progress"
     },
     {
@@ -157,6 +169,7 @@ export const portfolioData = {
       technologies: ["Financial Forensics", "Risk Detection", "AI Analysis"],
       githubUrl: "https://github.com/sohan1611/SentinelIQ",
       liveUrl: "https://frontend-mocha-three-o2mz4ia300.vercel.app",
+      liveDemoPaused: true,
       status: "In Progress"
     },
     {
@@ -174,6 +187,7 @@ export const portfolioData = {
       technologies: ["AI Simulation", "Behavior Analytics", "Habit Tracking"],
       githubUrl: "https://github.com/sohan1611/reality-drift",
       liveUrl: "https://frontend-rho-ten-59.vercel.app",
+      liveDemoPaused: true,
       status: "Active Development"
     }
   ],
