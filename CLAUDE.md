@@ -26,26 +26,28 @@ The GitHub contributors list must show **only** `sohan1611 <sohanmandal1611@gmai
 - **Framework:** Next.js 16 (App Router, Turbopack)
 - **Language:** TypeScript
 - **Styling:** Tailwind CSS v4 + vanilla CSS in `src/app/globals.css`
-- **Icons:** `lucide-react`, `react-icons`
+- **Icons:** `lucide-react` and an inline certificate mark
 
 ## Design Philosophy
 
-Premium, mature, engineering-focused. References: Linear, Vercel, Stripe, Apple Developer, Notion.
-Vibe: *"Quiet confidence. Serious engineering. Depth beneath simplicity."*
-
-- **DARK MODE ONLY.** The theme toggle was removed. Never reintroduce or reference light mode.
-- **Colors:** deep dark backgrounds (`#0B0F14` / `#111827`), muted gray-blue text, subtle borders. No neon glows, no pure black/white, no saturated accents.
-- **Typography:** display font for headings, clean sans-serif for body.
-- Mobile responsiveness must be maintained on every change.
+- **DARK MODE ONLY.** Keep a single dark theme.
+- **Slate & Copper, palette D.** The owner selected it on 2026-12-05. Use a flat `#121518`
+  canvas, `#1B2025` surfaces, `#252C33` selection and hover, and `#323A43` rules.
+  Use `#EDF0F2` primary text and `#AAB1B8` muted text. Use `#D2A38B` for links, actions
+  and focus rings. Reserve `#A96A49` for non-text marks such as active bars and tab underlines.
+- **Typography.** Use Lato (400, 700, 900) for copy and headings. Reserve JetBrains Mono for
+  shortcuts, small captions and code. Keep reading columns around 780px wide.
+- **Navigation and controls.** Use the persistent 246px desktop sidebar and sticky mobile
+  header with a drawer. Use flat text-link actions, rule-underlined search fields, underline
+  tabs and 44px touch targets. Separate content rows with rules.
+- Mobile responsiveness is mandatory on every change.
 
 ## Animations
 
-Use the custom `<Reveal>` component (`src/components/ui/Reveal.tsx`) — an `IntersectionObserver` fade-up.
-
-- Fade up only: ~14px translate over ~300ms `ease-out`. No bounce, zoom, rotation, or heavy scaling.
-- Re-triggers on re-entering the viewport. Pass `once={true}` for the Hero.
-- Hover: subtle `hover:-translate-y-0.5` lift on interactive elements.
-- **Do not add Framer Motion to new work** unless explicitly asked. It is currently used in exactly one place, `src/components/CommandPalette.tsx`.
+- Use `<Reveal>` (`src/components/ui/Reveal.tsx`) on main-content blocks. It fades up by
+  roughly 14px over 300ms with ease-out and honours reduced motion. Keep the sidebar and
+  drawer still.
+- Framer Motion is limited to the existing command palette.
 
 ## Content
 
@@ -87,8 +89,8 @@ Expected: `sohan1611|sohanmandal1611@gmail.com|sohan1611|sohanmandal1611@gmail.c
 
 Pushing to `main` redeploys through Cloudflare Workers Builds (`npm run build`, then
 `npx wrangler deploy`). The Worker has no script, so every request is a free static-asset
-request: do not add `main`, `run_worker_first` or Workers Cache. Response headers live in
-`public/_headers`, which Next copies into `out/`. `next.config.ts` uses `output: "export"`,
+request: do not add `main`, `run_worker_first` or Workers Cache. Response headers and redirects live in
+`public/_headers` and `public/_redirects`, which Next copies into `out/`. `next.config.ts` uses `output: "export"`,
 so `headers()`, ISR/`revalidate`, image optimization and middleware are unavailable. Metadata
 routes (`robots`, `sitemap`, `icon`, OG images) need `export const dynamic = "force-static"`.
 Images are served as committed (no optimizer): keep photos at most 2048px wide and compressed.

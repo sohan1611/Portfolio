@@ -13,6 +13,8 @@ export type Project = {
   maturity: ProjectMaturity;
   demo: DemoAvailability;
   summary: string;
+  tagline: string;
+  architecture?: { label: string; detail: string }[];
   proofPoint?: string;
   domains: ProjectDomain[];
   featured?: true;
@@ -28,26 +30,74 @@ export type Project = {
   docs?: ProjectLink[];
 };
 
-export const homeLink = { name: "Home", href: "/" } as const;
+
+export type Publication = {
+  title: string;
+  slug: string;
+  type: "Research paper" | "Article" | "Technical note" | "Experiment";
+  date: string;
+  summary: string;
+  topics: string[];
+  url?: string;
+  codeUrl?: string;
+};
+
+export const publicationTypes = [
+  { key: "Research paper", label: "Research papers" },
+  { key: "Article", label: "Articles" },
+  { key: "Technical note", label: "Technical notes" },
+  { key: "Experiment", label: "Experiments" },
+] as const;
+
+export const certificateCategories = ["Hackathons", "Training", "Professional"] as const;
+export type CertificateCategory = (typeof certificateCategories)[number];
+
 export const navigation = [
-  { name: "Work", href: "/projects/", description: "Explore Sohan Mandal’s projects in AI systems, data and optimization, and web products." },
-  { name: "About", href: "/about/", description: "Learn about Sohan Mandal’s education, engineering skills, current focus and GitHub activity." },
-  { name: "Credentials", href: "/credentials/", description: "Browse Sohan Mandal’s certificates, training and hackathon credentials." },
-  { name: "Resume", href: "/resume/", description: "View or download Sohan Mandal’s resume and read a summary of his projects, skills and education." },
-  { name: "Contact", href: "/contact/", description: "Find Sohan Mandal’s email, LinkedIn and GitHub." },
+  { name: "Home", href: "/", icon: "home", description: "I study computer science at KIIT and build practical AI systems, data products and full-stack applications. This is my personal engineering library." },
+  { name: "About", href: "/about/", icon: "user", description: "Learn about Sohan Mandal’s education, engineering skills, achievements and recent GitHub activity." },
+  { name: "Now", href: "/now/", icon: "clock", description: "See what Sohan Mandal is learning and exploring in AI, data architecture and computer science." },
+  { name: "Projects", href: "/projects/", icon: "grid", description: "Software, experiments and systems I have built, individually or with teams." },
+  { name: "Publications", href: "/publications/", icon: "file", description: "One library for research papers, technical articles, notes and reproducible findings." },
+  { name: "Certifications", href: "/certifications/", icon: "certificate", description: "Certificates, training programmes and hackathon evidence — organized and easy to verify." },
+  { name: "Resume", href: "/resume/", icon: "file", description: "A concise professional overview, with the original PDF always available." },
+  { name: "Contact", href: "/contact/", icon: "mail", description: "For internships, research collaborations and conversations about engineering." },
+] as const;
+
+export const [homeLink, aboutLink, nowLink, projectsLink, publicationsLink, certificationsLink, resumeLink, contactLink] = navigation;
+
+export const projectTabs = [
+  { key: "", label: "All projects" },
+  { key: "ai-systems", label: projectDomains[0] },
+  { key: "data-optimization", label: projectDomains[1] },
+  { key: "web-products", label: projectDomains[2] },
+  { key: "team", label: "Team" },
+  { key: "solo", label: "Solo" },
 ] as const;
 
 export const siteCopy = {
-  exploreWork: "Explore work",
+  skipLink: "Skip to main content",
+  homeTitle: "Hey, I’m Sohan.",
+  homeMetadataTitle: "Sohan Mandal | Software Engineering Portfolio",
+  portfolioMetadataTitle: "Sohan Mandal | Portfolio",
+  homeSubtitle: "Engineer, builder & lifelong learner.",
+  sidebarTagline: "AI, data & software engineering.",
+  mobileWordmark: "sohan16.",
+  exploreWork: "Explore projects",
   viewResume: "View resume",
-  downloadResume: "Download Resume",
+  openResume: "Open full resume",
+  downloadResume: "Download resume",
   downloadPdf: "Download PDF",
   updated: "Updated",
-  selectedWork: "Selected work",
-  viewAllProjects: (count: number) => `View all ${count} projects`,
-  viewAllCredentials: "View all credentials",
-  connect: "Let's connect",
-  contactPage: "Contact page",
+  lastUpdated: "Last updated",
+  selectedProjects: "Selected projects",
+  allProjects: "All projects",
+  recentCertifications: "Recent certifications",
+  viewAll: "View all",
+  introduction: "Introduction",
+  connect: "Let’s connect",
+  openProfile: "Open profile",
+  interestedInWork: "Interested in the work?",
+  contactPrompt: "Explore projects and technical evidence before reaching out, or download the resume for a quick overview.",
   copyEmail: "Copy email",
   copied: "Copied!",
   copyFailed: "Copy failed",
@@ -55,62 +105,102 @@ export const siteCopy = {
   github: "GitHub",
   linkedIn: "LinkedIn",
   email: "Email",
-  workIntro: "Explore projects in AI systems, data and optimization, and web products.",
   workFilters: "Filter projects",
-  domain: "Domain",
-  type: "Type",
+  workSearch: "Search projects, technologies, problems…",
+  workView: "Project view",
+  listView: "List",
+  galleryView: "Gallery",
+  project: "Project",
   maturity: "Maturity",
-  projectTypes: ["Hackathon", "Team", "Solo"],
-  clearFilters: "Clear filters",
-  resultsCount: (shown: number, total: number) => `Showing ${shown} of ${total} projects`,
+  demo: "Demo",
+  clearFilters: "Clear search and filters",
+  resultsCount: (count: number) => count === 1 ? "1 project" : `${count} projects`,
   emptyWork: "No projects match these filters.",
-  readCaseStudy: "Read case study",
-  readCaseStudyLabel: (title: string) => `Read case study: ${title}`,
-  teamProject: "Team project",
-  backToWork: "Back to Work",
-  breadcrumb: "Breadcrumb",
+  teamSuffix: " · team",
+  conceptGraphic: "Concept graphic",
   onThisPage: "On this page",
   overview: "Overview",
-  features: "Features",
-  links: "Links",
-  problemStatement: "Problem Statement",
-  solution: "Solution",
-  demo: "Demo",
+  problem: "Problem",
+  systemDesign: "System design",
+  architectureCaption: "Simplified conceptual architecture",
+  features: "Key features",
+  relatedWork: "Related work",
   team: "Team",
-  event: "Event",
-  source: "Source",
-  notPublished: "Not published",
-  sourceCode: "Source Code",
-  liveDemo: "Live Demo",
+  sourceCode: "Source code",
+  sourceNotPublished: "Source not published",
+  liveWebsite: "Live website",
+  liveWebsitePaused: (pausedLabel: string) => `Live website (${pausedLabel.charAt(0).toLowerCase()}${pausedLabel.slice(1)})`,
+  demoAvailable: "Demo available",
+  demoPaused: (pausedLabel: string) => `Demo ${pausedLabel.charAt(0).toLowerCase()}${pausedLabel.slice(1)}`,
+  demoPrivate: "Demo private",
+  demoNotPublished: "Demo not published",
   nextProject: "Next project",
-  sourceCodeLabel: (title: string) => `Source Code for ${title}`,
   projectLinkLabel: (label: string, title: string) => `${label} for ${title}`,
   closeProjectDocument: (title: string, label: string) => `Close ${title} ${label.toLowerCase()} viewer`,
+  aboutTitle: "About me",
   education: "Education",
   cgpa: "CGPA",
   engineeringSkills: "Engineering skills",
+  achievements: "Achievements",
+  githubActivity: {
+    heading: "GitHub activity",
+    repositoryCount: (count: number) => `${count} public repositories`,
+    profile: "View profile",
+    fallback: "View my open-source work and recent activity directly on GitHub.",
+    noDescription: "No description provided.",
+  },
+  nowTitle: "What I’m focusing on",
   currentFocus: "Current focus",
-  selectedProjects: "Selected projects",
-  skills: "Skills",
-  programmingLanguages: "Programming languages",
-  frameworks: "Frameworks",
-  databases: "Databases",
-  ai: "AI",
+  currentInterest: "Current interest",
+  lookingAhead: "Looking ahead",
+  publicationSearch: "Search publications, authors, topics…",
+  publicationFilters: "Filter publications",
+  newestFirst: "Newest first",
+  all: "All",
+  noPublications: "No publications listed yet.",
+  publicationEmptyDetail: "When work is ready to share, it will appear here with its type, date, abstract or summary, topic tags and links to the original material.",
+  noFilteredPublications: "No publications match these filters.",
+  researchInterests: "Research & writing interests",
+  interest: "Interest",
+  certificateFilters: "Filter certifications",
+  allCertificates: "All certificates",
+  certificateCount: (count: number) => count === 1 ? "1 certificate" : `${count} certificates`,
+  certificate: "Certificate",
+  preview: "Preview",
+  download: "Download",
+  verify: "Verify",
+  close: "Close",
+  escape: "Esc",
+  documentActions: "Document actions",
+  downloadOriginal: "Download original",
+  verifyCertificate: "Verify certificate",
+  certificateVariants: "Certificate variants",
+  variant: (label: string) => `${label} variant`,
+  openNewTab: "Open in new tab",
+  resumeViewerTitle: (name: string) => `Resume – ${name}`,
+  closeCertificateViewer: (title: string) => `Close certificate viewer for ${title}`,
+  closeResumeViewer: "Close resume viewer",
+  technicalSkills: "Technical skills",
+  getInTouch: "Get in touch",
+  resumeContact: "For internships, research opportunities and engineering collaborations.",
   pageNotFound: "Page not found",
+  notFoundMetadataTitle: "Page Not Found | Sohan Mandal",
   missingPage: "The page you are looking for doesn't exist or has been moved.",
   searchTheSite: "Search the site",
   search: "Search",
-  primaryNavigation: "Primary",
+  searchAnything: "Search anything",
+  shortcut: "Ctrl K",
+  macShortcut: "⌘K",
   siteNavigation: "Site navigation",
   openMenu: "Open menu",
   closeMenu: "Close menu",
-  footer: "Footer",
-  rightsReserved: "All rights reserved.",
-  searchPlaceholder: "Search projects, skills, pages…",
-  searchGroups: ["Pages", "Projects", "Credentials", "Skills", "Actions"],
+  searchPlaceholder: "Search anything",
+  searchGroups: ["Pages", "Projects", "Certifications", "Publications", "Skills", "Actions"],
   siteSearch: "Site search",
   searchResults: "Search results",
   noSearchResults: (query: string) => `No results for “${query}”.`,
+  noMatchingPublications: "No matching publications",
+  paletteInstructions: ["Up / Down navigate", "Enter open", "Esc close"],
   downloadResumeAction: "Download resume",
   emailAction: "Email Sohan",
   copyEmailAction: "Copy email address",
@@ -121,8 +211,6 @@ export const siteCopy = {
 export const portfolioData = {
   personal: {
     name: "Sohan Mandal",
-    headline: "I build AI systems that solve real problems.",
-    subheadline: "Computer science student at KIIT building reliable AI workflows, data products and full-stack applications. Explore the systems, experiments and engineering decisions behind my work.",
     siteUrl: "https://sohan16.com",
     email: "sohanmandal1611@gmail.com",
     phone: "+91 9830322351",
@@ -132,39 +220,65 @@ export const portfolioData = {
     availability: "Open to internship opportunities",
     resumeUpdated: "2026-11-22",
   },
+
   about: {
-    content: "I am a B.Tech Computer Science and Engineering student at KIIT University (2024–2028). Most of my work sits where AI, data and software engineering meet: agent systems that have to justify their answers, data pipelines that keep a large index fresh, and optimizers whose output can be explained line by line. Aspirova, NetCoop AI and OptiVoyage are where I have practised that most; each project page covers what was built and how it was tested."
+    intro: "Computer science student, engineer and lifelong learner.",
+    content: "I study computer science and engineering at KIIT and enjoy building useful, explainable systems at the intersection of AI, data and software engineering.",
   },
   education: [
     {
       institution: "KIIT University",
       degree: "B.Tech CSE",
+      fullDegree: "B.Tech Computer Science & Engineering",
+      discipline: "Computer Science & Engineering",
       duration: "2024–2028",
-      cgpa: "8.75"
-    }
+      cgpa: "8.75",
+    },
   ],
-  skills: {
-    programmingLanguages: ["Python", "TypeScript", "JavaScript", "Java", "C", "SQL"],
-    frameworks: ["Next.js", "React", "FastAPI", "Express.js", "Tailwind CSS", "LangGraph", "Streamlit", "Pydantic", "pandas", "NumPy", "scikit-learn", "NetworkX", "OR-Tools", "MapLibre GL"],
-    databases: ["PostgreSQL", "Supabase", "Neon", "pgvector", "Redis", "ChromaDB", "DuckDB", "Prisma ORM", "SQLAlchemy", "Alembic"],
-    ai: ["OpenAI API", "Gemini API", "Groq API", "LangChain", "Model Context Protocol", "Serper API", "Vector Embeddings", "Semantic Search"],
-    auth: ["Google OAuth", "Resend", "Razorpay", "Stripe", "Telegram Bot API"],
-    cloud: ["Vercel", "Render", "DigitalOcean", "Railway", "Cloudflare", "Cloudflare R2", "Google Cloud Run", "Upstash"],
-    tools: ["Git", "GitHub", "GitHub Actions", "Docker", "Pytest", "Vitest", "Playwright", "Sentry"],
-    aiDev: ["Claude Code", "OpenAI Codex", "AI-Augmented Engineering", "Rapid Prototyping", "Workflow Automation"],
+  skillGroups: {
+    "AI systems": ["LangGraph", "LangChain", "OpenAI API", "Gemini API", "Model Context Protocol", "vector embeddings", "semantic search"],
+    Languages: ["Python", "TypeScript", "JavaScript", "Java", "C", "SQL"],
+    "Data & backend": ["PostgreSQL", "pgvector", "FastAPI", "SQLAlchemy", "Prisma", "Redis", "DuckDB", "pandas"],
+    "Frontend & deployment": ["Next.js", "React", "Tailwind CSS", "Docker", "Vercel", "Render", "Cloudflare", "GitHub Actions"],
   },
-  futureGoals: [
-    "Building practical AI applications",
-    "Learning Data Architecture concepts and systems",
-    "Strengthening Cybersecurity fundamentals",
-    "Developing Full Stack Applications using AI-assisted development workflows",
-    "Improving Data Structures & Algorithms problem-solving skills"
+  aboutAchievements: [
+    {
+      title: "Certificate of Merit — Agentic AI Hackathon Grand Finale, Tech Zephyr 4.0, IIT Bhubaneswar (NetCoop AI, built in 24 hours)",
+      href: certificationsLink.href,
+    },
+    {
+      title: "Grand Finale qualification — Tech Zephyr 4.0 qualifying round with CogniFlow",
+      href: "/projects/cogniflow/",
+    },
   ],
+  now: {
+    intro: "A living page about what I'm learning, building and exploring next.",
+    updated: "2026-12-05",
+    focus: [
+      { title: "Practical AI applications", detail: "Reliable agentic workflows and evaluation." },
+      { title: "Data architecture", detail: "Data modelling, pipelines and infrastructure." },
+      { title: "Computer science fundamentals", detail: "Algorithms, cybersecurity and systems knowledge." },
+    ],
+    lookingAhead: "Research papers and experiments will be added to Publications as they become shareable.",
+  },
+  publications: [] as Publication[],
+  publicationInterests: [
+    { title: "Agentic AI", detail: "Multi-agent collaboration, evaluation and reliability" },
+    { title: "Data engineering", detail: "Data quality, retrieval systems and scalable pipelines" },
+    { title: "Applied optimization", detail: "Forecasting, decision systems and explainability" },
+  ],
+  resumeSkills: "Python, TypeScript, SQL, AI workflows, data pipelines",
+  githubRepoDescriptions: {
+    aspirova: "AI-powered opportunity almanac indexing internships, jobs, fellowships, and research programmes from across the web.",
+    "reality-drift": "AI-powered life pattern simulator for habit analysis and behavioral forecasting.",
+    "apex-intel": "Autonomous multi-agent due diligence platform for startup evaluation and investment analysis.",
+    sentineliq: "Financial forensics engine to detect potential fraud, inconsistencies, and governance risks.",
+  } as Record<string, string>,
   // Temporary: the live demos hosted on Vercel are paused until January 2, 2027. Delete this
   // notice after updating each affected project's demo availability.
   liveDemoNotice: {
     heading: "Some live demos are temporarily offline",
-    message: "Projects deployed on Vercel are paused because of an account issue and will be back on January 2, 2027. Aspirova is not affected and remains live. The source code for every project is on GitHub, so feel free to explore any repository.",
+    message: "Projects deployed on Vercel are paused because of an account issue and will be back on January 2, 2027. Aspirova is not affected and remains live. Browse the published project repositories on GitHub.",
     linkLabel: "Browse all repositories on GitHub",
     pausedLabel: "Paused until Jan 2",
   },
@@ -172,6 +286,13 @@ export const portfolioData = {
     {
       title: "Aspirova",
       slug: "aspirova",
+      tagline: "Career intelligence · opportunity discovery",
+      architecture: [
+        { label: "ATS sources", detail: "Company pages" },
+        { label: "Crawler", detail: "Daily ingestion" },
+        { label: "Index", detail: "Text + vectors" },
+        { label: "Search", detail: "Student UI" },
+      ],
       maturity: "Production",
       demo: "Available",
       featured: true,
@@ -197,6 +318,13 @@ export const portfolioData = {
     {
       title: "NetCoop AI",
       slug: "netcoop-ai",
+      tagline: "Multi-agent network diagnosis",
+      architecture: [
+        { label: "Telemetry", detail: "Mixed formats" },
+        { label: "Specialist agents", detail: "Five readers" },
+        { label: "Message bus", detail: "Typed JSON protocol" },
+        { label: "Verdict", detail: "Root cause or insufficient evidence" },
+      ],
       maturity: "Prototype",
       demo: "Temporarily unavailable",
       featured: true,
@@ -221,9 +349,15 @@ export const portfolioData = {
     {
       title: "CogniFlow",
       slug: "cogniflow",
+      tagline: "Adaptive learning",
+      architecture: [
+        { label: "Attempts", detail: "Student answers" },
+        { label: "Mastery", detail: "Bayesian tracing" },
+        { label: "Prerequisite graph", detail: "Weakest skill" },
+        { label: "Policy guard", detail: "Validated action" },
+      ],
       maturity: "Prototype",
       demo: "Temporarily unavailable",
-      featured: true,
       domains: ["AI systems"],
       summary: "An agentic tutor that traces repeated failure back to the missing prerequisite.",
       proofPoint: "19% fewer attempts to mastery across 80 simulated students",
@@ -248,6 +382,13 @@ export const portfolioData = {
     {
       title: "OptiVoyage",
       slug: "optivoyage",
+      tagline: "Forecasting & inventory optimization",
+      architecture: [
+        { label: "Simulator", detail: "Seeded market" },
+        { label: "Forecast", detail: "Calibrated demand" },
+        { label: "Optimizer", detail: "Profit − CVaR" },
+        { label: "Console", detail: "Buy plan" },
+      ],
       maturity: "Prototype",
       demo: "Available",
       featured: true,
@@ -276,6 +417,13 @@ export const portfolioData = {
     {
       title: "Agamani",
       slug: "agamani",
+      tagline: "Geospatial route planning",
+      architecture: [
+        { label: "Sourced data", detail: "Pandals, food, ghats" },
+        { label: "Optimizer", detail: "Deterministic" },
+        { label: "Itinerary", detail: "Group timing" },
+        { label: "Map", detail: "MapLibre" },
+      ],
       maturity: "Production",
       demo: "Temporarily unavailable",
       domains: ["Data & optimization", "Web products"],
@@ -296,6 +444,7 @@ export const portfolioData = {
     {
       title: "Apex Intel",
       slug: "apex-intel",
+      tagline: "Multi-agent due diligence",
       maturity: "In development",
       demo: "Temporarily unavailable",
       domains: ["AI systems"],
@@ -316,6 +465,7 @@ export const portfolioData = {
     {
       title: "SentinelIQ",
       slug: "sentineliq",
+      tagline: "Financial risk analysis",
       maturity: "In development",
       demo: "Temporarily unavailable",
       domains: ["AI systems"],
@@ -336,6 +486,7 @@ export const portfolioData = {
     {
       title: "Reality Drift",
       slug: "reality-drift",
+      tagline: "Behaviour analytics & simulation",
       maturity: "In development",
       demo: "Temporarily unavailable",
       domains: ["AI systems"],
@@ -357,6 +508,9 @@ export const portfolioData = {
   achievements: [
     {
       title: "Agentic AI Hackathon — Tech Zephyr 4.0",
+      category: "Hackathons" as CertificateCategory,
+      shortTitle: "Tech Zephyr 4.0 · Certificate of Merit",
+      shortDetail: "IIT Bhubaneswar / Agentic AI Hackathon",
       issuer: "IIT Bhubaneswar",
       programType: "Certificate of Merit · 24-hour Grand Finale",
       verificationUrl: "https://www.techzephyr.org/verify/TZ4-AAI-C0620E6E",
@@ -380,6 +534,7 @@ export const portfolioData = {
     },
     {
       title: "Machine Learning & Agentic AI",
+      category: "Training" as CertificateCategory,
       issuer: "E&ICT Academy, IIT Roorkee",
       programType: "Summer Training & Internship Program",
       verificationUrl: "https://eict.iitr.ac.in/?certificate=verification",
@@ -393,7 +548,9 @@ export const portfolioData = {
     },
     {
       title: "Build with AI Certification",
+      category: "Professional" as CertificateCategory,
       issuer: "GeeksforGeeks",
+      programType: "Certification",
       status: "Completed",
       certificateFile: "/certificates/gfg-build-with-ai-certificate.pdf",
       showViewButton: true,
@@ -401,6 +558,7 @@ export const portfolioData = {
     },
     {
       title: "Adobe University Hackathon",
+      category: "Hackathons" as CertificateCategory,
       issuer: "Adobe",
       programType: "Certificate of Participation",
       status: "Completed",
@@ -411,7 +569,7 @@ export const portfolioData = {
   ]
 };
 
-const featuredOrder = ["aspirova", "netcoop-ai", "optivoyage", "cogniflow"];
+const featuredOrder = ["aspirova", "netcoop-ai", "optivoyage"];
 
 export const featuredProjects = portfolioData.projects
   .filter((project) => project.featured)

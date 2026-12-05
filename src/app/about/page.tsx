@@ -1,36 +1,72 @@
-import { About } from "@/components/sections/About";
-import { Education } from "@/components/sections/Education";
+import Link from "next/link";
+import { OnThisPage } from "@/components/OnThisPage";
 import { GitHubActivity } from "@/components/sections/GitHubActivity";
-import { Skills } from "@/components/sections/Skills";
 import { Reveal } from "@/components/ui/Reveal";
-import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { navigation, portfolioData, siteCopy } from "@/data/portfolio";
+import { aboutLink, portfolioData, siteCopy } from "@/data/portfolio";
 import { pageMetadata } from "@/lib/page-metadata";
 
-const [, about] = navigation;
-export const metadata = pageMetadata(about);
+export const metadata = pageMetadata(aboutLink);
+
+const { about, education, skillGroups, aboutAchievements } = portfolioData;
+const sections = [
+  { id: "about", label: siteCopy.introduction },
+  { id: "education", label: siteCopy.education },
+  { id: "skills", label: siteCopy.engineeringSkills },
+  { id: "achievements", label: siteCopy.achievements },
+  { id: "github", label: siteCopy.githubActivity.heading },
+];
 
 export default function AboutPage() {
   return (
-    <>
-      <Section id="about" className="pb-12 pt-28 md:pb-16 md:pt-32">
-        <Reveal className="max-w-3xl space-y-5">
-          <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">{about.name}</h1>
-          <About />
-        </Reveal>
-      </Section>
-      <Education />
-      <Skills />
-      <Section id="current-focus" className="border-t border-border">
-        <Reveal className="space-y-5">
-          <SectionHeading>{siteCopy.currentFocus}</SectionHeading>
-          <ul className="list-disc space-y-2 pl-5 text-muted-foreground">
-            {portfolioData.futureGoals.map((goal) => <li key={goal}>{goal}</li>)}
-          </ul>
-        </Reveal>
-      </Section>
-      <GitHubActivity />
-    </>
+    <div className="page-shell page-with-rail">
+      <div className="min-w-0 max-w-[48.75rem] space-y-8">
+        <header id={sections[0].id} className="page-anchor">
+          <Reveal once>
+            <h1 className="page-title">{siteCopy.aboutTitle}</h1>
+            <p className="page-lead">{about.intro}</p>
+            <p className="mt-2">{about.content}</p>
+          </Reveal>
+        </header>
+        <section id={sections[1].id} className="page-anchor">
+          <Reveal once>
+            <SectionHeading>{siteCopy.education}</SectionHeading>
+            <ul className="divide-y divide-border">
+              {education.map((item) => (
+                <li key={item.institution} className="py-3">
+                  <p className="font-bold text-primary">{item.fullDegree}</p>
+                  <p className="text-muted-foreground">{item.institution} / {item.duration} / {siteCopy.cgpa} {item.cgpa}</p>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        </section>
+        <section id={sections[2].id} className="page-anchor">
+          <Reveal once>
+            <SectionHeading>{siteCopy.engineeringSkills}</SectionHeading>
+            <dl className="divide-y divide-border border-b border-border">
+              {Object.entries(skillGroups).map(([label, skills]) => (
+                <div key={label} className="grid gap-x-5 gap-y-1 py-3 sm:grid-cols-[minmax(0,13.75rem)_minmax(0,1fr)]">
+                  <dt className="font-bold">{label}</dt>
+                  <dd className="text-muted-foreground">{skills.join(", ")}</dd>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
+        </section>
+        <section id={sections[3].id} className="page-anchor">
+          <Reveal once>
+            <SectionHeading>{siteCopy.achievements}</SectionHeading>
+            <ul className="divide-y divide-border">
+              {aboutAchievements.map(({ title, href }) => (
+                <li key={href}><Link href={href} className="row-link flex min-h-11 items-center py-2.5">{title}</Link></li>
+              ))}
+            </ul>
+          </Reveal>
+        </section>
+        <GitHubActivity />
+      </div>
+      <OnThisPage sections={sections} />
+    </div>
   );
 }

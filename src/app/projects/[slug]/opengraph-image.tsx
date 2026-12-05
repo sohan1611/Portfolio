@@ -30,21 +30,22 @@ export default async function Image({ params }: ImageProps) {
       <div
         style={{
           alignItems: "flex-start",
-          background: "linear-gradient(180deg, #0B0F14 0%, #111827 100%)",
+          background: "#121518",
           boxSizing: "border-box",
-          color: "#E5E7EB",
+          color: "#EDF0F2",
           display: "flex",
           flexDirection: "column",
           height: "100%",
           justifyContent: "space-between",
           padding: "80px",
+          border: "16px solid #1B2025",
           width: "100%",
         }}
       >
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div
             style={{
-              background: "#344055",
+              background: "#A96A49",
               height: "1px",
               marginBottom: "38px",
               width: "72px",
@@ -52,7 +53,7 @@ export default async function Image({ params }: ImageProps) {
           />
           <div
             style={{
-              color: "#F3F4F6",
+              color: "#EDF0F2",
               fontSize: "76px",
               fontWeight: 700,
               letterSpacing: "-3px",
@@ -63,7 +64,7 @@ export default async function Image({ params }: ImageProps) {
           </div>
           <div
             style={{
-              color: "#9CA9BC",
+              color: "#AAB1B8",
               fontSize: "29px",
               letterSpacing: "-0.4px",
               marginTop: "24px",
@@ -74,7 +75,7 @@ export default async function Image({ params }: ImageProps) {
         </div>
         <div
           style={{
-            color: "#77859A",
+            color: "#D2A38B",
             fontSize: "22px",
             letterSpacing: "0.2px",
           }}

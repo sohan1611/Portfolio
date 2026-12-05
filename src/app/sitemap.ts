@@ -8,15 +8,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const changeFrequency = 'monthly' as const;
 
   return [
-    {
-      url: `${portfolioData.personal.siteUrl}/`,
-      changeFrequency,
-      priority: 1,
-    },
     ...navigation.map(({ href }) => ({
       url: `${portfolioData.personal.siteUrl}${href}`,
       changeFrequency,
-      priority: 0.8,
+      priority: href === "/" ? 1 : 0.8,
     })),
     ...portfolioData.projects.map((project) => ({
       url: `${portfolioData.personal.siteUrl}/projects/${project.slug}/`,

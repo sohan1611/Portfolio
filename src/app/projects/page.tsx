@@ -1,20 +1,18 @@
 import { WorkCatalogue } from "@/components/WorkCatalogue";
 import { Reveal } from "@/components/ui/Reveal";
-import { Section } from "@/components/ui/Section";
-import { navigation, siteCopy } from "@/data/portfolio";
+import { projectsLink } from "@/data/portfolio";
 import { pageMetadata } from "@/lib/page-metadata";
 
-const work = navigation[0];
-export const metadata = pageMetadata(work);
+export const metadata = pageMetadata(projectsLink);
 
-export default function WorkPage() {
+export default function ProjectsPage() {
   return (
-    <Section id="work" className="pt-28 md:pt-32">
-      <Reveal className="mb-8 space-y-3">
-        <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">{work.name}</h1>
-        <p className="text-muted-foreground">{siteCopy.workIntro}</p>
+    <div className="page-shell">
+      <Reveal once>
+        <h1 className="page-title">{projectsLink.name}</h1>
+        <p className="page-lead">{projectsLink.description}</p>
       </Reveal>
       <WorkCatalogue />
-    </Section>
+    </div>
   );
 }

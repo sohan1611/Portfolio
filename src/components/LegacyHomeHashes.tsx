@@ -7,13 +7,14 @@ const destinations = new Map([
   ["#about", "/about/#about"],
   ["#education", "/about/#education"],
   ["#skills", "/about/#skills"],
-  ["#goals", "/about/"],
+  ["#goals", "/now/"],
   ["#github", "/about/#github"],
   ["#projects", "/projects/"],
-  ["#achievements", "/credentials/"],
+  ["#achievements", "/certifications/"],
   ["#resume", "/resume/"],
   ["#contact", "/contact/"],
   ["#highlights", "/"],
+  ["#home", "/"],
 ]);
 
 export function LegacyHomeHashes() {

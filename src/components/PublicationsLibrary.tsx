@@ -1,0 +1,51 @@
+"use client";
+
+import { useState } from "react";
+import { FilterTabs, SearchField } from "@/components/ui/PageFilters";
+import { portfolioData, publicationTypes, siteCopy, type Publication } from "@/data/portfolio";
+import { formatDate } from "@/lib/format-date";
+
+const options = [{ key: "", label: siteCopy.all } as const, ...publicationTypes];
+const publications = [...portfolioData.publications].sort((a, b) => b.date.localeCompare(a.date));
+
+export function PublicationsLibrary() {
+  const [query, setQuery] = useState("");
+  const [type, setType] = useState<Publication["type"] | "">("");
+  const term = query.trim().toLowerCase();
+  const results = publications.filter((publication) =>
+    (!type || type === publication.type) &&
+    [publication.title, publication.type, publication.summary, ...publication.topics]
+      .some((value) => value.toLowerCase().includes(term)),
+  );
+
+  return (
+    <div className="space-y-4">
+      <SearchField label={siteCopy.publicationSearch} value={query} onChange={setQuery} />
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <div className="min-w-0 flex-1 basis-[30rem]">
+          <FilterTabs label={siteCopy.publicationFilters} options={options} value={type} onChange={setType} />
+        </div>
+        <p className="ml-auto text-sm text-muted-foreground">{siteCopy.newestFirst}</p>
+      </div>
+      {results.length === 0 ? (
+        <div className="rounded border border-border bg-surface p-4 sm:p-5">
+          <h2 className="text-xl font-bold">{publications.length ? siteCopy.noFilteredPublications : siteCopy.noPublications}</h2>
+          {publications.length === 0 && <p className="mt-1 max-w-[48.75rem] text-muted-foreground">{siteCopy.publicationEmptyDetail}</p>}
+        </div>
+      ) : (
+        <ul className="divide-y divide-border border-y border-border">
+          {results.map(({ slug, title, type, date, summary, topics, url }) => (
+            <li key={slug} id={`publication-${slug}`} className="page-anchor py-3">
+              <h2 className="text-xl font-bold text-primary">
+                {url ? <a href={url} className="row-link inline-flex min-h-11 items-center">{title}</a> : title}
+              </h2>
+              <p className="text-sm text-muted-foreground">{type} · <time dateTime={date}>{formatDate(date)}</time></p>
+              <p className="mt-1">{summary}</p>
+              <p className="text-sm text-muted-foreground">{topics.join(" / ")}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

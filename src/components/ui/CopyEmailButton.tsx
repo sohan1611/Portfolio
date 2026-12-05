@@ -39,7 +39,7 @@ export function CopyEmailButton() {
       <button
         type="button"
         onClick={handleCopy}
-        className="inline-flex min-h-11 w-fit items-center gap-2 rounded-md border border-border bg-card px-4 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-1"
+        className="action-primary"
       >
         {copyState === "copied" ? <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> :
           copyState === "failed" ? <AlertCircle className="h-4 w-4" aria-hidden="true" /> :

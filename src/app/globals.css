@@ -1,46 +1,70 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: var(--font-geist), "Geist", sans-serif;
-  --font-display: var(--font-jetbrains-mono), "JetBrains Mono", monospace;
+@theme inline {
+  --font-sans: var(--font-lato), Lato, sans-serif;
+  --font-display: var(--font-lato), Lato, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  
-  --color-muted: var(--muted);
+  --color-muted: var(--hover);
   --color-muted-foreground: var(--muted-foreground);
-  
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  
+  --color-card: var(--surface);
+  --color-surface: var(--surface);
+  --color-hover: var(--hover);
   --color-border: var(--border);
-  
   --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-
   --color-accent: var(--accent);
 }
 
+@theme {
+  --color-ring: #D2A38B;
+}
+
 :root {
-  --background: #020617;
-  --foreground: #dae2fd;
-  --muted: #131b2e;
-  --muted-foreground: #c2c6d6;
-  --card: rgba(255, 255, 255, 0.03);
-  --card-foreground: #dae2fd;
-  --border: rgba(255, 255, 255, 0.12);
-  --primary: #adc6ff;
-  --primary-foreground: #002e6a;
-  --accent: #4cd7f6;
+  color-scheme: dark;
+  --background: #121518;
+  --surface: #1B2025;
+  --hover: #252C33;
+  --border: #323A43;
+  --foreground: #EDF0F2;
+  --muted-foreground: #AAB1B8;
+  --accent: #A96A49;
+  --primary: #D2A38B;
 }
 
 @layer base {
-  *, ::before, ::after {
-    border-color: var(--border);
-  }
-
   html {
     scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3 {
+    letter-spacing: -0.02em;
+  }
+
+  :where(a, button, input, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--primary) 25%, transparent);
+    color: var(--foreground);
+  }
+
+  @media (width >= 64rem) {
+    body {
+      font-size: 17px;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -48,46 +72,55 @@
       scroll-behavior: auto;
     }
   }
-  
-  body {
-    background-color: var(--background);
-    background-image: linear-gradient(to bottom, #0F172A, #020617);
-    background-attachment: fixed;
-    color: var(--foreground);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+}
+
+@layer components {
+  .page-shell {
+    @apply mx-auto w-full max-w-[75rem] px-5 pt-9 pb-16 sm:px-8 lg:px-10 lg:pt-20;
+  }
+
+  .page-with-rail {
+    @apply xl:grid xl:grid-cols-[minmax(0,48.75rem)_minmax(9rem,1fr)] xl:items-start xl:gap-8 2xl:gap-12;
+  }
+
+  .page-title {
+    @apply text-[2rem] leading-tight font-bold tracking-tight lg:text-5xl;
+  }
+
+  .page-lead {
+    @apply mt-2 text-lg leading-relaxed text-muted-foreground lg:text-xl;
+  }
+
+  .page-anchor {
+    @apply scroll-mt-20 lg:scroll-mt-8;
+  }
+
+  .action-primary, .action-secondary {
+    @apply inline-flex min-h-11 w-fit items-center gap-2 rounded-sm text-sm underline-offset-4;
+  }
+
+  .action-primary {
+    @apply font-bold text-primary hover:underline;
+  }
+
+  .action-secondary {
+    @apply text-foreground underline hover:text-primary;
+  }
+
+  .row-link {
+    @apply rounded-sm font-bold text-primary underline-offset-4 hover:underline;
+  }
+
+  .search-field {
+    @apply flex min-h-11 min-w-0 items-center gap-2 border-b border-border text-sm text-muted-foreground focus-within:border-primary;
+  }
+
+  .search-field input {
+    @apply min-w-0 flex-1 bg-transparent py-2 text-base text-foreground outline-none placeholder:text-muted-foreground sm:text-sm;
   }
 }
 
-.max-w-content {
-  max-width: 1200px;
-}
-
-::selection {
-  background-color: color-mix(in srgb, var(--primary) 20%, transparent);
-  color: var(--foreground);
-}
-
-/* Glassmorphism Surface */
-.glass-surface {
-  background-color: var(--card);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--border);
-}
-
-/* Premium Hover Glow */
-.hover-glow {
-  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease, border-color 0.2s ease;
-}
-.hover-glow:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 0 20px rgba(173, 198, 255, 0.15);
-  border-color: var(--primary);
-}
-
-/* Reveal animation. Elements are visible by default so the page still renders
-   without JavaScript; the `js` class is added in <head> before first paint. */
+/* Content is visible by default, including when JavaScript is unavailable. */
 .js [data-reveal="hidden"] {
   opacity: 0;
   transform: translateY(14px);
@@ -103,29 +136,19 @@
   }
 }
 
-/* Terminal Block Style */
-.terminal-block {
-  background-color: #0F172A;
-  border: 1px solid var(--border);
-  border-top-left-radius: 0.5rem;
-  border-top-right-radius: 0.5rem;
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-}
-
-/* Tighter tracking for headings */
-h1, h2, h3, h4, h5, h6 {
-  letter-spacing: -0.02em;
-}
-
 @media print {
   body:has(.resume-page) {
+    color-scheme: light;
     background: none;
   }
 
-  body:has(.resume-page) > :is(header, footer, [role="dialog"]),
+  body:has(.resume-page) > :is(.site-shell, [role="dialog"]),
   .resume-page :is(button, .resume-actions) {
     display: none;
+  }
+
+  body:has(.resume-page) > main {
+    margin: 0;
   }
 
   .resume-page {
@@ -134,5 +157,11 @@ h1, h2, h3, h4, h5, h6 {
 
   .resume-page * {
     color: CanvasText !important;
+    background: none !important;
+  }
+
+  .js .resume-page [data-reveal] {
+    opacity: 1;
+    transform: none;
   }
 }

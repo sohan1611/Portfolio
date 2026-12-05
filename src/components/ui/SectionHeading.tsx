@@ -1,28 +1,10 @@
-import * as React from "react";
-import { cn } from "@/lib/utils";
+import type { ReactNode } from "react";
 
-interface SectionHeadingProps {
-  children: React.ReactNode;
-  align?: "left" | "center";
-  className?: string;
-}
-
-export function SectionHeading({
-  children,
-  align = "left",
-  className,
-}: SectionHeadingProps) {
-  const isCentered = align === "center";
-
+export function SectionHeading({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className={cn(isCentered && "text-center", className)}>
-      <h2 className="text-3xl font-display font-bold tracking-tight text-foreground">
-        {children}
-      </h2>
-      <div
-        aria-hidden="true"
-        className={cn("h-1 w-12 bg-primary rounded mt-2", isCentered && "mx-auto")}
-      />
+    <div className="flex flex-wrap items-center justify-between gap-x-4 border-b border-border pb-2">
+      <h2 className="text-2xl font-bold">{children}</h2>
+      {action}
     </div>
   );
 }

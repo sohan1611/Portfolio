@@ -1,63 +1,47 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { useEffect, useSyncExternalStore } from "react";
+import { portfolioData, projectTabs, projectsLink, siteCopy, type Project } from "@/data/portfolio";
+import { FilterTabs, SearchField } from "@/components/ui/PageFilters";
 import { LiveDemoNotice } from "@/components/ui/LiveDemoNotice";
-import { ProjectCard } from "@/components/ui/ProjectCard";
-import { portfolioData, projectDomains, projectMaturities, siteCopy, type Project } from "@/data/portfolio";
+import { ProjectGraphic } from "@/components/ui/ProjectGraphic";
 
 const SEARCH_CHANGE = "work-filter-change";
-const { projects } = portfolioData;
-
-const groups = [
-  { key: "domain", label: siteCopy.domain, options: projectDomains },
-  { key: "type", label: siteCopy.type, options: siteCopy.projectTypes },
-  {
-    key: "maturity",
-    label: siteCopy.maturity,
-    options: projectMaturities.filter((maturity) => projects.some((project) => project.maturity === maturity)),
-  },
-] as const;
-
-type FilterKey = (typeof groups)[number]["key"];
-
-function slug(value: string) {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-}
+type Tab = (typeof projectTabs)[number]["key"];
+type View = "list" | "gallery";
 
 function readFilters(search: string) {
   const params = new URLSearchParams(search);
-  const filters = new URLSearchParams();
-
-  for (const { key, options } of groups) {
-    const requested = params.get(key)?.split(",") ?? [];
-    const selected = options.map(slug).filter((option) => requested.includes(option));
-    if (selected.length) filters.set(key, selected.join(","));
-  }
-
-  return filters;
+  const tab = projectTabs.find((option) => option.key === params.get("tab"))?.key ?? "";
+  const query = params.get("q") ?? "";
+  const view: View = params.get("view") === "gallery" ? "gallery" : "list";
+  return { tab, query, view };
 }
 
-function getValues(filters: URLSearchParams, key: FilterKey) {
-  return filters.get(key)?.split(",") ?? [];
+function filterParams({ tab, query, view }: ReturnType<typeof readFilters>) {
+  const params = new URLSearchParams();
+  if (tab) params.set("tab", tab);
+  if (query) params.set("q", query);
+  if (view === "gallery") params.set("view", view);
+  return params;
 }
 
-function filterQuery(filters: URLSearchParams) {
-  return filters.toString().replace(/%2C/g, ",");
-}
+function matchesProject(project: Project, tab: Tab, query: string) {
+  if (tab === "team" && !project.team) return false;
+  if (tab === "solo" && project.team) return false;
+  const domain = projectTabs.slice(1, 4).find((option) => option.key === tab)?.label;
+  if (domain && !project.domains.some((value) => value === domain)) return false;
 
-function matchesProject(project: Project, filters: URLSearchParams) {
-  const domains = getValues(filters, "domain");
-  const types = getValues(filters, "type");
-  const maturities = getValues(filters, "maturity");
-
-  return (
-    (domains.length === 0 || project.domains.some((domain) => domains.includes(slug(domain)))) &&
-    (types.length === 0 ||
-      (Boolean(project.event) && types.includes("hackathon")) ||
-      (Boolean(project.team) && types.includes("team")) ||
-      (!project.team && types.includes("solo"))) &&
-    (maturities.length === 0 || maturities.includes(slug(project.maturity)))
-  );
+  return [
+    project.title,
+    project.tagline,
+    project.summary,
+    ...project.technologies,
+    ...project.domains,
+    project.problemStatement,
+    project.solution,
+  ].some((value) => value.toLowerCase().includes(query));
 }
 
 function subscribeToSearch(onChange: () => void) {
@@ -72,95 +56,104 @@ function subscribeToSearch(onChange: () => void) {
 const getSearch = () => window.location.search;
 const getServerSearch = () => "";
 
+function storeWorkFilters(params: URLSearchParams) {
+  try {
+    const query = params.toString();
+    window.sessionStorage.setItem("work-filters", query ? `?${query}` : "");
+  } catch {
+    // The catalogue URL also works when session storage is unavailable.
+  }
+}
+
+function updateFilters(changes: Partial<ReturnType<typeof readFilters>>) {
+  const url = new URL(window.location.href);
+  const next = filterParams({ ...readFilters(url.search), ...changes });
+  for (const key of ["tab", "q", "view"]) url.searchParams.delete(key);
+  for (const [key, value] of next) url.searchParams.set(key, value);
+  window.history.replaceState(null, "", url);
+  storeWorkFilters(next);
+  window.dispatchEvent(new Event(SEARCH_CHANGE));
+}
+
+function ProjectRows({ projects }: { projects: Project[] }) {
+  return (
+    <div role="table" aria-label={projectsLink.name}>
+      <div role="row" className="sr-only border-b border-border font-mono text-xs text-muted-foreground uppercase md:not-sr-only md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,0.8fr)_minmax(0,1fr)] md:gap-4 md:pb-2">
+        <span role="columnheader">{siteCopy.project}</span>
+        <span role="columnheader">{siteCopy.maturity}</span>
+        <span role="columnheader">{siteCopy.demo}</span>
+      </div>
+      {projects.map((project) => (
+        <div key={project.slug} role="row" className="grid items-start gap-y-1 border-b border-border py-2 md:grid-cols-[minmax(0,2fr)_minmax(0,0.8fr)_minmax(0,1fr)] md:gap-x-4">
+          <div role="cell">
+            <Link href={`/projects/${project.slug}/`} className="row-link inline-flex min-h-11 items-center text-xl">{project.title}</Link>
+            <p className="text-sm text-muted-foreground">{project.tagline}{project.team && siteCopy.teamSuffix}</p>
+          </div>
+          <span role="cell" className="text-sm text-muted-foreground md:pt-2">{project.maturity}</span>
+          <span role="cell" className="text-sm text-muted-foreground md:pt-2">
+            {project.demo === "Temporarily unavailable" ? portfolioData.liveDemoNotice.pausedLabel : project.demo}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function WorkCatalogue() {
   const search = useSyncExternalStore(subscribeToSearch, getSearch, getServerSearch);
-  const [pending, setPending] = useState<{ from: string; to: string }>();
-  if (pending && pending.from !== search) setPending(undefined);
-
-  const filterSearch = pending?.from === search ? pending.to : filterQuery(readFilters(search));
-  const filters = new URLSearchParams(filterSearch);
-  const results = projects.filter((project) => matchesProject(project, filters));
+  const { tab, query, view } = readFilters(search);
+  const results = portfolioData.projects.filter((project) => matchesProject(project, tab, query.trim().toLowerCase()));
 
   useEffect(() => {
-    const url = new URL(window.location.href);
-    if (url.search !== search) return;
-
-    if (pending?.from === search) {
-      for (const { key } of groups) {
-        url.searchParams.delete(key);
-      }
-      const searchParts = [url.searchParams.toString(), filterSearch].filter(Boolean);
-      const nextSearch = searchParts.length ? `?${searchParts.join("&")}` : "";
-      if (window.location.search !== nextSearch) {
-        window.history.replaceState(null, "", `${url.pathname}${nextSearch}${url.hash}`);
-        window.dispatchEvent(new Event(SEARCH_CHANGE));
-      }
-    }
-
-    try {
-      window.sessionStorage.setItem("work-filters", filterSearch ? `?${filterSearch}` : "");
-    } catch {
-      // The query remains usable when storage is unavailable.
-    }
-  }, [filterSearch, pending, search]);
-
-  function toggleFilter(key: FilterKey, option: string) {
-    const values = getValues(filters, key);
-    const next = values.includes(option) ? values.filter((value) => value !== option) : [...values, option];
-    if (next.length) filters.set(key, next.join(","));
-    else filters.delete(key);
-    setPending({ from: search, to: filterQuery(readFilters(filters.toString())) });
-  }
-
-  function clearFilters() {
-    setPending({ from: search, to: "" });
-  }
-
-  const clearClass = "w-fit rounded text-sm font-medium text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-1";
+    storeWorkFilters(filterParams(readFilters(window.location.search)));
+  }, [search]);
 
   return (
-    <div className="space-y-6">
-      <div aria-label={siteCopy.workFilters} role="group" className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-5">
-        <div className="flex flex-wrap gap-x-10 gap-y-4">
-          {groups.map(({ key, label, options }) => (
-            <fieldset key={key} className="min-w-0">
-              <legend className="mb-2 text-sm font-medium text-muted-foreground">{label}</legend>
-              <div className="flex flex-wrap gap-2">
-                {options.map((label) => {
-                  const option = slug(label);
-                  const pressed = getValues(filters, key).includes(option);
-                  return (
-                    <button
-                      key={option}
-                      type="button"
-                      aria-pressed={pressed}
-                      onClick={() => toggleFilter(key, option)}
-                      className={`min-h-9 rounded-md border px-3 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-1 ${pressed ? "border-primary/60 bg-primary/10 font-semibold text-foreground" : "border-border text-muted-foreground hover:bg-muted"}`}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
+    <div className="mt-5 min-w-0 space-y-5">
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
+        <div className="min-w-0 flex-1 basis-64">
+          <SearchField label={siteCopy.workSearch} value={query} onChange={(query) => updateFilters({ query })} />
+        </div>
+        <div className="flex flex-wrap items-center gap-x-3 text-sm">
+          <span role="status" className="text-muted-foreground">{siteCopy.resultsCount(results.length)}</span>
+          <span aria-hidden="true" className="text-muted-foreground">/</span>
+          <div role="group" aria-label={siteCopy.workView} className="flex items-center gap-2">
+            {([["list", siteCopy.listView], ["gallery", siteCopy.galleryView]] as const).map(([key, label], index) => (
+              <div key={key} className="flex items-center gap-2">
+                {index > 0 && <span aria-hidden="true" className="text-muted-foreground">|</span>}
+                <button
+                  type="button"
+                  aria-pressed={view === key}
+                  onClick={() => updateFilters({ view: key })}
+                  className="min-h-11 px-1 text-muted-foreground underline-offset-4 hover:text-primary aria-pressed:font-bold aria-pressed:text-primary aria-pressed:underline"
+                >
+                  {label}
+                </button>
               </div>
-            </fieldset>
-          ))}
+            ))}
+          </div>
         </div>
-        <button type="button" onClick={clearFilters} className={clearClass}>{siteCopy.clearFilters}</button>
       </div>
-
-      <p aria-live="polite" className="text-sm text-muted-foreground">{siteCopy.resultsCount(results.length, projects.length)}</p>
+      <FilterTabs label={siteCopy.workFilters} options={projectTabs} value={tab} onChange={(tab) => updateFilters({ tab })} />
       {results.some((project) => project.demo === "Temporarily unavailable") && <LiveDemoNotice />}
-      {results.length > 0 ? (
-        <section aria-label={siteCopy.searchGroups[1]} className="grid gap-4 md:grid-cols-2">
-          <h2 className="sr-only">{siteCopy.searchGroups[1]}</h2>
-          {results.map((project) => <ProjectCard key={project.slug} project={project} />)}
-        </section>
-      ) : (
-        <div className="space-y-3 rounded-xl border border-border p-6">
-          <p className="text-muted-foreground">{siteCopy.emptyWork}</p>
-          <button type="button" onClick={clearFilters} className={clearClass}>{siteCopy.clearFilters}</button>
+      {results.length === 0 ? (
+        <div className="rounded border border-border bg-surface p-4">
+          <p>{siteCopy.emptyWork}</p>
+          <button type="button" className="action-primary" onClick={() => updateFilters({ tab: "", query: "" })}>{siteCopy.clearFilters}</button>
         </div>
-      )}
+      ) : view === "gallery" ? (
+        <ul className="grid gap-x-5 gap-y-7 md:grid-cols-2 lg:grid-cols-3">
+          {results.map((project) => (
+            <li key={project.slug} className="min-w-0">
+              <Link href={`/projects/${project.slug}/`} className="group block rounded-sm">
+                <ProjectGraphic domain={project.domains[0]} />
+                <p className="mt-2 text-xl font-bold text-primary underline-offset-4 group-hover:underline">{project.title}</p>
+                <p className="text-sm text-muted-foreground">{project.tagline}{project.team && siteCopy.teamSuffix}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : <ProjectRows projects={results} />}
     </div>
   );
 }

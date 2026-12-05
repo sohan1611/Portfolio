@@ -46,10 +46,10 @@ differ in exactly the area that already caused one shipped bug (see §5).
   static assets (Worker `sohan-portfolio`, `wrangler.jsonc`), built by Workers Builds on push
   to `main`. Live at **https://sohan16.com** (domain registered at Vercel, DNS on Cloudflare;
   `www` redirects to the apex).
-- Routes: `/` plus four prerendered project pages at `/projects/<slug>` via
-  `generateStaticParams`. There is no ISR: the GitHub Activity section is fetched once at
-  build time and refreshes on each deploy. Response headers live in `public/_headers`, not
-  `next.config.ts`.
+- Routes are static and include `/`, `/about/`, `/now/`, `/projects/`, `/publications/`,
+  `/certifications/`, `/resume/`, `/contact/` and every `/projects/<slug>/` via
+  `generateStaticParams`. GitHub Activity refreshes at build time. Cloudflare applies
+  `public/_headers` and `public/_redirects` to the exported assets.
 - No image optimizer on a static export: commit photos at most 2048px wide and compressed.
   An optional `GITHUB_TOKEN` build variable on the Worker lifts GitHub's anonymous rate limit
   for the build-time GitHub Activity fetch.
@@ -59,17 +59,21 @@ differ in exactly the area that already caused one shipped bug (see §5).
 
 ## 4. Design rules
 
-Premium, mature, engineering-focused. References: Linear, Vercel, Stripe, Notion.
-*"Quiet confidence. Serious engineering. Depth beneath simplicity."*
-
-- **DARK MODE ONLY.** No theme toggle, no light mode, ever.
-- Deep dark backgrounds (`#0B0F14` / `#111827`), muted gray-blue text, subtle borders.
-  No neon glows, no pure black/white, no saturated accents.
-- **Animations:** use the custom `<Reveal>` component (`src/components/ui/Reveal.tsx`), an
-  IntersectionObserver fade-up — ~14px translate, ~300ms ease-out. No bounce, zoom or rotation.
-  Hover lift is `hover:-translate-y-0.5`.
-- **Do not add Framer Motion** to new work. It exists in exactly one file, `CommandPalette.tsx`.
+- **DARK MODE ONLY.** Keep a single dark theme.
+- **Slate & Copper, palette D.** The owner selected it on 2026-12-05. Use a flat `#121518`
+  canvas, `#1B2025` surfaces, `#252C33` selection and hover, and `#323A43` rules.
+  Use `#EDF0F2` primary text and `#AAB1B8` muted text. Use `#D2A38B` for links, actions
+  and focus rings. Reserve `#A96A49` for non-text marks such as active bars and tab underlines.
+- **Typography.** Use Lato (400, 700, 900) for copy and headings. Reserve JetBrains Mono for
+  shortcuts, small captions and code. Keep reading columns around 780px wide.
+- **Navigation and controls.** Use the persistent 246px desktop sidebar and sticky mobile
+  header with a drawer. Use flat text-link actions, rule-underlined search fields, underline
+  tabs and 44px touch targets. Separate content rows with rules.
 - Mobile responsiveness is mandatory on every change.
+- Use `<Reveal>` (`src/components/ui/Reveal.tsx`) on main-content blocks. It fades up by
+  roughly 14px over 300ms with ease-out and honours reduced motion. Keep the sidebar and
+  drawer still.
+- Framer Motion is limited to the existing command palette.
 
 ## 5. Known trap — streaming Suspense
 
@@ -270,25 +274,19 @@ unprompted.
       to ship anyway. Do not "fix" this by editing the PDF — it is owner-authored content, and the
       decision is recorded. If a future revision drops the header, overwrite the same path.
 
-- [ ] **`--color-ring` is undefined, so the focus-ring colour is inherited by accident.**
-      See the note in *Settled decisions* for the measurement detail. `focus-visible:ring-ring`
-      generates nothing in all 38 places it is used, and the rings only appear because Tailwind
-      v4's `ring-1` falls back to `currentcolor`. They are visible and pass contrast, so this is
-      not broken. Defining `--color-ring` in the `@theme` block would make the colour deliberate
-      — but it changes the focus appearance on 38 elements at once, which is a design decision.
+- [x] **Copper focus rings.** Done 2026-12-05. The Tailwind theme defines
+      `--color-ring: #D2A38B` for visible keyboard focus.
+
+      Two measurement traps when checking focus rings from a driven browser: `.focus()` from a
+      script does **not** match `:focus-visible`, so programmatic focus reports no ring on
+      elements that have one; and elements with `transition-all` report an all-transparent
+      `box-shadow` because the transition never advances without paint frames. Set
+      `el.style.transition = 'none'` before reading.
 
 ### Design conventions
 
-- **Section headings go through `src/components/ui/SectionHeading.tsx`.** Do not hand-write
-  `<h2>` + `<div className="h-1 w-12 bg-primary rounded mt-2">` again. That pattern had been
-  copied into eleven places and no two agreed: four carried `font-display` and seven did not,
-  Featured Projects' bar sat flush with no gap, and both Contact headings had no bar at all
-  with one at 24px instead of 30px. The font split was invisible until the webfonts started
-  working (see below), then became obvious. One component, `align="center"` for the two
-  Contact headings, and the pattern can only be written one way.
-
-  The `<h2>`s inside the certificate and resume modals are dialog labels, not section headers
-  — they are correctly excluded.
+- **Section headings go through `src/components/ui/SectionHeading.tsx`.** Use its shared
+  bottom rule and optional adjacent action. Document dialog titles name their dialogs.
 
 ### Settled decisions — do not re-raise
 
@@ -305,57 +303,9 @@ unprompted.
   Revisit only if the site gains a backend, accepts user input, or loads third-party scripts.
   Until one of those is true, do not propose this again.
 
-- **Two arsenal marks deliberately come from outside `react-icons/si`. Do not "consolidate".**
-  `Java` uses `BiLogoJava` from `react-icons/bi`, because Simple Icons does not carry Oracle's
-  Java mark at all — it is a protected trademark they do not distribute — and `SiOpenjdk` is
-  the Duke mascot, not the coffee cup everyone recognises. `BiLogoJava` was chosen over
-  `FaJava` specifically for its 24×24 viewBox: Font Awesome's is 384×512 and would render ~10.5px
-  wide inside the 14px box, visibly narrower than every neighbour. `Neon` uses the locally
-  inlined `SiNeonLocal`, see below.
-
-  Redis renders its **2024 rebrand mark** (the script "R", `#FF4438`), not the old stacked
-  cubes. That is current and correct — confirmed by the owner 2026-08-09. Do not revert it.
-
-- **Brand colour on the Technical Arsenal marks is a deliberate, scoped exception to §4.**
-  Chosen by the owner 2026-08-09. Marks are muted at rest and take their brand colour only on
-  `group-hover`, via a `--brand` custom property set per chip in `Skills.tsx` and consumed by
-  `group-hover:text-[var(--brand)]`.
-
-  Two things not to "simplify": (1) the colour **must** come through a CSS custom property —
-  interpolating the hex into a class name (`group-hover:text-[${hex}]`) produces classes
-  Tailwind's static scanner never sees, so the colours would silently never render. (2) Ten
-  brands are black or near-black (Vercel, Next.js, Render, Resend, GitHub, Railway, Java,
-  Express, Prisma, OpenAI — all under 1.6:1 against `#0B0F14`) and are deliberately mapped to
-  `var(--foreground)` instead. That is not a fudge: each of those ships a white mark as its
-  official dark-background variant. Do not "restore" their real hex; they would vanish.
-
-- **`focus-visible:ring-ring` resolves to nothing. The rings still work — by accident.**
-  `--color-ring` is not defined in the `@theme` block in `globals.css`, so `ring-ring` generates
-  no declaration. Measured: `--tw-ring-color` computes to empty and Tailwind v4's `ring-1` falls
-  back to `currentcolor`, so all 38 usages paint a 1px ring in the element's own text colour.
-
-  Two traps when checking this. `.focus()` from a script does **not** match `:focus-visible`, so
-  programmatic focus reports no ring on elements that have one. And every element carrying
-  `transition-all` reports an all-transparent `box-shadow` when read from a driven browser — the
-  transition never advances without paint frames. Set `el.style.transition = 'none'` before
-  reading, or you will conclude the ring is missing when it is not.
-
-  If the ring colour should be deliberate rather than inherited, define `--color-ring` — but that
-  changes the focus colour on all 38 elements at once, so it is a design decision, not a fix.
-
-- **`react-icons` is pinned to exactly `5.6.0`. Do not bump it without checking `SiOpenai`.**
-  The Technical Arsenal chips take their brand marks from `react-icons/si` (Simple Icons).
-  **`5.7.0` removes `SiOpenai`** — Simple Icons drops marks on trademark request — and the
-  build fails outright with `Export SiOpenai doesn't exist in target module`. That same release
-  adds `SiNeon`, so the two are mutually exclusive: 5.6.0 gives OpenAI (used by the "OpenAI
-  API" and "OpenAI Codex" chips) and no Neon; 5.7.0 gives Neon and no OpenAI. Tried the bump
-  2026-08-09, broke the build, reverted. The version is pinned without a caret precisely so
-  `npm install` cannot pull 5.7.0 silently.
-
-  **Neon does not need the bump.** Its Simple Icons artwork is a single 85-character path,
-  inlined in `Skills.tsx` as `SiNeonLocal` and typed `IconType` so it drops into the same map.
-  Same trick works for any future brand react-icons lacks — copy the path from `simple-icons`,
-  keep `fill="currentColor"`, do not hardcode the brand colour.
+- **Technical Arsenal icon decisions are obsolete as of 2026-12-05.** Engineering skills
+  now use plain text rows. The brand-colour hover, `BiLogoJava`, `SiNeonLocal` and
+  `SiOpenai` compatibility decisions applied to the retired icon chips.
 
 - **`PdfViewerButton`'s `icon` prop is a `ReactNode`, not a component type. Do not "improve" it.**
   It looks like it should be `React.ComponentType`, and that is how it was first written — the

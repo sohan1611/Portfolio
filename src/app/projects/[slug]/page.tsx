@@ -1,28 +1,27 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, ExternalLink, FileText } from "lucide-react";
-import { FaGithub } from "react-icons/fa";
-
-import { homeLink, navigation, portfolioData, siteCopy } from "@/data/portfolio";
-import { Section } from "@/components/ui/Section";
-import { Reveal } from "@/components/ui/Reveal";
-import { PdfViewerButton } from "@/components/ui/PdfViewerButton";
-import { LiveDemoNotice } from "@/components/ui/LiveDemoNotice";
-
+import { ArrowRight, FileText } from "lucide-react";
+import { OnThisPage } from "@/components/OnThisPage";
 import { BackToWork } from "@/components/ui/BackToWork";
+import { LiveDemoNotice } from "@/components/ui/LiveDemoNotice";
+import { PdfViewerButton } from "@/components/ui/PdfViewerButton";
+import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { DemoBadge, MaturityBadge } from "@/components/ui/StatusBadges";
+import { portfolioData, siteCopy, type DemoAvailability } from "@/data/portfolio";
 
-const [work] = navigation;
 const { projects, liveDemoNotice } = portfolioData;
-const sections = [
-  { id: "overview", label: siteCopy.overview },
-  { id: "features", label: siteCopy.features },
-  { id: "links", label: siteCopy.links },
-];
-const linkClass = "inline-flex flex-wrap items-center gap-2 rounded text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-1";
-const termClass = "mb-1 text-sm text-muted-foreground";
+const demoLabels: Record<DemoAvailability, string> = {
+  Available: siteCopy.demoAvailable,
+  "Temporarily unavailable": siteCopy.demoPaused(liveDemoNotice.pausedLabel),
+  Private: siteCopy.demoPrivate,
+  "Not published": siteCopy.demoNotPublished,
+};
+const overview = { id: "overview", label: siteCopy.overview };
+const problem = { id: "problem", label: siteCopy.problem };
+const architecture = { id: "system-design", label: siteCopy.systemDesign };
+const features = { id: "features", label: siteCopy.features };
+const related = { id: "related-work", label: siteCopy.relatedWork };
 
 type ProjectPageProps = {
   params: Promise<{ slug: string }>;
@@ -130,140 +129,42 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
   const paused = project.demo === "Temporarily unavailable";
   const nextProject = projects[(projects.indexOf(project) + 1) % projects.length];
+  const relatedProjects = projects.filter((candidate) =>
+    candidate !== project && candidate !== nextProject &&
+    candidate.domains.some((domain) => project.domains.includes(domain)),
+  ).slice(0, 2);
+  const sections = [overview, problem, ...(project.architecture ? [architecture] : []), features, related];
+  const liveLabel = paused ? siteCopy.liveWebsitePaused(liveDemoNotice.pausedLabel) : siteCopy.liveWebsite;
 
   return (
-    <Section id="project" className="bg-muted/10 pt-28 md:pt-32">
+    <div className="page-shell page-with-rail">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(projectJsonLd).replace(/</g, "\\u003c") }}
       />
-      <div className="space-y-10">
-        <Reveal className="space-y-4">
-          <nav aria-label={siteCopy.breadcrumb}>
-            <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-              <li><Link href={homeLink.href} className={linkClass}>{homeLink.name}</Link></li>
-              <li>
-                <span aria-hidden="true" className="mr-2">/</span>
-                <Link href={work.href} className={linkClass}>{work.name}</Link>
-              </li>
-              <li aria-current="page" className="text-foreground">
-                <span aria-hidden="true" className="mr-2">/</span>
-                {project.title}
-              </li>
-            </ol>
-          </nav>
-          <BackToWork />
-          <h1 className="font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl">{project.title}</h1>
-          <p className="max-w-3xl text-lg leading-relaxed text-muted-foreground">{project.summary}</p>
-          <dl className="grid gap-x-8 gap-y-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-2 md:grid-cols-3">
-            <div>
-              <dt className={termClass}>{siteCopy.maturity}</dt>
-              <dd><MaturityBadge maturity={project.maturity} /></dd>
-            </div>
-            <div>
-              <dt className={termClass}>{siteCopy.demo}</dt>
-              <dd><DemoBadge demo={project.demo} /></dd>
-            </div>
-            {project.team && (
-              <div>
-                <dt className={termClass}>{siteCopy.team}</dt>
-                <dd>{project.team}</dd>
-              </div>
+      <article className="min-w-0 max-w-[48.75rem] space-y-8">
+        <header>
+          <Reveal once>
+            <BackToWork />
+            <h1 className="page-title mt-2">{project.title}</h1>
+            <p className="page-lead">{project.technologies.join(" / ")}</p>
+            <p className="mt-2 font-bold text-primary">{project.maturity} · {demoLabels[project.demo]}</p>
+            {(project.team || project.event) && (
+              <p className="mt-1 text-sm text-muted-foreground">
+                {[project.team && `${siteCopy.team} ${project.team}`, project.event].filter(Boolean).join(" / ")}
+              </p>
             )}
-            {project.event && (
-              <div>
-                <dt className={termClass}>{siteCopy.event}</dt>
-                <dd>{project.event}</dd>
-              </div>
-            )}
-            {!project.githubUrl && (
-              <div>
-                <dt className={termClass}>{siteCopy.source}</dt>
-                <dd>{siteCopy.notPublished}</dd>
-              </div>
-            )}
-          </dl>
-          <ul className="flex flex-wrap gap-2">
-            {project.technologies.map((technology) => (
-              <li key={technology} className="rounded border border-border bg-card px-2.5 py-1 text-xs text-muted-foreground">{technology}</li>
-            ))}
-          </ul>
-          <nav aria-label={siteCopy.onThisPage} className="border-y border-border py-3">
-            <ul className="flex flex-wrap gap-x-5 gap-y-2">
-              {sections.map(({ id, label }) => (
-                <li key={id}><a href={`#${id}`} className={linkClass}>{label}</a></li>
-              ))}
-            </ul>
-          </nav>
-        </Reveal>
-
-        <section id="overview" className="scroll-mt-24">
-          <Reveal className="space-y-5">
-            <SectionHeading>{siteCopy.overview}</SectionHeading>
-            <div className="grid gap-6 md:grid-cols-2">
-              <div className="space-y-2">
-                <h3 className="font-display text-lg font-semibold">{siteCopy.problemStatement}</h3>
-                <p className="leading-relaxed text-muted-foreground">{project.problemStatement}</p>
-              </div>
-              <div className="space-y-2">
-                <h3 className="font-display text-lg font-semibold">{siteCopy.solution}</h3>
-                <p className="leading-relaxed text-muted-foreground">{project.solution}</p>
-              </div>
-            </div>
-          </Reveal>
-        </section>
-
-        <section id="features" className="scroll-mt-24">
-          <Reveal className="space-y-5">
-            <SectionHeading>{siteCopy.features}</SectionHeading>
-            <ul className="list-disc space-y-2 pl-5 text-muted-foreground">
-              {project.keyFeatures.map((feature) => <li key={feature}>{feature}</li>)}
-            </ul>
-          </Reveal>
-        </section>
-
-        <section id="links" className="scroll-mt-24">
-          <Reveal className="space-y-5">
-            <SectionHeading>{siteCopy.links}</SectionHeading>
-            {paused && <LiveDemoNotice />}
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-              {project.githubUrl && (
-                <a
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={siteCopy.sourceCodeLabel(project.title)}
-                  className={linkClass}
-                >
-                  <FaGithub className="h-4 w-4" aria-hidden="true" />
-                  {siteCopy.sourceCode}
-                </a>
-              )}
+            <div className="mt-2 flex flex-wrap items-center gap-x-6">
               {project.liveUrl && (
-                <a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={siteCopy.projectLinkLabel(siteCopy.liveDemo, project.title) + (paused ? ` (${liveDemoNotice.pausedLabel})` : "")}
-                  className={linkClass}
-                >
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                  {siteCopy.liveDemo}
-                  {project.demo !== "Available" && <DemoBadge demo={project.demo} />}
+                <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="action-primary">
+                  {liveLabel} <ArrowRight size={16} aria-hidden="true" />
                 </a>
               )}
+              {project.githubUrl ? (
+                <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="action-secondary">{siteCopy.sourceCode}</a>
+              ) : <span className="text-sm text-muted-foreground">{siteCopy.sourceNotPublished}</span>}
               {project.additionalLinks?.map((link) => (
-                <a
-                  key={link.url}
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={siteCopy.projectLinkLabel(link.label, project.title)}
-                  className={linkClass}
-                >
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                  {link.label}
-                </a>
+                <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" className="action-secondary">{link.label}</a>
               ))}
               {project.docs?.map((doc) => (
                 <PdfViewerButton
@@ -274,21 +175,76 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                   ariaLabel={siteCopy.projectLinkLabel(doc.label, project.title)}
                   iframeTitle={`${project.title} ${doc.label}`}
                   closeLabel={siteCopy.closeProjectDocument(project.title, doc.label)}
-                  icon={<FileText className="mr-2 h-4 w-4" aria-hidden="true" />}
-                  className="inline-flex items-center rounded-md border border-primary/25 bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary transition-colors hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-1"
+                  icon={<FileText className="size-4 shrink-0" aria-hidden="true" />}
+                  className="action-secondary"
                 />
               ))}
             </div>
+            {paused && <div className="mt-3"><LiveDemoNotice /></div>}
+          </Reveal>
+        </header>
+
+        <section id={overview.id} className="page-anchor">
+          <Reveal once>
+            <SectionHeading>{overview.label}</SectionHeading>
+            <p className="mt-3 text-lg font-bold">{project.summary}</p>
+            <p className="mt-2 text-muted-foreground">{project.solution}</p>
           </Reveal>
         </section>
-
-        <Reveal className="border-t border-border pt-6">
-          <Link href={`/projects/${nextProject.slug}/`} className={linkClass}>
-            {siteCopy.nextProject} <span className="font-semibold text-foreground">{nextProject.title}</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </Reveal>
-      </div>
-    </Section>
+        <section id={problem.id} className="page-anchor">
+          <Reveal once>
+            <SectionHeading>{problem.label}</SectionHeading>
+            <p className="mt-3 text-muted-foreground">{project.problemStatement}</p>
+          </Reveal>
+        </section>
+        {project.architecture && (
+          <section id={architecture.id} className="page-anchor">
+            <Reveal once>
+              <SectionHeading>{architecture.label}</SectionHeading>
+              <figure className="mt-4">
+                <ol
+                  role="img"
+                  aria-label={project.architecture.map(({ label, detail }) => `${label}: ${detail}`).join(" → ")}
+                  className="grid gap-4 sm:auto-cols-fr sm:grid-flow-col"
+                >
+                  {project.architecture.map(({ label, detail }) => (
+                    <li key={label} className="relative rounded border border-border bg-surface p-3 after:absolute after:top-full after:left-1/2 after:h-[17px] after:w-px after:bg-accent last:after:hidden sm:after:top-1/2 sm:after:left-full sm:after:h-px sm:after:w-[17px]">
+                      <p className="text-sm font-bold text-primary">{label}</p>
+                      <p className="mt-1 text-sm text-muted-foreground">{detail}</p>
+                    </li>
+                  ))}
+                </ol>
+                <figcaption className="mt-3 font-mono text-xs text-muted-foreground">{siteCopy.architectureCaption}</figcaption>
+              </figure>
+            </Reveal>
+          </section>
+        )}
+        <section id={features.id} className="page-anchor">
+          <Reveal once>
+            <SectionHeading>{features.label}</SectionHeading>
+            <ul className="divide-y divide-border border-b border-border text-muted-foreground">
+              {project.keyFeatures.map((feature) => <li key={feature} className="py-2.5">{feature}</li>)}
+            </ul>
+          </Reveal>
+        </section>
+        <section id={related.id} className="page-anchor">
+          <Reveal once>
+            <SectionHeading>{related.label}</SectionHeading>
+            <ul className="divide-y divide-border">
+              {relatedProjects.map((item) => (
+                <li key={item.slug} className="py-1.5">
+                  <Link href={`/projects/${item.slug}/`} className="row-link inline-flex min-h-11 items-center">{item.title}</Link>
+                  <p className="pb-1 text-sm text-muted-foreground">{item.tagline}</p>
+                </li>
+              ))}
+            </ul>
+            <Link href={`/projects/${nextProject.slug}/`} className="action-primary mt-2">
+              {siteCopy.nextProject} · {nextProject.title} <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </Reveal>
+        </section>
+      </article>
+      <OnThisPage sections={sections} />
+    </div>
   );
 }

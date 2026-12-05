@@ -1,12 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { portfolioData } from "@/data/portfolio";
-import { Section } from "../ui/Section";
-import { Award, Eye, Download, X, Clock, ExternalLink } from "lucide-react";
-import { useState, useEffect, useRef, useCallback } from "react";
-import { createPortal } from "react-dom";
-import { Reveal } from "../ui/Reveal";
+import { ArrowRight } from "lucide-react";
+import { useCallback, useRef, useState } from "react";
+import { certificateCategories, portfolioData, siteCopy, type CertificateCategory } from "@/data/portfolio";
+import { DocumentDialog } from "../ui/DocumentDialog";
+import { FilterTabs } from "../ui/PageFilters";
 
 interface CertificateVersion {
   label?: string;
@@ -17,6 +16,7 @@ interface CertificateVersion {
 
 interface Certificate {
   title: string;
+  category: CertificateCategory;
   issuer: string;
   programType?: string;
   verificationUrl?: string;
@@ -30,240 +30,163 @@ interface Certificate {
   showDownloadButton: boolean;
 }
 
-interface SelectedCertificate extends CertificateVersion {
-  title: string;
-  issuer: string;
-}
+const certificates: Certificate[] = portfolioData.achievements;
+const tabs = [
+  { key: "", label: siteCopy.allCertificates } as const,
+  ...certificateCategories.map((category) => ({ key: category, label: category })),
+];
 
-// A certificate can come in more than one form (e.g. a physical copy and a QR-verified
-// digital one). Single-file certificates are treated as one unlabelled version.
 function getVersions(cert: Certificate): CertificateVersion[] {
   if (cert.versions?.length) return cert.versions;
   if (!cert.certificateFile) return [];
   return [{ file: cert.certificateFile, width: cert.certificateWidth, height: cert.certificateHeight }];
 }
 
-export function Achievements({ title }: { title: string }) {
-  const [selectedCert, setSelectedCert] = useState<SelectedCertificate | null>(null);
-  const modalRef = useRef<HTMLDivElement>(null);
-  const closeBtnRef = useRef<HTMLButtonElement>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const closeModal = useCallback(() => {
-    setSelectedCert(null);
-    triggerRef.current?.focus();
-  }, []);
+function CertificateThumbnail({ image }: { image?: CertificateVersion }) {
+  return (
+    <div aria-hidden="true" className="grid h-[90px] w-[110px] place-items-center rounded border border-border bg-surface p-2">
+      {image?.width && image.height ? (
+        <Image src={image.file} alt="" width={image.width} height={image.height} sizes="110px" className="max-h-[72px] w-auto object-contain" />
+      ) : (
+        <div className="grid h-full w-full place-content-center justify-items-center gap-1.5 rounded border border-border bg-hover">
+          <span className="h-px w-10 bg-accent" />
+          <span className="h-px w-7 bg-border" />
+          <span className="font-mono text-[9px] tracking-wide text-muted-foreground uppercase">{siteCopy.certificate}</span>
+        </div>
+      )}
+    </div>
+  );
+}
 
-  // Close modal on Escape key and trap focus
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        closeModal();
-      }
-      
-      // Simple focus trap
-      if (e.key === "Tab" && selectedCert && modalRef.current) {
-        const focusableElements = modalRef.current.querySelectorAll(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        );
-        const firstElement = focusableElements[0] as HTMLElement;
-        const lastElement = focusableElements[focusableElements.length - 1] as HTMLElement;
-
-        if (e.shiftKey) {
-          if (document.activeElement === firstElement) {
-            lastElement.focus();
-            e.preventDefault();
-          }
-        } else {
-          if (document.activeElement === lastElement) {
-            firstElement.focus();
-            e.preventDefault();
-          }
-        }
-      }
-    };
-
-    if (selectedCert) {
-      document.body.style.overflow = "hidden"; // Prevent scrolling
-      window.addEventListener("keydown", handleKeyDown);
-      // Focus the close button when modal opens
-      setTimeout(() => closeBtnRef.current?.focus(), 50);
-    } else {
-      document.body.style.overflow = "";
-    }
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "";
-    };
-  }, [selectedCert, closeModal]);
-
-  const renderCertificateViewer = (
-    fileUrl: string,
-    title: string,
-    width?: number,
-    height?: number,
-  ) => {
-    const isPdf = fileUrl.toLowerCase().endsWith(".pdf");
-    if (isPdf) {
-      return (
-        <iframe
-          src={`${fileUrl}#toolbar=0`}
-          className="w-full h-[60vh] md:h-[75vh] rounded-md border border-border"
-          title={`${title} Certificate`}
-        />
-      );
-    }
-    // Image certificates should carry their real dimensions in portfolio.ts.
-    return (
-      <Image
-        src={fileUrl}
-        alt={`${title} Certificate`}
-        width={width ?? 2048}
-        height={height ?? 1583}
-        sizes="(max-width: 1024px) 100vw, 1024px"
-        className="w-full h-auto max-h-[75vh] object-contain rounded-md"
-      />
-    );
-  };
+function CertificateViewer({ certificate, onClose }: { certificate: Certificate; onClose: () => void }) {
+  const [variant, setVariant] = useState(0);
+  const versions = getVersions(certificate);
+  const version = versions[variant];
+  if (!version) return null;
 
   return (
-    <Section id="achievements" className="bg-background pt-28 md:pt-32">
-      <div className="max-w-4xl space-y-8">
-        <Reveal>
-          <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">{title}</h1>
-        </Reveal>
-
-        <div className="space-y-6">
-          {portfolioData.achievements.map((item, index) => (
-            <Reveal key={index} delay={index * 60}>
-              <div 
-                className="p-6 rounded-xl glass-surface hover-glow flex flex-col md:flex-row md:items-center justify-between gap-6"
-              >
-              <div className="flex items-start gap-4">
-                <div className="p-3 bg-muted rounded-full shrink-0">
-                  <Award className="h-6 w-6 text-primary" />
-                </div>
-                <div>
-                  <h2 className="text-xl font-display font-semibold text-foreground mb-1">{item.title}</h2>
-                  <p className={`text-sm font-display text-muted-foreground${item.programType || item.verificationUrl ? "" : " mb-3"}`}>{item.issuer}</p>
-                  {item.programType && (
-                    <p className={`mt-1 text-xs font-display text-muted-foreground${item.verificationUrl ? "" : " mb-3"}`}>{item.programType}</p>
-                  )}
-                  {item.verificationUrl && (
-                    <div className="mt-2">
-                      <a
-                        href={item.verificationUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Verify credential for ${item.title}`}
-                        className={`inline-flex items-center gap-1 rounded text-xs font-display text-primary hover:text-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring${item.verificationNote ? "" : " mb-3"}`}
-                      >
-                        Verify credential
-                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                      </a>
-                      {item.verificationNote && (
-                        <p className="mt-1 mb-3 text-xs text-muted-foreground">{item.verificationNote}</p>
-                      )}
-                    </div>
-                  )}
-                  
-                  {item.status === "Ongoing" && (
-                    <div className="inline-flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-3 py-1 text-xs font-display font-medium text-amber-500 border border-amber-500/20">
-                        <Clock className="h-3 w-3" /> Coming Soon
-                      </span>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        Certification in progress — certificate will be available after completion.
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {item.status === "Completed" && item.showViewButton && (
-                <div className="flex flex-col gap-3 shrink-0">
-                  {getVersions(item as Certificate).map((version) => {
-                    const labelled = version.label ? `${version.label} ` : "";
-                    return (
-                      <div key={version.file} className="flex flex-col sm:flex-row gap-3">
-                        <button
-                          type="button"
-                          onClick={(event) => {
-                            triggerRef.current = event.currentTarget;
-                            setSelectedCert({ ...version, title: item.title, issuer: item.issuer });
-                          }}
-                          className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 text-sm font-display font-medium text-primary-foreground transition-all duration-200 hover:bg-primary/90 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-w-[11rem]"
-                          aria-label={`View ${item.title} ${labelled.toLowerCase()}certificate`}
-                        >
-                          <Eye className="mr-2 h-4 w-4" />
-                          {version.label ? `View ${version.label}` : "View Certificate"}
-                        </button>
-
-                        {item.showDownloadButton && (
-                          <a
-                            href={version.file}
-                            download
-                            className="inline-flex h-10 items-center justify-center rounded-md border border-primary px-4 text-sm font-display font-medium text-primary transition-all duration-200 hover:bg-primary/10 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                            aria-label={`Download ${item.title} ${labelled.toLowerCase()}certificate`}
-                          >
-                            <Download className="mr-2 h-4 w-4" />
-                            {version.label ? "Download" : "Download Certificate"}
-                          </a>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-              </div>
-            </Reveal>
-          ))}
+    <DocumentDialog
+      title={certificate.title}
+      closeLabel={siteCopy.closeCertificateViewer(certificate.title)}
+      onClose={onClose}
+    >
+      <div className="grid items-start gap-4 p-3 sm:p-5 md:grid-cols-[minmax(0,1fr)_minmax(11rem,0.36fr)]">
+        <div className="grid min-w-0 place-items-center overflow-hidden rounded border border-border bg-hover p-2">
+          {version.file.toLowerCase().endsWith(".pdf") ? (
+            <iframe
+              src={`${version.file}#toolbar=0`}
+              title={certificate.title}
+              className="h-[48dvh] w-full rounded-sm border border-border bg-background md:h-[64dvh]"
+              tabIndex={-1}
+            />
+          ) : (
+            <Image
+              src={version.file}
+              alt={certificate.title}
+              width={version.width ?? 2048}
+              height={version.height ?? 1583}
+              sizes="(min-width: 768px) 65vw, 100vw"
+              className="h-auto max-h-[65dvh] w-full object-contain"
+            />
+          )}
         </div>
+        <section>
+          <h3 className="text-lg font-bold">{siteCopy.documentActions}</h3>
+          {certificate.showDownloadButton && (
+            <a href={version.file} download className="action-primary">
+              {siteCopy.downloadOriginal} <ArrowRight size={16} aria-hidden="true" />
+            </a>
+          )}
+          {certificate.verificationUrl && (
+            <div>
+              <a href={certificate.verificationUrl} target="_blank" rel="noopener noreferrer" className="action-secondary">{siteCopy.verifyCertificate}</a>
+              {certificate.verificationNote && <p className="text-xs leading-relaxed text-muted-foreground">{certificate.verificationNote}</p>}
+            </div>
+          )}
+          {versions.length > 1 && (
+            <div role="group" aria-label={siteCopy.certificateVariants} className="mt-2 flex flex-wrap gap-x-4 border-t border-border pt-1">
+              {versions.map(({ label, file }, index) => (
+                <button
+                  key={file}
+                  type="button"
+                  aria-pressed={variant === index}
+                  onClick={() => setVariant(index)}
+                  className="min-h-11 rounded-sm text-sm text-muted-foreground underline-offset-4 hover:text-primary aria-pressed:font-bold aria-pressed:text-primary aria-pressed:underline"
+                >
+                  {label && siteCopy.variant(label)}
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
+    </DocumentDialog>
+  );
+}
 
-      {/* Accessible Certificate Modal */}
-      {selectedCert && typeof document !== 'undefined' && createPortal(
-        <div 
-          className="fixed inset-0 z-50 flex items-center justify-center bg-background/90 backdrop-blur-sm p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-title"
-          onClick={closeModal}
-        >
-          <div 
-            ref={modalRef}
-            className="relative bg-card border border-border p-4 md:p-6 rounded-xl shadow-xl w-full max-w-5xl flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <h2 id="modal-title" className="text-lg font-semibold text-foreground">
-                {selectedCert.title} – {selectedCert.issuer}
-                {selectedCert.label && (
-                  <span className="text-muted-foreground font-normal"> · {selectedCert.label}</span>
+export function Achievements() {
+  const [category, setCategory] = useState<CertificateCategory | "">("");
+  const [selected, setSelected] = useState<Certificate | null>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const results = certificates.filter((certificate) => !category || certificate.category === category);
+
+  const closeModal = useCallback(() => {
+    setSelected(null);
+    trigger.current?.focus({ preventScroll: true });
+  }, []);
+
+  return (
+    <div className="mt-5">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <div className="min-w-0 flex-1 basis-[27rem]">
+          <FilterTabs label={siteCopy.certificateFilters} options={tabs} value={category} onChange={setCategory} />
+        </div>
+        <span role="status" className="ml-auto text-sm text-muted-foreground">{siteCopy.certificateCount(results.length)}</span>
+      </div>
+      <ul className="mt-3 divide-y divide-border border-b border-border">
+        {results.map((certificate) => {
+          const versions = getVersions(certificate);
+          const image = versions.find(({ width, height }) => width && height);
+          const primaryFile = certificate.certificateFile ?? versions[0]?.file;
+          return (
+            <li key={certificate.title} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-1 py-3 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center">
+              <CertificateThumbnail image={image} />
+              <div>
+                <h2 className="text-lg leading-snug font-bold text-primary">{certificate.title}</h2>
+                <p className="mt-1 text-sm">{certificate.issuer}</p>
+                {certificate.programType && <p className="text-sm text-muted-foreground">{certificate.programType}</p>}
+              </div>
+              <div className="col-span-2 flex flex-wrap gap-x-3 text-sm md:col-span-1 md:flex-col md:items-end">
+                <div className="flex flex-wrap items-center gap-x-2">
+                  {certificate.status === "Completed" && versions.length > 0 && certificate.showViewButton && (
+                    <button
+                      type="button"
+                      className="action-primary"
+                      aria-label={siteCopy.projectLinkLabel(siteCopy.preview, certificate.title)}
+                      onClick={(event) => {
+                        trigger.current = event.currentTarget;
+                        setSelected(certificate);
+                      }}
+                    >
+                      {siteCopy.preview}
+                    </button>
+                  )}
+                  {primaryFile && certificate.showDownloadButton && (
+                    <a href={primaryFile} download className="action-primary" aria-label={siteCopy.projectLinkLabel(siteCopy.download, certificate.title)}>
+                      {certificate.showViewButton && <span aria-hidden="true" className="text-muted-foreground">/</span>}
+                      {siteCopy.download}
+                    </a>
+                  )}
+                </div>
+                {certificate.verificationUrl && (
+                  <a href={certificate.verificationUrl} target="_blank" rel="noopener noreferrer" className="action-primary" aria-label={siteCopy.projectLinkLabel(siteCopy.verify, certificate.title)}>{siteCopy.verify}</a>
                 )}
-              </h2>
-              <button
-                ref={closeBtnRef}
-                onClick={closeModal}
-                className="p-2 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label="Close modal"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            
-            <div className="w-full bg-muted/50 rounded-lg overflow-hidden flex items-center justify-center">
-              {renderCertificateViewer(
-                selectedCert.file,
-                selectedCert.label ? `${selectedCert.title} (${selectedCert.label})` : selectedCert.title,
-                selectedCert.width,
-                selectedCert.height,
-              )}
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
-    </Section>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      {selected && <CertificateViewer key={selected.title} certificate={selected} onClose={closeModal} />}
+    </div>
   );
 }

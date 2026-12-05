@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, JetBrains_Mono } from "next/font/google";
+import { Lato, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { CommandPalette } from "@/components/CommandPalette";
-import { Footer } from "@/components/Footer";
-import { Navbar } from "@/components/Navbar";
-import { portfolioData } from "@/data/portfolio";
+import { Sidebar } from "@/components/Sidebar";
+import { homeLink, portfolioData, siteCopy } from "@/data/portfolio";
 
-const geist = Geist({ 
+const lato = Lato({
+  weight: ["400", "700", "900"],
   subsets: ["latin"],
-  variable: "--font-geist",
+  variable: "--font-lato",
   display: 'swap',
 });
 
@@ -21,24 +21,24 @@ const jetbrainsMono = JetBrains_Mono({
 const siteUrl = portfolioData.personal.siteUrl;
 
 export const metadata: Metadata = {
-  title: "Sohan Mandal | Software Engineering Portfolio",
-  description: portfolioData.personal.subheadline,
+  title: siteCopy.homeMetadataTitle,
+  description: homeLink.description,
   metadataBase: new URL(siteUrl),
   alternates: {
     canonical: "/",
   },
   openGraph: {
-    title: "Sohan Mandal | Portfolio",
-    description: portfolioData.personal.subheadline,
+    title: siteCopy.portfolioMetadataTitle,
+    description: homeLink.description,
     url: siteUrl,
-    siteName: "Sohan Mandal",
+    siteName: portfolioData.personal.name,
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Sohan Mandal | Portfolio",
-    description: portfolioData.personal.subheadline,
+    title: siteCopy.portfolioMetadataTitle,
+    description: homeLink.description,
   },
   robots: {
     index: true,
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0B0F14",
+  themeColor: "#121518",
 }
 
 export default function RootLayout({
@@ -71,13 +71,9 @@ export default function RootLayout({
         ],
         "alumniOf": {
           "@type": "CollegeOrUniversity",
-          "name": "KIIT University"
+          "name": portfolioData.education[0].institution
         },
-        "knowsAbout": [
-          ...portfolioData.skills.programmingLanguages,
-          ...portfolioData.skills.frameworks,
-          ...portfolioData.skills.databases,
-        ]
+        "knowsAbout": Object.values(portfolioData.skillGroups).flat()
       },
       {
         "@type": "WebSite",
@@ -92,7 +88,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className={`${geist.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${lato.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"
@@ -103,20 +99,19 @@ export default function RootLayout({
         />
       </head>
       <body
-        className="font-sans min-h-screen bg-background text-foreground selection:bg-primary/20 selection:text-primary dark"
+        className="font-sans min-h-screen bg-background text-foreground dark"
       >
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:rounded-md focus:bg-card focus:px-4 focus:py-2 focus:text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-md focus:bg-card focus:px-4 focus:py-2 focus:text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
         >
-          Skip to main content
+          {siteCopy.skipLink}
         </a>
-        <Navbar />
+        <Sidebar />
         <CommandPalette />
-        <main id="main-content" className="flex min-h-screen flex-col items-center">
+        <main id="main-content" tabIndex={-1} className="min-w-0 scroll-mt-14 lg:ml-[246px] lg:scroll-mt-0">
           {children}
         </main>
-        <Footer />
       </body>
     </html>
   );

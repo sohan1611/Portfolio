@@ -1,6 +1,6 @@
 "use client";
 
-import { portfolioData } from "@/data/portfolio";
+import { portfolioData, resumeLink, siteCopy } from "@/data/portfolio";
 
 import { PdfViewerButton } from "./PdfViewerButton";
 
@@ -9,15 +9,16 @@ interface ViewResumeButtonProps {
   label?: string;
 }
 
-export function ViewResumeButton({ className = "", label = "View Resume" }: ViewResumeButtonProps) {
+export function ViewResumeButton({ className = "action-secondary", label = siteCopy.viewResume }: ViewResumeButtonProps) {
   return (
     <PdfViewerButton
       fileUrl={portfolioData.personal.resumeUrl}
-      title={`Resume – ${portfolioData.personal.name}`}
+      title={siteCopy.resumeViewerTitle(portfolioData.personal.name)}
       label={label}
-      iframeTitle="Resume"
-      closeLabel="Close resume viewer"
+      iframeTitle={resumeLink.name}
+      closeLabel={siteCopy.closeResumeViewer}
       className={className}
+      icon={null}
     />
   );
 }

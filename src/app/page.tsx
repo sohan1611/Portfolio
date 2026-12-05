@@ -1,59 +1,68 @@
 import Link from "next/link";
+import { ArrowRight, ChevronRight } from "lucide-react";
 import { LegacyHomeHashes } from "@/components/LegacyHomeHashes";
-import { Hero } from "@/components/sections/Hero";
-import { ContactLinks } from "@/components/ui/ContactLinks";
-import { LiveDemoNotice } from "@/components/ui/LiveDemoNotice";
-import { ProjectCard } from "@/components/ui/ProjectCard";
+import { OnThisPage } from "@/components/OnThisPage";
 import { Reveal } from "@/components/ui/Reveal";
-import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { featuredProjects, navigation, portfolioData, siteCopy } from "@/data/portfolio";
+import { ViewResumeButton } from "@/components/ui/ViewResumeButton";
+import { certificationsLink, featuredProjects, homeLink, portfolioData, projectsLink, siteCopy } from "@/data/portfolio";
 
-const [work, , credentials, , contact] = navigation;
-const linkClass = "w-fit rounded text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-1";
+const sections = [
+  { id: "introduction", label: siteCopy.introduction },
+  { id: "selected-projects", label: siteCopy.selectedProjects },
+  { id: "recent-certifications", label: siteCopy.recentCertifications },
+];
+const recent = portfolioData.achievements[0];
 
 export default function Home() {
   return (
-    <>
+    <div className="page-shell page-with-rail">
       <LegacyHomeHashes />
-      <Hero />
-      <Section id="selected-work" className="border-t border-border bg-muted/10 py-12 md:py-16">
-        <Reveal className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <SectionHeading>{siteCopy.selectedWork}</SectionHeading>
-          <Link href={work.href} className={linkClass}>{siteCopy.viewAllProjects(portfolioData.projects.length)}</Link>
-        </Reveal>
-        {featuredProjects.some((project) => project.demo === "Temporarily unavailable") && (
-          <LiveDemoNotice className="mb-5" />
-        )}
-        <Reveal className="grid gap-4 md:grid-cols-2">
-          {featuredProjects.map((project) => (
-            <ProjectCard key={project.slug} project={project} flagship={project.slug === "aspirova"} />
-          ))}
-        </Reveal>
-      </Section>
-      <Section id="credential-preview" className="border-t border-border py-12 md:py-16">
-        <Reveal className="space-y-5">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionHeading>{credentials.name}</SectionHeading>
-            <Link href={credentials.href} className={linkClass}>{siteCopy.viewAllCredentials}</Link>
-          </div>
-          <ul className="divide-y divide-border rounded-lg border border-border bg-card">
-            {portfolioData.achievements.slice(0, 2).map(({ title, issuer, programType }) => (
-              <li key={title} className="grid gap-x-6 gap-y-1 px-4 py-3 text-sm sm:grid-cols-2">
-                <p className="font-medium text-foreground">{title}</p>
-                <p className="text-muted-foreground">{issuer}{programType && ` · ${programType}`}</p>
-              </li>
-            ))}
-          </ul>
-        </Reveal>
-      </Section>
-      <Section id="connect" className="border-t border-border py-12 md:py-16">
-        <Reveal className="space-y-5">
-          <SectionHeading>{siteCopy.connect}</SectionHeading>
-          <ContactLinks copyEmail />
-          <Link href={contact.href} className={linkClass}>{siteCopy.contactPage}</Link>
-        </Reveal>
-      </Section>
-    </>
+      <div className="min-w-0 max-w-[48.75rem] space-y-8">
+        <header id={sections[0].id} className="page-anchor">
+          <Reveal once>
+            <h1 className="page-title">{siteCopy.homeTitle}</h1>
+            <p className="mt-2 text-xl font-bold text-primary lg:text-2xl">{siteCopy.homeSubtitle}</p>
+            <p className="mt-2">{homeLink.description}</p>
+            <div className="mt-3 flex flex-wrap items-center gap-x-7">
+              <Link href={projectsLink.href} className="action-primary">{siteCopy.exploreWork} <ArrowRight size={16} aria-hidden="true" /></Link>
+              <ViewResumeButton className="action-secondary" />
+            </div>
+          </Reveal>
+        </header>
+
+        <section id={sections[1].id} className="page-anchor">
+          <Reveal once>
+            <SectionHeading action={
+              <Link href={projectsLink.href} className="action-primary">{siteCopy.allProjects} <ChevronRight size={15} aria-hidden="true" /></Link>
+            }>{siteCopy.selectedProjects}</SectionHeading>
+            <ul className="divide-y divide-border">
+              {featuredProjects.map((project) => (
+                <li key={project.slug} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 py-2.5">
+                  <div>
+                    <Link href={`/projects/${project.slug}/`} className="row-link inline-flex min-h-11 items-center text-xl">{project.title}</Link>
+                    <p className="text-sm text-muted-foreground">{project.tagline}{project.team && siteCopy.teamSuffix}</p>
+                  </div>
+                  <span className="pt-2 text-sm text-muted-foreground">{project.maturity}</span>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        </section>
+
+        <section id={sections[2].id} className="page-anchor">
+          <Reveal once>
+            <SectionHeading action={
+              <Link href={certificationsLink.href} className="action-primary">{siteCopy.viewAll} <ChevronRight size={15} aria-hidden="true" /></Link>
+            }>{siteCopy.recentCertifications}</SectionHeading>
+            <div className="py-2.5">
+              <Link href={certificationsLink.href} className="row-link inline-flex min-h-11 items-center text-xl">{recent.shortTitle ?? recent.title}</Link>
+              <p className="text-sm text-muted-foreground">{recent.shortDetail ?? recent.issuer}</p>
+            </div>
+          </Reveal>
+        </section>
+      </div>
+      <OnThisPage sections={sections} />
+    </div>
   );
 }

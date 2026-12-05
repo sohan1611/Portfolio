@@ -4,14 +4,13 @@ import * as React from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Search } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { homeLink, navigation, portfolioData, siteCopy } from "@/data/portfolio";
-import { OPEN_COMMAND_PALETTE } from "./ui/SearchButton";
+import { aboutLink, certificationsLink, navigation, portfolioData, projectsLink, publicationsLink, resumeLink, siteCopy } from "@/data/portfolio";
+import { lockBodyScroll, OPEN_COMMAND_PALETTE, openCommandPalette } from "@/lib/site-interactions";
 
 const groups = siteCopy.searchGroups;
-const [pagesGroup, projectsGroup, credentialsGroup, skillsGroup, actionsGroup] = groups;
-const [work, about, credentials, resume] = navigation;
-const { achievements, personal, projects, skills } = portfolioData;
-const suggestions = [work, about, resume];
+const [pagesGroup, projectsGroup, certificationsGroup, publicationsGroup, skillsGroup, actionsGroup] = groups;
+const { achievements, personal, projects, publications, skillGroups } = portfolioData;
+const suggestions = [projectsLink, aboutLink, resumeLink];
 const focusables = "input, button:not([disabled])";
 
 type CommandGroup = (typeof groups)[number];
@@ -20,21 +19,20 @@ type CommandEntry = {
   name: string;
   group: CommandGroup;
   description?: string;
+  label?: string;
   keywords?: string[];
   action: "route" | "navigate" | "external" | "copy";
   href?: string;
 };
 
-const uniqueSkills = Array.from(
-  new Map(Object.values(skills).flat().map((skill) => [skill.toLowerCase(), skill])).values()
-);
+const uniqueSkills = [...new Set(Object.values(skillGroups).flat())];
 
 const entries: CommandEntry[] = [
-  ...[homeLink, ...navigation].map((page): CommandEntry => ({
+  ...navigation.map((page): CommandEntry => ({
     id: `page-${page.name}`,
     name: page.name,
     href: page.href,
-    description: "description" in page ? page.description : undefined,
+    description: page.description,
     group: pagesGroup,
     action: "route",
   })),
@@ -44,8 +42,11 @@ const entries: CommandEntry[] = [
     href: `/projects/${project.slug}/`,
     group: projectsGroup,
     action: "route",
-    description: project.summary,
+    description: project.tagline,
+    label: siteCopy.project,
     keywords: [
+      project.tagline,
+      project.summary,
       ...project.technologies,
       ...project.domains,
       project.maturity,
@@ -54,18 +55,29 @@ const entries: CommandEntry[] = [
     ],
   })),
   ...achievements.map((achievement): CommandEntry => ({
-    id: `credential-${encodeURIComponent(achievement.title)}`,
+    id: `certificate-${encodeURIComponent(achievement.title)}`,
     name: achievement.title,
-    href: credentials.href,
-    group: credentialsGroup,
+    href: certificationsLink.href,
+    group: certificationsGroup,
     action: "route",
     description: achievement.issuer,
+    label: siteCopy.certificate,
     keywords: [achievement.issuer],
+  })),
+  ...publications.map((publication): CommandEntry => ({
+    id: `publication-${publication.slug}`,
+    name: publication.title,
+    href: `${publicationsLink.href}#publication-${publication.slug}`,
+    group: publicationsGroup,
+    action: "route",
+    description: publication.summary,
+    label: publication.type,
+    keywords: [publication.type, publication.summary, ...publication.topics],
   })),
   ...uniqueSkills.map((skill): CommandEntry => ({
     id: `skill-${encodeURIComponent(skill)}`,
     name: skill,
-    href: `${about.href}#skills`,
+    href: `${aboutLink.href}#skills`,
     group: skillsGroup,
     action: "route",
   })),
@@ -99,7 +111,7 @@ function getResults(query: string) {
         .sort((a, b) => a.rank - b.rank)
         .map((result) => result.entry),
     }))
-    .filter((result) => result.entries.length > 0);
+    .filter((result) => result.entries.length > 0 || result.group === publicationsGroup);
 }
 
 export function CommandPalette() {
@@ -139,7 +151,7 @@ export function CommandPalette() {
     }
 
     function handleShortcut(event: KeyboardEvent) {
-      if (event.defaultPrevented || event.isComposing) return;
+      if (event.defaultPrevented || event.isComposing || document.querySelector("[data-document-dialog]")) return;
 
       if (event.key === "Escape" && isOpen) {
         event.preventDefault();
@@ -156,7 +168,7 @@ export function CommandPalette() {
       if (commandKey || slashKey) {
         event.preventDefault();
         if (isOpen) inputRef.current?.focus();
-        else window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE));
+        else openCommandPalette();
       }
     }
 
@@ -171,12 +183,9 @@ export function CommandPalette() {
   React.useEffect(() => {
     if (!isOpen) return;
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockBodyScroll();
     inputRef.current?.focus({ preventScroll: true });
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
+    return unlock;
   }, [isOpen]);
 
   React.useEffect(() => {
@@ -229,7 +238,7 @@ export function CommandPalette() {
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[60] flex items-start justify-center px-4 pt-[12dvh] sm:pt-[18dvh]">
+        <div className="fixed inset-0 z-[60] flex items-start justify-center px-4 pt-[8dvh] sm:pt-[12dvh]">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -247,80 +256,90 @@ export function CommandPalette() {
             aria-modal="true"
             aria-label={siteCopy.siteSearch}
             onKeyDown={trapTab}
-            className="relative w-full min-w-0 max-w-lg overflow-hidden rounded-xl border border-border bg-muted shadow-2xl"
+            className="relative flex max-h-[85dvh] w-full min-w-0 max-w-[680px] flex-col overflow-hidden rounded-md border border-border bg-surface shadow-2xl"
           >
-            <div className="flex items-center gap-2 border-b border-border px-3">
-              <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-              <input
-                ref={inputRef}
-                role="combobox"
-                aria-label={siteCopy.siteSearch}
-                aria-expanded={visible.length > 0}
-                aria-controls={listId}
-                aria-activedescendant={activeId}
-                aria-autocomplete="list"
-                className="h-12 w-full min-w-0 bg-transparent py-3 text-base outline-none placeholder:text-muted-foreground sm:text-sm"
-                placeholder={siteCopy.searchPlaceholder}
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  setActiveIndex(0);
-                }}
-                onKeyDown={handleInputKeys}
-              />
-            </div>
-            <div
-              id={listId}
-              role="listbox"
-              aria-label={siteCopy.searchResults}
-              hidden={visible.length === 0}
-              className="max-h-[min(56dvh,24rem)] overflow-y-auto overscroll-contain p-2"
-            >
-              {results.map(({ group, entries }) => (
-                <div key={group} role="group" aria-label={group}>
-                  <p aria-hidden="true" className="px-2 pb-1 pt-2 text-xs font-semibold tracking-wide text-muted-foreground">{group}</p>
-                  {entries.map((entry) => {
-                    const id = `${listId}-${entry.id}`;
-                    const selected = id === activeId;
-                    return (
-                      <div
-                        key={entry.id}
-                        id={id}
-                        role="option"
-                        aria-selected={selected}
-                        onMouseMove={() => setActiveIndex(visible.indexOf(entry))}
-                        onMouseDown={(event) => event.preventDefault()}
-                        onClick={() => activate(entry)}
-                        className={`cursor-pointer space-y-1 rounded-md border px-2 py-2 text-sm ${selected ? "border-border bg-background/70" : "border-transparent"}`}
-                      >
-                        <p className="font-medium text-foreground">{entry.name}</p>
-                        {entry.description && <p className="text-xs text-muted-foreground">{entry.description}</p>}
-                      </div>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-            {visible.length === 0 && (
-              <div className="space-y-3 p-4">
-                <p role="status" className="break-words text-sm text-muted-foreground">{siteCopy.noSearchResults(query)}</p>
-                <div className="flex flex-wrap gap-2">
-                  {suggestions.map((page) => (
-                    <button
-                      key={page.href}
-                      type="button"
-                      onClick={() => {
-                        closePalette();
-                        router.push(page.href);
-                      }}
-                      className="min-h-9 rounded-md border border-border px-3 text-sm hover:bg-background/70 focus-visible:outline-none focus-visible:ring-1"
-                    >
-                      {page.name}
-                    </button>
-                  ))}
-                </div>
+            <div className="px-4 pt-2 pb-3">
+              <div className="search-field">
+                <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <input
+                  ref={inputRef}
+                  role="combobox"
+                  aria-label={siteCopy.siteSearch}
+                  aria-expanded={visible.length > 0}
+                  aria-controls={listId}
+                  aria-activedescendant={activeId}
+                  aria-autocomplete="list"
+                  placeholder={siteCopy.searchPlaceholder}
+                  value={query}
+                  onChange={(event) => {
+                    setQuery(event.target.value);
+                    setActiveIndex(0);
+                  }}
+                  onKeyDown={handleInputKeys}
+                />
+                <kbd aria-hidden="true" className="font-mono text-xs">{siteCopy.escape}</kbd>
               </div>
-            )}
+            </div>
+            <div className="min-h-0 overflow-y-auto overscroll-contain">
+              <div
+                id={listId}
+                role="listbox"
+                aria-label={siteCopy.searchResults}
+                className="px-3 pb-2"
+              >
+                {results.map(({ group, entries }) => (
+                  <div key={group} role="group" aria-label={group}>
+                    <p aria-hidden="true" className="px-2 pb-1 pt-2 text-sm font-bold">{group}</p>
+                    {entries.length === 0 && <p className="px-2 py-1 text-sm text-muted-foreground">{siteCopy.noMatchingPublications}</p>}
+                    {entries.map((entry) => {
+                      const id = `${listId}-${entry.id}`;
+                      const selected = id === activeId;
+                      return (
+                        <div
+                          key={entry.id}
+                          id={id}
+                          role="option"
+                          aria-selected={selected}
+                          onMouseMove={() => setActiveIndex(visible.indexOf(entry))}
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={() => activate(entry)}
+                          className={`grid min-h-11 cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-l-[3px] px-2 py-1.5 text-sm ${selected ? "border-accent bg-hover" : "border-transparent"}`}
+                        >
+                          <div>
+                            <p className="font-bold text-primary">{entry.name}</p>
+                            {entry.description && <p className="text-xs text-muted-foreground">{entry.description}</p>}
+                          </div>
+                          {entry.label && <span className="text-xs text-muted-foreground">{entry.label}</span>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+              {visible.length === 0 && (
+                <div className="space-y-3 p-4">
+                  <p role="status" className="break-words text-sm text-muted-foreground">{siteCopy.noSearchResults(query)}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {suggestions.map((page) => (
+                      <button
+                        key={page.href}
+                        type="button"
+                        onClick={() => {
+                          closePalette();
+                          router.push(page.href);
+                        }}
+                        className="action-primary"
+                      >
+                        {page.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-border px-4 py-2 font-mono text-[11px] text-muted-foreground">
+              {siteCopy.paletteInstructions.map((hint) => <span key={hint}>{hint}</span>)}
+            </div>
           </motion.div>
         </div>
       )}

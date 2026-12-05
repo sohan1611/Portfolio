@@ -325,3 +325,24 @@ does not match `:focus-visible`, and `transition-all` elements read as all-trans
   no S:0/$RC markers. Driven in a browser on the exported build: palette (Ctrl+K, ranking, arrows,
   Enter), filters + URL + empty state + sessionStorage back link, #skills -> /about/#skills,
   #resume -> /resume/, no overflow at 375px on all routes.
+
+## 2026-12-05 — Work order 32 (Claude → Codex): Slate & Copper redesign (owner's Revision 02)
+
+- Task: implement Sohan16_Slate_Copper_Revised_Design.pdf over WO31's data model. Palette D
+  (#121518 canvas, copper #D2A38B links / #A96A49 marks), Lato + JetBrains Mono, persistent 246px
+  sidebar + mobile drawer, right "On this page" rail with scroll-spy, new /now/ and /publications/
+  (honest empty state), /credentials/ renamed /certifications/ with a public/_redirects 301,
+  list/gallery project catalogue with underline tabs + search in the URL, case-study system-design
+  diagrams derived from existing copy, restyled palette and certificate viewer. Owner asked mid-task
+  for the sidebar mark to be the favicon's "SM" (SiteLogo mirrors icon.tsx). Every placeholder or
+  instruction string in the mock-up was banned from the output and replaced with real data.
+  CLAUDE.md and AGENTS.md design sections rewritten for the owner-chosen palette.
+- Codex: implemented it; 7 files under src/app/projects/** and src/components/ui came back as a
+  patch again (Windows write denial), applied unchanged. It dropped the focus-ring measurement
+  traps from AGENTS.md; Claude restored them.
+- Review: verified pass. Lint silent, build green, all routes static, one h1 + unique title each,
+  no S:0/$RC markers, grep of out/ for the banned mock-up strings empty. Driven in a browser:
+  active nav per route, list/gallery + tab + search persist in the URL, back link keeps filters,
+  scroll-spy rail, certificate viewer variants + Escape focus restore, Ctrl+K palette groups incl.
+  "No matching publications", no overflow at 375px on all ten pages, mobile header + drawer.
+  react-icons is now unused (left in package.json for the owner to decide).

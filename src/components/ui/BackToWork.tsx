@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import { ArrowLeft } from "lucide-react";
-import { navigation, siteCopy } from "@/data/portfolio";
+import { ChevronLeft } from "lucide-react";
+import { projectsLink, siteCopy } from "@/data/portfolio";
 
-const workPath = navigation[0].href;
+const workPath = projectsLink.href;
 const subscribe = () => () => {};
 
 function readWorkHref() {
@@ -20,13 +20,11 @@ function readWorkHref() {
 
 export function BackToWork() {
   const href = useSyncExternalStore(subscribe, readWorkHref, () => workPath);
+
   return (
-    <Link
-      href={href}
-      className="inline-flex items-center gap-2 rounded text-sm font-medium text-muted-foreground hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-1"
-    >
-      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-      {siteCopy.backToWork}
+    <Link href={href} className="action-primary">
+      <ChevronLeft size={16} aria-hidden="true" />
+      {siteCopy.allProjects}
     </Link>
   );
 }
