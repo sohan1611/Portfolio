@@ -241,7 +241,7 @@ export const portfolioData = {
   // Home introduction: who I am, what I'm doing now and what I'm looking for, in one short
   // paragraph (the owner asked for no labelled rows).
   home: {
-    lead: "I’m a B.Tech Computer Science student at KIIT University, graduating in 2028. I build practical AI systems, data products and full-stack applications, and I care about software that is useful and explainable. Right now I’m running Aspirova, a live AI index of student opportunities, while learning how to make agentic workflows reliable. I’m looking for internships and research collaborations in AI and data engineering.",
+    lead: "I’m a B.Tech Computer Science student at KIIT University, graduating in 2028. I build practical AI systems, data products and full-stack applications, and I care about software that is useful and explainable. Right now I’m running Aspirova, a live AI index of student opportunities, while learning how to make agentic workflows reliable. My projects span multi-agent diagnosis, adaptive tutoring, forecasting and route planning; NetCoop AI, built in 24 hours, earned a Certificate of Merit at the Tech Zephyr 4.0 Agentic AI Hackathon Grand Finale, IIT Bhubaneswar. I’m looking for internships and research collaborations in AI and data engineering.",
   },
 
   about: {
