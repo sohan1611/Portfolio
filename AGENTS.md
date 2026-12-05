@@ -179,10 +179,10 @@ file:line so they can be confirmed before work starts. Confirm, then implement, 
       in an `aria-live` region, so the user still gets what they came for. The reset timer is
       held in a ref, cleared between clicks and on unmount — the old one leaked.
 
-- [ ] **Repo card descriptions can be clipped.** `GitHubActivity.tsx` uses `line-clamp-2`
-      together with a fixed `h-10` on the description paragraph. Longer GitHub descriptions
-      are cut without any affordance. Either drop the fixed height or accept the truncation
-      deliberately with a `title` attribute.
+- [x] **Repo card descriptions can be clipped.** Settled 2026-12-05: the owner asked for the
+      previous site's 2x2 repo cards back, so the two-line clamp (`md:line-clamp-2 md:h-10`)
+      stays deliberately, with the full text in a `title` attribute; below md it is unclamped.
+      A GitHub contribution heatmap (`ui/ContributionHeatmap.tsx`) follows the cards.
 
 ### Accessibility and security — pass completed 2026-08-06
 

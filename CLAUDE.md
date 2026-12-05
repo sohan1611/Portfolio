@@ -102,7 +102,10 @@ Images are served as committed (no optimizer): keep photos at most 2048px wide a
 Keep `experimental.turbopackFileSystemCacheForBuild: false` in `next.config.ts`: Workers Builds
 restores `.next/cache`, and the Turbopack build cache once deployed a stale `globals.css`.
 GitHub Activity is fetched at build time; an optional `GITHUB_TOKEN` build variable on the
-Worker avoids GitHub's anonymous rate limit on shared build IPs.
+Worker avoids GitHub's anonymous rate limit on shared build IPs. The contribution heatmap
+under it is parsed from the public `github.com/users/sohan1611/contributions` page
+(`src/lib/github-contributions.ts`, no token needed); if that markup changes, the heatmap is
+left out and the build still passes.
 
 ### First run
 

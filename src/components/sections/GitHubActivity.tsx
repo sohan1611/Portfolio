@@ -1,5 +1,8 @@
+import { BookOpen } from "lucide-react";
 import { portfolioData, siteCopy } from "@/data/portfolio";
 import { formatDate } from "@/lib/format-date";
+import { getContributionCalendar } from "@/lib/github-contributions";
+import { ContributionHeatmap } from "../ui/ContributionHeatmap";
 import { Reveal } from "../ui/Reveal";
 import { SectionHeading } from "../ui/SectionHeading";
 
@@ -65,7 +68,7 @@ async function getGitHubData() {
 
 // The static export awaits this data directly, without a streaming boundary.
 export async function GitHubActivity() {
-  const data = await getGitHubData();
+  const [data, calendar] = await Promise.all([getGitHubData(), getContributionCalendar("sohan1611")]);
   const copy = siteCopy.githubActivity;
 
   return (
@@ -76,20 +79,50 @@ export async function GitHubActivity() {
         }>{copy.heading}</SectionHeading>
         {data ? (
           <>
-            <p className="py-3 text-sm text-muted-foreground">{copy.repositoryCount(data.user.public_repos)}</p>
-            <ul className="divide-y divide-border border-y border-border">
+            <div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h3 className="text-lg font-bold">{copy.recentRepositories}</h3>
+              <p className="text-sm text-muted-foreground">{copy.repositoryCount(data.user.public_repos)}</p>
+            </div>
+            {/* The previous site's layout: two columns of cards, each with the repository name,
+                a two-line description and its language and last push. */}
+            <ul className="mt-4 grid gap-4 md:grid-cols-2">
               {data.repos.map((repo: GitHubRepo) => (
-                <li key={repo.id} className="grid gap-x-4 py-2 sm:grid-cols-[minmax(0,1fr)_auto]">
-                  <a href={repo.html_url} target="_blank" rel="noopener noreferrer" className="row-link inline-flex min-h-11 w-fit items-center break-all">{repo.name}</a>
-                  <span className="self-center text-sm text-muted-foreground">
-                    {repo.language && `${repo.language} · `}<time dateTime={repo.pushed_at}>{formatDate(repo.pushed_at)}</time>
-                  </span>
-                  <p className="pb-1 text-sm text-muted-foreground sm:col-span-2">{repo.description}</p>
+                <li key={repo.id}>
+                  <a
+                    href={repo.html_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex h-full flex-col rounded-md border border-border bg-surface p-5 transition-colors hover:border-primary focus-visible:border-primary"
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      <BookOpen className="size-5 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" aria-hidden="true" />
+                      <span className="truncate text-lg font-bold transition-colors group-hover:text-primary">{repo.name}</span>
+                    </span>
+                    <span title={repo.description ?? undefined} className="mt-3 text-sm text-muted-foreground md:line-clamp-2 md:h-10">{repo.description}</span>
+                    <span className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-muted-foreground">
+                      {repo.language && (
+                        <span className="flex items-center gap-1.5">
+                          <span className="size-2 rounded-full bg-accent" aria-hidden="true" />
+                          {repo.language}
+                        </span>
+                      )}
+                      <span>{copy.lastUpdated} <time dateTime={repo.pushed_at}>{formatDate(repo.pushed_at)}</time></span>
+                    </span>
+                  </a>
                 </li>
               ))}
             </ul>
           </>
         ) : <p className="py-3 text-muted-foreground">{copy.fallback}</p>}
+        {calendar && (
+          <div className="mt-10">
+            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h3 className="text-lg font-bold">{copy.contributions}</h3>
+              {calendar.total !== null && <p className="text-sm text-muted-foreground">{copy.contributionTotal(calendar.total)}</p>}
+            </div>
+            <ContributionHeatmap calendar={calendar} />
+          </div>
+        )}
       </Reveal>
     </section>
   );
