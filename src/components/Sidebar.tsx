@@ -121,8 +121,8 @@ export function Sidebar() {
         aria-label={open ? siteCopy.siteNavigation : undefined}
       >
         <header className="flex h-14 items-center justify-between border-b border-border bg-surface px-4">
-          <Link href={homeLink.href} className="flex min-h-11 items-center rounded-sm font-bold" onClick={open ? closeMenu : undefined} tabIndex={open ? -1 : undefined}>
-            {siteCopy.mobileWordmark}
+          <Link href={homeLink.href} className="flex min-h-11 items-center gap-2 rounded-sm font-bold" onClick={open ? closeMenu : undefined} tabIndex={open ? -1 : undefined}>
+            <SiteLogo size="sm" /> {siteCopy.mobileWordmark}
           </Link>
           <div className="flex">
             <button type="button" className="grid size-11 place-items-center rounded-sm" aria-label={siteCopy.search} onClick={openCommandPalette} tabIndex={open ? -1 : undefined}>

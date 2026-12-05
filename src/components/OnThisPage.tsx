@@ -40,7 +40,7 @@ export function OnThisPage({ sections }: { sections: PageAnchor[] }) {
   }, [sections]);
 
   return (
-    <aside className="sticky top-16 hidden min-h-[calc(100dvh-10rem)] flex-col justify-between gap-8 border-l border-border pl-5 xl:flex">
+    <aside className="sticky top-12 hidden min-h-[calc(100dvh-10rem)] flex-col justify-between gap-8 border-l border-border pl-5 xl:flex">
       <nav aria-label={siteCopy.onThisPage}>
         <p className="mb-2 text-sm font-bold">{siteCopy.onThisPage}</p>
         <ul>

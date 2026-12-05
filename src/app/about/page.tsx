@@ -20,7 +20,7 @@ const sections = [
 export default function AboutPage() {
   return (
     <div className="page-shell page-with-rail">
-      <div className="min-w-0 max-w-[48.75rem] space-y-8">
+      <div className="page-stack">
         <header id={sections[0].id} className="page-anchor">
           <Reveal once>
             <h1 className="page-title">{siteCopy.aboutTitle}</h1>

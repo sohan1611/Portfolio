@@ -27,6 +27,9 @@ The GitHub contributors list must show **only** `sohan1611 <sohanmandal1611@gmai
 - **Language:** TypeScript
 - **Styling:** Tailwind CSS v4 + vanilla CSS in `src/app/globals.css`
 - **Icons:** `lucide-react` and an inline certificate mark
+- **Brand:** the owner's gold "SM" monogram. `public/brand/sm-monogram.webp` (via
+  `ui/SiteLogo.tsx`) sits beside the name and the mobile wordmark; the favicons are static
+  files in `src/app/` (`icon.png`, `apple-icon.png`, `favicon.ico`) cut from the circular version.
 
 ## Design Philosophy
 

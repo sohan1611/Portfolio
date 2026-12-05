@@ -142,7 +142,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(projectJsonLd).replace(/</g, "\\u003c") }}
       />
-      <article className="min-w-0 max-w-[48.75rem] space-y-8">
+      <article className="page-stack">
         <header>
           <Reveal once>
             <BackToWork />

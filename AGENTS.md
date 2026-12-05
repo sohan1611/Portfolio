@@ -298,6 +298,14 @@ unprompted.
   The source clip deliberately keeps frames 0–96 only, trimming the placeholder homepage tail.
   The cover and letterbox use #14130F, the clip's measured edge colour; re-measure if the clip is
   re-encoded.
+- **Brand mark.** The owner's gold "SM" monogram: `public/brand/sm-monogram.webp` (173x120,
+  transparent, cropped to the glyphs) through `ui/SiteLogo.tsx`, beside the sidebar name and the
+  mobile wordmark. Favicons are static files in `src/app/` (`icon.png` 192px, `apple-icon.png`,
+  `favicon.ico` 16/32/48) cut from the owner's circular version, not generated `icon.tsx` routes.
+- **Page layout.** `.page-shell` starts content a fixed distance from the sidebar (no centring);
+  `.page-with-rail` puts the 780px reading column left and the 12rem "On this page" rail against
+  the right edge; `.page-stack` sets the section rhythm. The home page lists `homeProjects`
+  (Aspirova featured first) and the two most recent certifications from `src/data/portfolio.ts`.
 
 ### Settled decisions — do not re-raise
 

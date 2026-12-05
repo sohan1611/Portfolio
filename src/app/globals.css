@@ -75,12 +75,19 @@
 }
 
 @layer components {
+  /* Pages start at a fixed distance from the sidebar instead of floating in the middle, so the
+     left edge of the content lines up on every page. */
   .page-shell {
-    @apply mx-auto w-full max-w-[75rem] px-5 pt-9 pb-16 sm:px-8 lg:px-10 lg:pt-20;
+    @apply w-full max-w-[75rem] px-5 pt-8 pb-16 sm:px-8 lg:px-14 lg:pt-12 xl:px-16;
   }
 
+  /* Reading column on the left, "On this page" rail against the right edge. */
   .page-with-rail {
-    @apply xl:grid xl:grid-cols-[minmax(0,48.75rem)_minmax(9rem,1fr)] xl:items-start xl:gap-8 2xl:gap-12;
+    @apply xl:grid xl:max-w-[90rem] xl:grid-cols-[minmax(0,48.75rem)_12rem] xl:items-start xl:justify-between xl:gap-12;
+  }
+
+  .page-stack {
+    @apply min-w-0 max-w-[48.75rem] space-y-10 lg:space-y-12;
   }
 
   .page-title {

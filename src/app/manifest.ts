@@ -16,5 +16,7 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     background_color: "#121518",
     theme_color: "#121518",
+    // src/app/icon.png, the owner's circular gold "SM" monogram.
+    icons: [{ src: "/icon.png", sizes: "192x192", type: "image/png" }],
   };
 }

@@ -92,6 +92,7 @@ export const siteCopy = {
   updated: "Updated",
   lastUpdated: "Last updated",
   selectedProjects: "Selected projects",
+  featuredLabel: "Featured",
   allProjects: "All projects",
   recentCertifications: "Recent certifications",
   viewAll: "View all",
@@ -537,6 +538,7 @@ export const portfolioData = {
     {
       title: "Machine Learning & Agentic AI",
       category: "Training" as CertificateCategory,
+      shortDetail: "E&ICT Academy, IIT Roorkee / Summer Training & Internship",
       issuer: "E&ICT Academy, IIT Roorkee",
       programType: "Summer Training & Internship Program",
       verificationUrl: "https://eict.iitr.ac.in/?certificate=verification",
@@ -576,3 +578,15 @@ const featuredOrder = ["aspirova", "netcoop-ai", "optivoyage"];
 export const featuredProjects = portfolioData.projects
   .filter((project) => project.featured)
   .sort((a, b) => featuredOrder.indexOf(a.slug) - featuredOrder.indexOf(b.slug));
+
+// Home page "Selected projects", in this order. The first one is the featured project.
+const homeProjectOrder = ["aspirova", "optivoyage", "agamani", "netcoop-ai"];
+
+export const homeProjects = homeProjectOrder.map((slug) => {
+  const project = portfolioData.projects.find((item) => item.slug === slug);
+  if (!project) throw new Error(`Unknown home project: ${slug}`);
+  return project;
+});
+
+// The home page always shows the two most recent certifications (achievements run newest first).
+export const recentCertifications = portfolioData.achievements.slice(0, 2);

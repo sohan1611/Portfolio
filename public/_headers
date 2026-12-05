@@ -15,10 +15,6 @@
   Cache-Control: public, max-age=604800
 
 # Next exports these generated images and the manifest without a usable file extension.
-/icon
-  Content-Type: image/png
-/apple-icon
-  Content-Type: image/png
 /opengraph-image
   Content-Type: image/png
 /projects/:slug/opengraph-image
