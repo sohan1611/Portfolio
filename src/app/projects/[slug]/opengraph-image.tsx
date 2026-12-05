@@ -21,7 +21,7 @@ export default async function Image({ params }: ImageProps) {
   const project = portfolioData.projects.find((item) => item.slug === slug);
   const title = project?.title ?? portfolioData.personal.name;
   const secondaryLine = project
-    ? `${project.status} · ${project.technologies[0]}`
+    ? `${project.maturity} · ${project.technologies[0]}`
     : `${portfolioData.education[0].degree} @ ${portfolioData.education[0].institution}`;
   const siteUrl = portfolioData.personal.siteUrl.replace(/^https?:\/\//, "");
 

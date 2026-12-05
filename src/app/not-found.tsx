@@ -1,27 +1,27 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { SearchButton } from "@/components/ui/SearchButton";
+import { homeLink, navigation, siteCopy } from "@/data/portfolio";
 
 export const metadata: Metadata = {
   title: "Page Not Found | Sohan Mandal",
-  description: "The page you are looking for doesn't exist or has been moved.",
+  description: siteCopy.missingPage,
   robots: { index: false, follow: true },
 };
 
 export default function NotFound() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen px-4 text-center">
-      <h1 className="text-6xl font-bold tracking-tight text-foreground mb-4">404</h1>
-      <h2 className="text-2xl font-semibold text-foreground mb-6">Page Not Found</h2>
-      <p className="text-muted-foreground mb-8 max-w-md">
-        The page you are looking for doesn&apos;t exist or has been moved.
-      </p>
-      <Link 
-        href="/"
-        className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground shadow transition-colors hover:bg-primary/90"
-      >
-        <ArrowLeft className="mr-2 h-4 w-4" /> Return Home
-      </Link>
+    <div className="flex min-h-[70vh] flex-col items-center justify-center gap-5 px-4 pb-12 pt-28 text-center">
+      <h1 className="font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl">{siteCopy.pageNotFound}</h1>
+      <p className="max-w-md text-muted-foreground">{siteCopy.missingPage}</p>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        {[navigation[0], homeLink].map((link) => (
+          <Link key={link.href} href={link.href} className="inline-flex min-h-11 items-center rounded-md border border-border px-4 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-1">
+            {link.name}
+          </Link>
+        ))}
+        <SearchButton />
+      </div>
     </div>
   );
 }

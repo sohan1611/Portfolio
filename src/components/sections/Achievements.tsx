@@ -7,7 +7,6 @@ import { Award, Eye, Download, X, Clock, ExternalLink } from "lucide-react";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Reveal } from "../ui/Reveal";
-import { SectionHeading } from "../ui/SectionHeading";
 
 interface CertificateVersion {
   label?: string;
@@ -44,7 +43,7 @@ function getVersions(cert: Certificate): CertificateVersion[] {
   return [{ file: cert.certificateFile, width: cert.certificateWidth, height: cert.certificateHeight }];
 }
 
-export function Achievements() {
+export function Achievements({ title }: { title: string }) {
   const [selectedCert, setSelectedCert] = useState<SelectedCertificate | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
@@ -128,10 +127,10 @@ export function Achievements() {
   };
 
   return (
-    <Section id="achievements" className="border-t border-border bg-background">
+    <Section id="achievements" className="bg-background pt-28 md:pt-32">
       <div className="max-w-4xl space-y-8">
         <Reveal>
-          <SectionHeading>Certifications</SectionHeading>
+          <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">{title}</h1>
         </Reveal>
 
         <div className="space-y-6">
@@ -145,7 +144,7 @@ export function Achievements() {
                   <Award className="h-6 w-6 text-primary" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-display font-semibold text-foreground mb-1">{item.title}</h3>
+                  <h2 className="text-xl font-display font-semibold text-foreground mb-1">{item.title}</h2>
                   <p className={`text-sm font-display text-muted-foreground${item.programType || item.verificationUrl ? "" : " mb-3"}`}>{item.issuer}</p>
                   {item.programType && (
                     <p className={`mt-1 text-xs font-display text-muted-foreground${item.verificationUrl ? "" : " mb-3"}`}>{item.programType}</p>

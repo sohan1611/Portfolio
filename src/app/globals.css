@@ -117,3 +117,22 @@
 h1, h2, h3, h4, h5, h6 {
   letter-spacing: -0.02em;
 }
+
+@media print {
+  body:has(.resume-page) {
+    background: none;
+  }
+
+  body:has(.resume-page) > :is(header, footer, [role="dialog"]),
+  .resume-page :is(button, .resume-actions) {
+    display: none;
+  }
+
+  .resume-page {
+    padding-block: 0;
+  }
+
+  .resume-page * {
+    color: CanvasText !important;
+  }
+}

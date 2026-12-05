@@ -1,10 +1,10 @@
 "use client";
 
-import { portfolioData } from "@/data/portfolio";
+import { portfolioData, siteCopy } from "@/data/portfolio";
 import { Section } from "../ui/Section";
 import { Reveal } from "../ui/Reveal";
 import { SectionHeading } from "../ui/SectionHeading";
-import { Code2, Brain, Sparkles, Layers, Database, Cpu, Lock, Cloud, Wrench, Bot } from "lucide-react";
+import { Code2, Layers, Database, Cpu, Lock, Cloud, Wrench, Bot } from "lucide-react";
 import React from "react";
 import type { IconType } from "react-icons";
 import { BiLogoJava } from "react-icons/bi";
@@ -159,17 +159,12 @@ const skillCards = [
   { title: "AI-Assisted Development", key: "aiDev" as const, icon: Bot },
 ];
 
-const interestCards = [
-  { title: "Areas of Interest", key: "interests" as const, icon: Brain },
-  { title: "Currently Learning", key: "currentlyLearning" as const, icon: Sparkles },
-];
-
 export function Skills() {
   return (
     <Section id="skills">
       <div className="space-y-12">
         <Reveal>
-          <SectionHeading>Technical Arsenal</SectionHeading>
+          <SectionHeading>{siteCopy.engineeringSkills}</SectionHeading>
         </Reveal>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -180,17 +175,6 @@ export function Skills() {
           ))}
         </div>
 
-        <Reveal>
-          <SectionHeading className="pt-12">Interests &amp; Learning</SectionHeading>
-        </Reveal>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {interestCards.map((card, i) => (
-            <Reveal key={card.key} delay={i * 60}>
-              <SkillCard title={card.title} items={portfolioData.skills[card.key]} icon={card.icon} />
-            </Reveal>
-          ))}
-        </div>
       </div>
     </Section>
   );

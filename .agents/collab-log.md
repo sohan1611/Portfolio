@@ -307,3 +307,21 @@ does not match `:focus-visible`, and `transition-all` elements read as all-trans
   its OG image prerendered, the other four cards unchanged (12px title margin, same footers),
   palette search for "BloodCoded" returns CogniFlow, no overflow at 375px.
 
+
+## 2026-12-05 — Work order 31 (Claude → Codex): UI/UX audit, structural phases A–C
+
+- Task: implement the owner's UI/UX audit (Sohan16_Portfolio_UI_UX_Audit.pdf). Split `status` into
+  `maturity` + `demo` availability; project-first home (hero, 4 selected cards, credentials strip,
+  contact CTA); new static routes /projects (filterable catalogue, query-string state via
+  history.replaceState, not useSearchParams), /about, /credentials, /resume, /contact; case-study
+  breadcrumb, summary panel, anchors, filter-preserving back link, next project; persistent header
+  with visible Search + Ctrl/Cmd+K; combobox palette with Pages/Projects/Credentials/Skills/Actions;
+  legacy /#hash redirects; footer nav; sitemap. Out of scope by project rule: theme toggle / light
+  palette (dark only), removing Reveal. No invented facts; every summary/proof line came from
+  existing copy, and SentinelIQ lost "institutional-grade".
+- Codex: implemented all of it; Windows denied writes under src/app/projects/, so those 4 files
+  came back as a patch, which Claude applied unchanged.
+- Review: verified pass. Lint silent, build green, every route static, one h1 + unique title per page,
+  no S:0/$RC markers. Driven in a browser on the exported build: palette (Ctrl+K, ranking, arrows,
+  Enter), filters + URL + empty state + sessionStorage back link, #skills -> /about/#skills,
+  #resume -> /resume/, no overflow at 375px on all routes.

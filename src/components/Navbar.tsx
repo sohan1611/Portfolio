@@ -3,36 +3,31 @@
 import * as React from "react";
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
-import { portfolioData } from "@/data/portfolio";
+import { usePathname } from "next/navigation";
+import { homeLink, navigation, portfolioData, siteCopy } from "@/data/portfolio";
+import { OPEN_COMMAND_PALETTE, SearchButton } from "./ui/SearchButton";
 
-const NAV_LINKS = [
-  { name: "Home", href: "/#home" },
-  { name: "About", href: "/#about" },
-  { name: "Education", href: "/#education" },
-  { name: "Skills", href: "/#skills" },
-  { name: "Projects", href: "/#projects" },
-  { name: "Resume", href: "/#resume" },
-  { name: "Contact", href: "/#contact" },
-];
+const mobileLinks = [homeLink, ...navigation];
+
+function normalizePath(path: string) {
+  return path.replace(/\/$/, "") || "/";
+}
+
+function isCurrent(path: string, href: string) {
+  const target = normalizePath(href);
+  return path === target || (href === navigation[0].href && path.startsWith(`${target}/`));
+}
 
 export function Navbar() {
-  const [isScrolled, setIsScrolled] = React.useState(false);
+  const pathname = normalizePath(usePathname());
   const [isOpen, setIsOpen] = React.useState(false);
   const menuButtonRef = React.useRef<HTMLButtonElement>(null);
   const drawerRef = React.useRef<HTMLDivElement>(null);
 
-  React.useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  const closeMenu = () => {
+  const closeMenu = React.useCallback(() => {
     setIsOpen(false);
     menuButtonRef.current?.focus();
-  };
+  }, []);
 
   React.useEffect(() => {
     if (!isOpen) return;
@@ -69,66 +64,57 @@ export function Navbar() {
 
     document.body.style.overflow = "hidden";
     document.addEventListener("keydown", handleKeyDown);
+    window.addEventListener(OPEN_COMMAND_PALETTE, closeMenu, true);
     drawerRef.current?.querySelector<HTMLElement>("a")?.focus();
 
     return () => {
       document.body.style.overflow = "";
       document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener(OPEN_COMMAND_PALETTE, closeMenu, true);
     };
-  }, [isOpen]);
+  }, [closeMenu, isOpen]);
 
   return (
-    <header
-      className={`fixed top-0 z-50 w-full transition-all duration-300 ${
-        isScrolled
-          ? "bg-background/75 backdrop-blur-md border-b border-border/50 shadow-sm"
-          : "bg-transparent border-b border-transparent"
-      }`}
-    >
-      <div className="mx-auto flex h-16 max-w-content items-center justify-between px-4 md:px-6">
-        <div className="flex items-center gap-4">
-          <Link href="/#home" className="rounded text-sm font-display font-bold tracking-tight text-slate-200/85 hover:text-white transition-colors duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
+    <>
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-content items-center justify-between gap-3 px-4 md:px-6">
+          <Link href={homeLink.href} className="rounded font-display text-sm font-bold tracking-tight text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-1">
             {portfolioData.personal.name}
           </Link>
-        </div>
-
-        <nav className="hidden md:flex items-center gap-6">
-          {NAV_LINKS.map((link) => (
-            <Link
-              key={link.name}
-              href={link.href}
-              className="relative rounded text-sm font-display font-medium text-slate-200/80 hover:text-white transition-colors duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          <nav aria-label={siteCopy.primaryNavigation} className="hidden items-center gap-4 md:flex lg:gap-6">
+            {navigation.map((link) => {
+              const active = isCurrent(pathname, link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`rounded font-display text-sm font-medium underline-offset-8 hover:text-foreground focus-visible:outline-none focus-visible:ring-1 ${active ? "text-foreground underline" : "text-muted-foreground"}`}
+                >
+                  {link.name}
+                </Link>
+              );
+            })}
+          </nav>
+          <div className="flex items-center gap-2">
+            <SearchButton inHeader />
+            <button
+              ref={menuButtonRef}
+              type="button"
+              className="inline-flex h-11 w-11 items-center justify-center rounded focus-visible:outline-none focus-visible:ring-1 md:hidden"
+              aria-label={isOpen ? siteCopy.closeMenu : siteCopy.openMenu}
+              aria-expanded={isOpen}
+              aria-controls={isOpen ? "mobile-navigation" : undefined}
+              onClick={() => (isOpen ? closeMenu() : setIsOpen(true))}
             >
-              <span className="relative">
-                {link.name}
-              </span>
-            </Link>
-          ))}
-        </nav>
-
-        <div
-          aria-hidden="true"
-          className="hidden items-center gap-1.5 text-xs font-display text-muted-foreground md:flex"
-        >
-          <span>Press</span>
-          <kbd className="rounded border border-border px-1.5 py-0.5 font-display text-xs">/</kbd>
+              {isOpen ? <X className="h-6 w-6" aria-hidden="true" /> : <Menu className="h-6 w-6" aria-hidden="true" />}
+            </button>
+          </div>
         </div>
-
-        <button
-          ref={menuButtonRef}
-          type="button"
-          className="inline-flex h-11 w-11 items-center justify-center rounded md:hidden focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-          aria-label={isOpen ? "Close menu" : "Open menu"}
-          aria-expanded={isOpen}
-          aria-controls="mobile-navigation"
-          onClick={() => (isOpen ? closeMenu() : setIsOpen(true))}
-        >
-          {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
-
-        {isOpen && (
+      </header>
+      {isOpen && (
           <div
-            className="fixed inset-x-0 top-16 bottom-0 z-40 bg-background/95 p-4 md:hidden"
+            className="fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto bg-background/95 p-4 md:hidden"
             onClick={closeMenu}
           >
             <div
@@ -136,16 +122,17 @@ export function Navbar() {
               id="mobile-navigation"
               role="dialog"
               aria-modal="true"
-              aria-label="Site navigation"
+              aria-label={siteCopy.siteNavigation}
               className="glass-surface mx-auto max-w-md rounded-lg border border-border p-2"
               onClick={(event) => event.stopPropagation()}
             >
               <nav className="flex flex-col">
-                {NAV_LINKS.map((link) => (
+                {mobileLinks.map((link) => (
                   <Link
                     key={link.name}
                     href={link.href}
-                    className="flex min-h-11 items-center rounded px-4 text-lg font-display font-medium text-foreground transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                    aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
+                    className="flex min-h-11 items-center rounded px-4 font-display text-lg font-medium text-foreground underline-offset-4 transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-1 aria-[current=page]:underline"
                     onClick={closeMenu}
                   >
                     {link.name}
@@ -154,8 +141,7 @@ export function Navbar() {
               </nav>
             </div>
           </div>
-        )}
-      </div>
-    </header>
+      )}
+    </>
   );
 }

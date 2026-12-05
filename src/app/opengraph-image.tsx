@@ -10,7 +10,7 @@ export const contentType = "image/png";
 export const alt = "Sohan Mandal portfolio";
 
 export default async function Image() {
-  const focusLine = `${portfolioData.education[0].degree} @ ${portfolioData.education[0].institution} · ${portfolioData.skills.interests[0]}`;
+  const focusLine = `${portfolioData.education[0].degree} @ ${portfolioData.education[0].institution}`;
   const siteUrl = portfolioData.personal.siteUrl.replace(/^https?:\/\//, "");
 
   return new ImageResponse(

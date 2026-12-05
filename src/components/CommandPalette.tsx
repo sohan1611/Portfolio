@@ -1,232 +1,326 @@
 "use client";
 
 import * as React from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { useRouter } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Search } from "lucide-react";
-import { portfolioData } from "@/data/portfolio";
+import { useRouter } from "next/navigation";
+import { homeLink, navigation, portfolioData, siteCopy } from "@/data/portfolio";
+import { OPEN_COMMAND_PALETTE } from "./ui/SearchButton";
 
-const GROUPS = ["Sections", "Projects", "Skills", "Certifications"] as const;
-const MAX_RESULTS_PER_GROUP = 5;
-const FOCUSABLE_SELECTOR =
-  'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
+const groups = siteCopy.searchGroups;
+const [pagesGroup, projectsGroup, credentialsGroup, skillsGroup, actionsGroup] = groups;
+const [work, about, credentials, resume] = navigation;
+const { achievements, personal, projects, skills } = portfolioData;
+const suggestions = [work, about, resume];
+const focusables = "input, button:not([disabled])";
 
-type CommandGroup = (typeof GROUPS)[number];
-
-interface CommandEntry {
+type CommandGroup = (typeof groups)[number];
+type CommandEntry = {
+  id: string;
   name: string;
-  href: string;
   group: CommandGroup;
+  description?: string;
   keywords?: string[];
-}
+  action: "route" | "navigate" | "external" | "copy";
+  href?: string;
+};
 
-const SKILL_SOURCES = [
-  portfolioData.skills.programmingLanguages,
-  portfolioData.skills.frameworks,
-  portfolioData.skills.databases,
-  portfolioData.skills.ai,
-  portfolioData.skills.auth,
-  portfolioData.skills.cloud,
-  portfolioData.skills.tools,
-  portfolioData.skills.aiDev,
-];
-
-const UNIQUE_SKILLS = Array.from(
-  new Map<string, string>(
-    SKILL_SOURCES.flat().map((skill): [string, string] => [skill.toLowerCase(), skill])
-  ).values()
+const uniqueSkills = Array.from(
+  new Map(Object.values(skills).flat().map((skill) => [skill.toLowerCase(), skill])).values()
 );
 
-const COMMAND_ENTRIES: CommandEntry[] = [
-  { name: "Home", href: "/#home", group: "Sections" },
-  { name: "Highlights", href: "/#highlights", group: "Sections" },
-  { name: "About", href: "/#about", group: "Sections" },
-  { name: "Education", href: "/#education", group: "Sections" },
-  { name: "Skills", href: "/#skills", group: "Sections" },
-  { name: "Future Goals", href: "/#goals", group: "Sections" },
-  { name: "Projects", href: "/#projects", group: "Sections" },
-  { name: "Achievements", href: "/#achievements", group: "Sections" },
-  { name: "Resume", href: "/#resume", group: "Sections" },
-  { name: "Contact", href: "/#contact", group: "Sections" },
-  ...portfolioData.projects.map((project) => ({
+const entries: CommandEntry[] = [
+  ...[homeLink, ...navigation].map((page): CommandEntry => ({
+    id: `page-${page.name}`,
+    name: page.name,
+    href: page.href,
+    description: "description" in page ? page.description : undefined,
+    group: pagesGroup,
+    action: "route",
+  })),
+  ...projects.map((project): CommandEntry => ({
+    id: `project-${project.slug}`,
     name: project.title,
-    href: `/projects/${project.slug}`,
-    group: "Projects" as const,
+    href: `/projects/${project.slug}/`,
+    group: projectsGroup,
+    action: "route",
+    description: project.summary,
     keywords: [
       ...project.technologies,
-      project.status,
+      ...project.domains,
+      project.maturity,
       ...(project.team ? [project.team] : []),
       ...(project.event ? [project.event] : []),
     ],
   })),
-  ...UNIQUE_SKILLS.map((skill) => ({
-    name: skill,
-    href: "/#skills",
-    group: "Skills" as const,
-  })),
-  ...portfolioData.achievements.map((achievement) => ({
+  ...achievements.map((achievement): CommandEntry => ({
+    id: `credential-${encodeURIComponent(achievement.title)}`,
     name: achievement.title,
-    href: "/#achievements",
-    group: "Certifications" as const,
+    href: credentials.href,
+    group: credentialsGroup,
+    action: "route",
+    description: achievement.issuer,
     keywords: [achievement.issuer],
   })),
+  ...uniqueSkills.map((skill): CommandEntry => ({
+    id: `skill-${encodeURIComponent(skill)}`,
+    name: skill,
+    href: `${about.href}#skills`,
+    group: skillsGroup,
+    action: "route",
+  })),
+  { id: "download-resume", name: siteCopy.downloadResumeAction, href: personal.resumeUrl, group: actionsGroup, action: "navigate" },
+  { id: "send-email", name: siteCopy.emailAction, href: `mailto:${personal.email}`, group: actionsGroup, action: "navigate" },
+  { id: "copy-email", name: siteCopy.copyEmailAction, group: actionsGroup, action: "copy" },
+  { id: "github", name: siteCopy.githubAction, href: personal.github, group: actionsGroup, action: "external" },
+  { id: "linkedin", name: siteCopy.linkedinAction, href: personal.linkedin, group: actionsGroup, action: "external" },
 ];
 
-const matchesQuery = (entry: CommandEntry, normalizedQuery: string) =>
-  [entry.name, ...(entry.keywords ?? [])].some((value) =>
-    value.toLowerCase().includes(normalizedQuery)
-  );
+function rank(entry: CommandEntry, query: string) {
+  const name = entry.name.toLowerCase();
+  if (name === query) return 0;
+  if (name.startsWith(query)) return 1;
+  if (name.includes(query)) return 2;
+  if (entry.keywords?.some((keyword) => keyword.toLowerCase().includes(query))) return 3;
+  return Infinity;
+}
+
+function getResults(query: string) {
+  const search = query.trim().toLowerCase();
+  const visibleGroups = search ? groups : [pagesGroup, actionsGroup];
+
+  return visibleGroups
+    .map((group) => ({
+      group,
+      entries: entries
+        .filter((entry) => entry.group === group)
+        .map((entry) => ({ entry, rank: search ? rank(entry, search) : 0 }))
+        .filter((result) => Number.isFinite(result.rank))
+        .sort((a, b) => a.rank - b.rank)
+        .map((result) => result.entry),
+    }))
+    .filter((result) => result.entries.length > 0);
+}
 
 export function CommandPalette() {
   const [isOpen, setIsOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
+  const [activeIndex, setActiveIndex] = React.useState(0);
   const router = useRouter();
   const prefersReducedMotion = useReducedMotion();
   const panelRef = React.useRef<HTMLDivElement>(null);
+  const inputRef = React.useRef<HTMLInputElement>(null);
   const previousFocusRef = React.useRef<HTMLElement | null>(null);
+  const listId = React.useId();
+
+  const results = getResults(query);
+  const visible = results.flatMap(({ entries }) => entries);
+  const active = visible[activeIndex];
+  const activeId = active ? `${listId}-${active.id}` : undefined;
 
   const openPalette = React.useCallback(() => {
-    const activeElement = document.activeElement;
-    previousFocusRef.current = activeElement instanceof HTMLElement ? activeElement : null;
+    const previous = document.activeElement;
+    previousFocusRef.current = previous instanceof HTMLElement ? previous : null;
+    setQuery("");
+    setActiveIndex(0);
     setIsOpen(true);
   }, []);
 
   const closePalette = React.useCallback(() => {
     setIsOpen(false);
-
-    const previousFocus = previousFocusRef.current;
-    if (previousFocus && document.contains(previousFocus)) {
-      previousFocus.focus();
-    }
+    const previous = previousFocusRef.current;
+    if (previous?.isConnected) previous.focus({ preventScroll: true });
     previousFocusRef.current = null;
   }, []);
 
   React.useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      if (e.key === "/" && !["INPUT", "TEXTAREA"].includes((e.target as HTMLElement).tagName)) {
-        e.preventDefault();
-        if (isOpen) {
-          closePalette();
-        } else {
-          openPalette();
-        }
-      } else if (e.key === "Escape" && isOpen) {
-        closePalette();
-      }
-    };
+    function handleOpen() {
+      if (!isOpen) openPalette();
+    }
 
-    document.addEventListener("keydown", down);
-    return () => document.removeEventListener("keydown", down);
+    function handleShortcut(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.isComposing) return;
+
+      if (event.key === "Escape" && isOpen) {
+        event.preventDefault();
+        closePalette();
+        return;
+      }
+
+      const commandKey = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k";
+      const target = event.target;
+      const isEditing = target instanceof HTMLElement &&
+        (target.isContentEditable || Boolean(target.closest("input, textarea")));
+      const slashKey = event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !isEditing;
+
+      if (commandKey || slashKey) {
+        event.preventDefault();
+        if (isOpen) inputRef.current?.focus();
+        else window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE));
+      }
+    }
+
+    window.addEventListener(OPEN_COMMAND_PALETTE, handleOpen);
+    document.addEventListener("keydown", handleShortcut);
+    return () => {
+      window.removeEventListener(OPEN_COMMAND_PALETTE, handleOpen);
+      document.removeEventListener("keydown", handleShortcut);
+    };
   }, [closePalette, isOpen, openPalette]);
 
   React.useEffect(() => {
     if (!isOpen) return;
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Tab" || !panelRef.current) return;
-
-      const focusableElements = Array.from(
-        panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
-      );
-      const firstElement = focusableElements[0];
-      const lastElement = focusableElements[focusableElements.length - 1];
-
-      if (!firstElement || !lastElement) return;
-
-      if (event.shiftKey && document.activeElement === firstElement) {
-        event.preventDefault();
-        lastElement.focus();
-      } else if (!event.shiftKey && document.activeElement === lastElement) {
-        event.preventDefault();
-        firstElement.focus();
-      }
-    };
-
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    document.addEventListener("keydown", handleKeyDown);
-
+    inputRef.current?.focus({ preventScroll: true });
     return () => {
-      document.body.style.overflow = "";
-      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
     };
   }, [isOpen]);
 
-  const normalizedQuery = query.trim().toLowerCase();
-  const isSearching = normalizedQuery.length > 0;
-  const matchingEntries = COMMAND_ENTRIES.filter((entry) =>
-    isSearching ? matchesQuery(entry, normalizedQuery) : entry.group === "Sections"
-  );
-  const groupedResults = GROUPS.map((group) => {
-    const entries = matchingEntries.filter((entry) => entry.group === group);
-    return {
-      group,
-      entries: isSearching ? entries.slice(0, MAX_RESULTS_PER_GROUP) : entries,
-    };
-  }).filter(({ entries }) => entries.length > 0);
+  React.useEffect(() => {
+    if (isOpen && activeId) document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
+  }, [activeId, isOpen]);
 
-  const handleSelect = (href: string) => {
+  function activate(entry: CommandEntry) {
     closePalette();
-    setQuery("");
-    router.push(href);
-  };
+    if (entry.action === "copy") {
+      void navigator.clipboard?.writeText(personal.email).catch(() => {});
+    } else if (entry.href) {
+      if (entry.action === "external") window.open(entry.href, "_blank", "noopener,noreferrer");
+      else if (entry.action === "navigate") window.location.assign(entry.href);
+      else router.push(entry.href);
+    }
+  }
+
+  function handleInputKeys(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.nativeEvent.isComposing || visible.length === 0) return;
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const direction = event.key === "ArrowDown" ? 1 : -1;
+      setActiveIndex((index) => (index + direction + visible.length) % visible.length);
+    } else if (event.key === "Enter" && active) {
+      event.preventDefault();
+      activate(active);
+    }
+  }
+
+  function trapTab(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "Tab" || !panelRef.current) return;
+    const elements = panelRef.current.querySelectorAll<HTMLElement>(focusables);
+    const first = elements[0];
+    const last = elements[elements.length - 1];
+    if (!first || !last) return;
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  const collapsed = prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95 };
+  const expanded = prefersReducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1 };
 
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center pt-[20vh] sm:pt-[25vh]">
+        <div className="fixed inset-0 z-[60] flex items-start justify-center px-4 pt-[12dvh] sm:pt-[18dvh]">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-background/80 command-palette-overlay"
+            className="absolute inset-0 bg-background/80"
             onClick={closePalette}
           />
           <motion.div
-            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95 }}
-            animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95 }}
+            initial={collapsed}
+            animate={expanded}
+            exit={collapsed}
             transition={{ duration: 0.15 }}
             ref={panelRef}
             role="dialog"
             aria-modal="true"
-            aria-label="Site search"
-            className="relative z-50 w-full max-w-lg overflow-hidden rounded-xl border border-border bg-card shadow-2xl mx-4"
+            aria-label={siteCopy.siteSearch}
+            onKeyDown={trapTab}
+            className="relative w-full min-w-0 max-w-lg overflow-hidden rounded-xl border border-border bg-muted shadow-2xl"
           >
-            <div className="flex items-center border-b border-border px-3">
-              <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
+            <div className="flex items-center gap-2 border-b border-border px-3">
+              <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <input
-                autoFocus
-                aria-label="Search sections, projects and skills"
-                className="flex h-12 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
-                placeholder="Type a command or search..."
+                ref={inputRef}
+                role="combobox"
+                aria-label={siteCopy.siteSearch}
+                aria-expanded={visible.length > 0}
+                aria-controls={listId}
+                aria-activedescendant={activeId}
+                aria-autocomplete="list"
+                className="h-12 w-full min-w-0 bg-transparent py-3 text-base outline-none placeholder:text-muted-foreground sm:text-sm"
+                placeholder={siteCopy.searchPlaceholder}
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setActiveIndex(0);
+                }}
+                onKeyDown={handleInputKeys}
               />
             </div>
-            <div className="max-h-[300px] overflow-y-auto p-2">
-              {groupedResults.length === 0 ? (
-                <p className="p-4 text-center text-sm text-muted-foreground">
-                  No results found.
-                </p>
-              ) : (
-                groupedResults.map(({ group, entries }) => (
-                  <div key={group}>
-                    <div className="px-2 pb-1 pt-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                      {group}
-                    </div>
-                    {entries.map((entry) => (
-                      <button
-                        key={`${entry.group}-${entry.name}-${entry.href}`}
-                        onClick={() => handleSelect(entry.href)}
-                        className="relative flex w-full cursor-default select-none items-center rounded-sm px-2 py-2.5 text-sm outline-none hover:bg-muted focus:bg-muted text-foreground"
+            <div
+              id={listId}
+              role="listbox"
+              aria-label={siteCopy.searchResults}
+              hidden={visible.length === 0}
+              className="max-h-[min(56dvh,24rem)] overflow-y-auto overscroll-contain p-2"
+            >
+              {results.map(({ group, entries }) => (
+                <div key={group} role="group" aria-label={group}>
+                  <p aria-hidden="true" className="px-2 pb-1 pt-2 text-xs font-semibold tracking-wide text-muted-foreground">{group}</p>
+                  {entries.map((entry) => {
+                    const id = `${listId}-${entry.id}`;
+                    const selected = id === activeId;
+                    return (
+                      <div
+                        key={entry.id}
+                        id={id}
+                        role="option"
+                        aria-selected={selected}
+                        onMouseMove={() => setActiveIndex(visible.indexOf(entry))}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => activate(entry)}
+                        className={`cursor-pointer space-y-1 rounded-md border px-2 py-2 text-sm ${selected ? "border-border bg-background/70" : "border-transparent"}`}
                       >
-                        {entry.name}
-                      </button>
-                    ))}
-                  </div>
-                ))
-              )}
+                        <p className="font-medium text-foreground">{entry.name}</p>
+                        {entry.description && <p className="text-xs text-muted-foreground">{entry.description}</p>}
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
             </div>
+            {visible.length === 0 && (
+              <div className="space-y-3 p-4">
+                <p role="status" className="break-words text-sm text-muted-foreground">{siteCopy.noSearchResults(query)}</p>
+                <div className="flex flex-wrap gap-2">
+                  {suggestions.map((page) => (
+                    <button
+                      key={page.href}
+                      type="button"
+                      onClick={() => {
+                        closePalette();
+                        router.push(page.href);
+                      }}
+                      className="min-h-9 rounded-md border border-border px-3 text-sm hover:bg-background/70 focus-visible:outline-none focus-visible:ring-1"
+                    >
+                      {page.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </motion.div>
         </div>
       )}

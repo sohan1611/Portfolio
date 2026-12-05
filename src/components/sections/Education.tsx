@@ -1,6 +1,6 @@
 "use client";
 
-import { portfolioData } from "@/data/portfolio";
+import { portfolioData, siteCopy } from "@/data/portfolio";
 import { Section } from "../ui/Section";
 import { Reveal } from "../ui/Reveal";
 import { SectionHeading } from "../ui/SectionHeading";
@@ -11,7 +11,7 @@ export function Education() {
     <Section id="education" className="border-t border-border bg-muted/30">
       <div className="max-w-3xl space-y-8">
         <Reveal>
-          <SectionHeading>Education Timeline</SectionHeading>
+          <SectionHeading>{siteCopy.education}</SectionHeading>
         </Reveal>
 
         <Reveal delay={80}>
@@ -26,7 +26,7 @@ export function Education() {
                   <span className="text-sm font-medium text-muted-foreground">{item.duration}</span>
                   <h3 className="text-xl font-bold text-foreground">{item.degree}</h3>
                   <span className="text-base text-foreground">{item.institution}</span>
-                  <span className="text-sm font-semibold text-primary pt-1">CGPA: {item.cgpa}</span>
+                  <span className="text-sm font-semibold text-primary pt-1">{siteCopy.cgpa}: {item.cgpa}</span>
                 </div>
               </div>
             ))}
