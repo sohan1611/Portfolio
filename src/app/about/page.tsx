@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { Brain, Sparkles } from "lucide-react";
 import { OnThisPage } from "@/components/OnThisPage";
 import { GitHubActivity } from "@/components/sections/GitHubActivity";
+import { SkillCard, skillGroupIcon } from "@/components/sections/SkillCard";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { aboutLink, portfolioData, siteCopy } from "@/data/portfolio";
@@ -8,11 +10,12 @@ import { pageMetadata } from "@/lib/page-metadata";
 
 export const metadata = pageMetadata(aboutLink);
 
-const { about, education, skillGroups, aboutAchievements } = portfolioData;
+const { about, education, skillGroups, interests, currentlyLearning, aboutAchievements } = portfolioData;
 const sections = [
   { id: "about", label: siteCopy.introduction },
   { id: "education", label: siteCopy.education },
   { id: "skills", label: siteCopy.engineeringSkills },
+  { id: "interests", label: siteCopy.interestsAndLearning },
   { id: "achievements", label: siteCopy.achievements },
   { id: "github", label: siteCopy.githubActivity.heading },
 ];
@@ -44,17 +47,23 @@ export default function AboutPage() {
         <section id={sections[2].id} className="page-anchor">
           <Reveal once>
             <SectionHeading>{siteCopy.engineeringSkills}</SectionHeading>
-            <dl className="divide-y divide-border border-b border-border">
-              {Object.entries(skillGroups).map(([label, skills]) => (
-                <div key={label} className="grid gap-x-5 gap-y-1 py-3 sm:grid-cols-[minmax(0,13.75rem)_minmax(0,1fr)]">
-                  <dt className="font-bold">{label}</dt>
-                  <dd className="text-muted-foreground">{skills.join(", ")}</dd>
-                </div>
+            <div className="mt-6 grid gap-6 md:grid-cols-2">
+              {Object.entries(skillGroups).map(([title, items]) => (
+                <SkillCard key={title} title={title} items={items} icon={skillGroupIcon(title)} />
               ))}
-            </dl>
+            </div>
           </Reveal>
         </section>
         <section id={sections[3].id} className="page-anchor">
+          <Reveal once>
+            <SectionHeading>{siteCopy.interestsAndLearning}</SectionHeading>
+            <div className="mt-6 grid gap-6 md:grid-cols-2">
+              <SkillCard title={siteCopy.areasOfInterest} items={interests} icon={Brain} />
+              <SkillCard title={siteCopy.currentlyLearning} items={currentlyLearning} icon={Sparkles} />
+            </div>
+          </Reveal>
+        </section>
+        <section id={sections[4].id} className="page-anchor">
           <Reveal once>
             <SectionHeading>{siteCopy.achievements}</SectionHeading>
             <ul className="divide-y divide-border">

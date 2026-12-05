@@ -105,6 +105,7 @@ export const siteCopy = {
   interestedInWork: "Interested in the work?",
   contactPrompt: "Explore projects and technical evidence before reaching out, or download the resume for a quick overview.",
   copyEmail: "Copy email",
+  sendEmail: "Send email",
   copied: "Copied!",
   copyFailed: "Copy failed",
   copyFallback: "Copying is unavailable. Select this address instead.",
@@ -149,6 +150,9 @@ export const siteCopy = {
   education: "Education",
   cgpa: "CGPA",
   engineeringSkills: "Engineering skills",
+  interestsAndLearning: "Interests & learning",
+  areasOfInterest: "Areas of interest",
+  currentlyLearning: "Currently learning",
   achievements: "Achievements",
   githubActivity: {
     heading: "GitHub activity",
@@ -258,12 +262,22 @@ export const portfolioData = {
       cgpa: "8.75",
     },
   ],
+  // The previous site's eight skill cards, restored at the owner's request (2026-12-05), plus
+  // Node.js and Antigravity from the resume. Names with a brand mark are mapped in
+  // components/sections/EngineeringSkills.tsx; any other name shows as a plain chip.
   skillGroups: {
-    "AI systems": ["LangGraph", "LangChain", "OpenAI API", "Gemini API", "Model Context Protocol", "vector embeddings", "semantic search"],
-    Languages: ["Python", "TypeScript", "JavaScript", "Java", "C", "SQL"],
-    "Data & backend": ["PostgreSQL", "pgvector", "FastAPI", "SQLAlchemy", "Prisma", "Redis", "DuckDB", "pandas"],
-    "Frontend & deployment": ["Next.js", "React", "Tailwind CSS", "Docker", "Vercel", "Render", "Cloudflare", "GitHub Actions"],
+    "Programming languages": ["Python", "TypeScript", "JavaScript", "Java", "C", "SQL"],
+    "Frameworks & libraries": ["Next.js", "React", "Node.js", "Express.js", "FastAPI", "Tailwind CSS", "LangGraph", "Streamlit", "Pydantic", "pandas", "NumPy", "scikit-learn", "NetworkX", "OR-Tools", "MapLibre GL"],
+    "Databases & ORM": ["PostgreSQL", "Supabase", "Neon", "pgvector", "Redis", "ChromaDB", "DuckDB", "Prisma ORM", "SQLAlchemy", "Alembic"],
+    "AI & APIs": ["OpenAI API", "Gemini API", "Groq API", "LangChain", "Model Context Protocol", "Serper API", "Vector Embeddings", "Semantic Search"],
+    "Authentication & integrations": ["Google OAuth", "Resend", "Razorpay", "Stripe", "Telegram Bot API"],
+    "Cloud & deployment": ["Vercel", "Render", "Cloudflare", "Cloudflare R2", "DigitalOcean", "Railway", "Google Cloud Run", "Upstash"],
+    "Engineering tools": ["Git", "GitHub", "GitHub Actions", "Docker", "Pytest", "Vitest", "Playwright", "Sentry"],
+    "AI-assisted development": ["Claude Code", "OpenAI Codex", "Antigravity", "AI-Augmented Engineering", "Rapid Prototyping", "Workflow Automation"],
   },
+  // The previous site's "Interests & Learning" cards.
+  interests: ["Artificial Intelligence", "Data Architecture", "Cybersecurity", "AI-Assisted Full Stack Development"],
+  currentlyLearning: ["Data Structures & Algorithms (DSA)", "Data Architecture", "Artificial Intelligence", "Generative AI", "Cybersecurity", "AI-Assisted Full Stack Development"],
   aboutAchievements: [
     {
       title: "Certificate of Merit — Agentic AI Hackathon Grand Finale, Tech Zephyr 4.0, IIT Bhubaneswar (NetCoop AI, built in 24 hours)",

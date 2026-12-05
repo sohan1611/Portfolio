@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Mail } from "lucide-react";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -9,6 +9,9 @@ import { pageMetadata } from "@/lib/page-metadata";
 export const metadata = pageMetadata(contactLink);
 
 const { personal } = portfolioData;
+// As on the previous site: opens a Gmail compose window addressed to the owner, in a new tab,
+// for visitors with no mail app set up. The address itself stays a mailto: link.
+const gmailCompose = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(personal.email)}`;
 const profiles = [
   { label: siteCopy.linkedIn, url: personal.linkedin },
   { label: siteCopy.github, url: personal.github },
@@ -29,7 +32,10 @@ export default function ContactPage() {
               <dd className="min-w-0 sm:col-start-1 sm:row-start-2">
                 <a href={`mailto:${personal.email}`} className="action-secondary break-all">{personal.email}</a>
               </dd>
-              <dd className="flex min-w-0 flex-wrap sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:max-w-60 sm:justify-end">
+              <dd className="flex min-w-0 flex-wrap gap-x-6 sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:max-w-80 sm:justify-end">
+                <a href={gmailCompose} target="_blank" rel="noopener noreferrer" className="action-primary">
+                  <Mail className="size-4" aria-hidden="true" /> {siteCopy.sendEmail}
+                </a>
                 <CopyEmailButton />
               </dd>
             </div>

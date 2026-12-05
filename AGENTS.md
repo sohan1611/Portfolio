@@ -334,9 +334,14 @@ unprompted.
   Revisit only if the site gains a backend, accepts user input, or loads third-party scripts.
   Until one of those is true, do not propose this again.
 
-- **Technical Arsenal icon decisions are obsolete as of 2026-12-05.** Engineering skills
-  now use plain text rows. The brand-colour hover, `BiLogoJava`, `SiNeonLocal` and
-  `SiOpenai` compatibility decisions applied to the retired icon chips.
+- **The brand-mark skill cards are back (owner's request, 2026-12-05, later the same day).**
+  About shows the previous site's eight skill cards (`sections/SkillCard.tsx`, groups in
+  `portfolioData.skillGroups`), then "Interests & learning" (`interests`, `currentlyLearning`).
+  Cards lift with a copper glow on hover; each chip lights its logo in the brand colour with a
+  soft glow, and touch screens (`hover: none`) show the colours from the start. The old
+  `BiLogoJava` (coffee cup, not the OpenJDK mascot), `SiNeonLocal` and react-icons 5.6.0 pin
+  (5.7.0 drops `SiOpenai`) decisions apply again. Contact has the old "Send email" action
+  (Gmail compose in a new tab) beside "Copy email".
 
 - **`PdfViewerButton`'s `icon` prop is a `ReactNode`, not a component type. Do not "improve" it.**
   It looks like it should be `React.ComponentType`, and that is how it was first written — the
