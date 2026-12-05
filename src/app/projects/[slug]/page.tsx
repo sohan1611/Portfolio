@@ -5,6 +5,7 @@ import { ArrowRight, FileText } from "lucide-react";
 import { OnThisPage } from "@/components/OnThisPage";
 import { BackToWork } from "@/components/ui/BackToWork";
 import { LiveDemoNotice } from "@/components/ui/LiveDemoNotice";
+import { DemoLabel } from "@/components/ui/DemoLabel";
 import { MaturityLabel } from "@/components/ui/MaturityLabel";
 import { PdfViewerButton } from "@/components/ui/PdfViewerButton";
 import { Reveal } from "@/components/ui/Reveal";
@@ -149,7 +150,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             <BackToWork />
             <h1 className="page-title mt-2">{project.title}</h1>
             <p className="page-lead">{project.technologies.join(" / ")}</p>
-            <p className="mt-2 font-bold"><MaturityLabel maturity={project.maturity} /> <span className="text-primary">· {demoLabels[project.demo]}</span></p>
+            <p className="mt-2 flex flex-wrap items-center gap-x-2 font-bold"><MaturityLabel maturity={project.maturity} /> <span aria-hidden="true" className="text-muted-foreground">·</span> <DemoLabel demo={project.demo}>{demoLabels[project.demo]}</DemoLabel></p>
             {(project.team || project.event) && (
               <p className="mt-1 text-sm text-muted-foreground">
                 {[project.team && `${siteCopy.team} ${project.team}`, project.event].filter(Boolean).join(" / ")}

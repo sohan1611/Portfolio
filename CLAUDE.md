@@ -40,7 +40,8 @@ The GitHub contributors list must show **only** `sohan1611 <sohanmandal1611@gmai
   and focus rings. Reserve `#A96A49` for non-text marks such as active bars and tab underlines.
   Project maturity is the one place with status colours, always via `ui/MaturityLabel.tsx`
   (dot + text): Production `#7EC4A0`, Prototype `#E3BE5E`, In development `#8DB4E2`,
-  Archived muted (owner's call, 2026-12-06).
+  Archived muted (owner's call, 2026-12-06). Demo status uses `ui/DemoLabel.tsx`: Available
+  `#7EC4A0`, anything else (paused, private, not published) `#F07C74`.
 - **Typography.** Use Lato (400, 700, 900) for copy and headings. Reserve JetBrains Mono for
   shortcuts, small captions and code. Content fills the width up to the "On this page" rail
   (owner's call, 2026-12-05): no fixed narrow reading column and no empty strip beside it.

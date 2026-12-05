@@ -276,7 +276,7 @@ export const portfolioData = {
     "AI-assisted development": ["Claude Code", "OpenAI Codex", "Antigravity", "AI-Augmented Engineering", "Rapid Prototyping", "Workflow Automation"],
   },
   // The previous site's "Interests & Learning" cards.
-  interests: ["Artificial Intelligence", "Data Architecture", "Cybersecurity", "AI-Assisted Full Stack Development"],
+  interests: ["Artificial Intelligence", "Data Architecture", "Cybersecurity", "Finance", "AI-Assisted Full Stack Development"],
   currentlyLearning: ["Data Structures & Algorithms (DSA)", "Data Architecture", "Artificial Intelligence", "Generative AI", "Cybersecurity", "AI-Assisted Full Stack Development"],
   aboutAchievements: [
     {

@@ -5,6 +5,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { portfolioData, projectTabs, projectsLink, siteCopy, type Project } from "@/data/portfolio";
 import { FilterTabs, SearchField } from "@/components/ui/PageFilters";
 import { LiveDemoNotice } from "@/components/ui/LiveDemoNotice";
+import { DemoLabel } from "@/components/ui/DemoLabel";
 import { MaturityLabel } from "@/components/ui/MaturityLabel";
 import { ProjectGraphic } from "@/components/ui/ProjectGraphic";
 
@@ -91,8 +92,10 @@ function ProjectRows({ projects }: { projects: Project[] }) {
             <p className="text-sm text-muted-foreground">{project.tagline}{project.team && siteCopy.teamSuffix}</p>
           </div>
           <span role="cell" className="text-sm md:pt-2"><MaturityLabel maturity={project.maturity} /></span>
-          <span role="cell" className="text-sm text-muted-foreground md:pt-2">
-            {project.demo === "Temporarily unavailable" ? portfolioData.liveDemoNotice.pausedLabel : project.demo}
+          <span role="cell" className="text-sm md:pt-2">
+            <DemoLabel demo={project.demo}>
+              {project.demo === "Temporarily unavailable" ? portfolioData.liveDemoNotice.pausedLabel : project.demo}
+            </DemoLabel>
           </span>
         </div>
       ))}
