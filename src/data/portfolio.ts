@@ -141,7 +141,7 @@ export const portfolioData = {
         { label: "Technical Docs", url: "/docs/optivoyage-technical-guide.pdf" },
         { label: "User Guide", url: "/docs/optivoyage-user-guide.pdf" }
       ],
-      status: "In Progress"
+      status: "Live"
     },
     {
       title: "Agamani",
