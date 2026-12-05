@@ -53,6 +53,11 @@ differ in exactly the area that already caused one shipped bug (see §5).
 - No image optimizer on a static export: commit photos at most 2048px wide and compressed.
   An optional `GITHUB_TOKEN` build variable on the Worker lifts GitHub's anonymous rate limit
   for the build-time GitHub Activity fetch.
+- Keep `experimental.turbopackFileSystemCacheForBuild: false` in `next.config.ts`. Workers
+  Builds restores `.next/cache` between deploys, and the Turbopack build cache once shipped a
+  stale compiled `globals.css` (new pages, old theme, no intro styles) while a local build was
+  correct. After any deploy that touches styles, check that the live stylesheet contains the
+  current palette, not just that pages return 200.
 - **All content lives in `src/data/portfolio.ts`.** Edit that file, never hardcode copy into
   section components. `personal.siteUrl` is the single source of truth for the domain —
   metadata, JSON-LD, sitemap and robots all derive from it.

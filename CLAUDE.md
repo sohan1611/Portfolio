@@ -95,6 +95,8 @@ request: do not add `main`, `run_worker_first` or Workers Cache. Response header
 so `headers()`, ISR/`revalidate`, image optimization and middleware are unavailable. Metadata
 routes (`robots`, `sitemap`, `icon`, OG images) need `export const dynamic = "force-static"`.
 Images are served as committed (no optimizer): keep photos at most 2048px wide and compressed.
+Keep `experimental.turbopackFileSystemCacheForBuild: false` in `next.config.ts`: Workers Builds
+restores `.next/cache`, and the Turbopack build cache once deployed a stale `globals.css`.
 GitHub Activity is fetched at build time; an optional `GITHUB_TOKEN` build variable on the
 Worker avoids GitHub's anonymous rate limit on shared build IPs.
 

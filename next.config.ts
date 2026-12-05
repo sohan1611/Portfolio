@@ -14,6 +14,12 @@ const nextConfig: NextConfig = {
     // There is no image-optimization server behind a static export.
     unoptimized: true,
   },
+  experimental: {
+    // Cloudflare Workers Builds restores `.next/cache` between deploys, and the Turbopack
+    // build cache (on by default since Next 16.3) then served a stale compiled globals.css:
+    // new pages shipped with the previous theme. Always compile from scratch.
+    turbopackFileSystemCacheForBuild: false,
+  },
 };
 
 export default nextConfig;
