@@ -84,7 +84,13 @@
 
   /* Content takes all the width up to the "On this page" rail, which sits at the right edge. */
   .page-with-rail {
-    @apply xl:grid xl:grid-cols-[minmax(0,1fr)_12rem] xl:items-start xl:gap-12;
+    @apply xl:grid xl:grid-cols-[minmax(0,1fr)_12rem] xl:items-start xl:gap-12 xl:py-0;
+  }
+
+  /* Beside the rail, the content carries the vertical padding, so the rail's rule can run the
+     full window height and keep the copyright line at the bottom edge. */
+  .page-with-rail > .page-stack {
+    @apply xl:pt-12 xl:pb-16;
   }
 
   .page-stack {

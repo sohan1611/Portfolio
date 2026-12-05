@@ -306,11 +306,16 @@ unprompted.
   `favicon.ico` 16/32/48) cut from the owner's circular version, not generated `icon.tsx` routes.
 - **Page layout.** `.page-shell` starts content a fixed distance from the sidebar (no centring)
   and fills up to 100rem; `.page-with-rail` gives the content all the width up to the 12rem
-  "On this page" rail at the right edge; `.page-stack` sets the section rhythm. The rail ends with
-  "© <build year> Sohan Mandal. All rights reserved." (the old site's footer line). The home page
+  "On this page" rail at the right edge; `.page-stack` sets the section rhythm. The rail's rule
+  runs the full window height (sticky, `h-dvh`; the content carries the vertical padding on xl)
+  and ends with "© <build year> Sohan Mandal. All rights reserved." at the bottom edge (the old
+  site's footer line). The home intro is one short paragraph (`portfolioData.home.lead`); the
+  owner rejected labelled Now/Learning/Goals rows there. The home page
   shows `homeProjects` (Aspirova featured first) as a 2x2 grid of cards, each a screenshot of the
   project's own home page (`previewImage`, `public/project-previews/`, 1200x750 WebP) with its
-  name, maturity and tagline, linking to the case study; plus the two most recent certifications.
+  name, maturity and tagline; the title is a stretched link to the case study, and under the
+  maturity sit 44px icon links (`ui/IconLink.tsx`, tooltip on hover/focus): GitHub "Source code"
+  and a paperclip "Live demo"; plus the two most recent certifications.
   Agamani and NetCoop AI were captured from a local run and the repo screenshot while their Vercel
   demos are paused; recapture from the live sites when they return.
 

@@ -136,6 +136,8 @@ export const siteCopy = {
   sourceNotPublished: "Source not published",
   liveWebsite: "Live website",
   liveWebsitePaused: (pausedLabel: string) => `Live website (${pausedLabel.charAt(0).toLowerCase()}${pausedLabel.slice(1)})`,
+  liveDemo: "Live demo",
+  liveDemoPaused: (pausedLabel: string) => `Live demo (${pausedLabel.charAt(0).toLowerCase()}${pausedLabel.slice(1)})`,
   demoAvailable: "Demo available",
   demoPaused: (pausedLabel: string) => `Demo ${pausedLabel.charAt(0).toLowerCase()}${pausedLabel.slice(1)}`,
   demoPrivate: "Demo private",
@@ -225,6 +227,12 @@ export const portfolioData = {
     resumeUrl: "/resume/Sohan_Mandal_Resume.pdf",
     availability: "Open to internship opportunities",
     resumeUpdated: "2026-11-22",
+  },
+
+  // Home introduction: who I am, what I'm doing now and what I'm looking for, in one short
+  // paragraph (the owner asked for no labelled rows).
+  home: {
+    lead: "I’m a B.Tech Computer Science student at KIIT University, graduating in 2028. I build practical AI systems, data products and full-stack applications, and I care about software that is useful and explainable. Right now I’m running Aspirova, a live AI index of student opportunities, while learning how to make agentic workflows reliable. I’m looking for internships and research collaborations in AI and data engineering.",
   },
 
   about: {

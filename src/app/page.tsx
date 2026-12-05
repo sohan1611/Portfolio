@@ -1,12 +1,21 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronRight, Paperclip } from "lucide-react";
 import { LegacyHomeHashes } from "@/components/LegacyHomeHashes";
 import { OnThisPage } from "@/components/OnThisPage";
+import { GitHubIcon } from "@/components/ui/GitHubIcon";
+import { IconLink } from "@/components/ui/IconLink";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ViewResumeButton } from "@/components/ui/ViewResumeButton";
-import { certificationsLink, homeLink, homeProjects, projectsLink, recentCertifications, siteCopy } from "@/data/portfolio";
+import {
+  certificationsLink,
+  homeProjects,
+  portfolioData,
+  projectsLink,
+  recentCertifications,
+  siteCopy,
+} from "@/data/portfolio";
 
 const sections = [
   { id: "introduction", label: siteCopy.introduction },
@@ -23,7 +32,7 @@ export default function Home() {
           <Reveal once>
             <h1 className="page-title">{siteCopy.homeTitle}</h1>
             <p className="mt-3 text-xl font-bold text-primary lg:text-2xl">{siteCopy.homeSubtitle}</p>
-            <p className="mt-4 text-lg leading-relaxed">{homeLink.description}</p>
+            <p className="mt-4 text-lg leading-relaxed">{portfolioData.home.lead}</p>
             <div className="mt-6 flex flex-wrap items-center gap-x-7">
               <Link href={projectsLink.href} className="action-primary">{siteCopy.exploreWork} <ArrowRight size={16} aria-hidden="true" /></Link>
               <ViewResumeButton className="action-secondary" />
@@ -38,29 +47,59 @@ export default function Home() {
             }>{siteCopy.selectedProjects}</SectionHeading>
             <ul className="mt-6 grid gap-x-6 gap-y-9 sm:grid-cols-2">
               {homeProjects.map((project, index) => (
-                <li key={project.slug}>
-                  <Link href={`/projects/${project.slug}/`} className="group block rounded-sm">
-                    {project.previewImage && (
-                      <Image
-                        src={project.previewImage}
-                        alt=""
-                        width={1200}
-                        height={750}
-                        loading={index < 2 ? "eager" : "lazy"}
-                        className="aspect-[16/10] w-full rounded-md border border-border object-cover object-top transition-colors group-hover:border-primary"
-                      />
-                    )}
-                    <span className="mt-3 flex items-baseline justify-between gap-4">
-                      <span className="flex min-w-0 flex-wrap items-baseline gap-x-3">
-                        <span className="text-xl font-bold text-primary underline-offset-4 group-hover:underline">{project.title}</span>
+                // The title link stretches over the whole card (after:inset-0), so a tap anywhere
+                // opens the case study; the icon links sit above it (z-10) without nesting anchors.
+                <li key={project.slug} className="group relative">
+                  {project.previewImage && (
+                    <Image
+                      src={project.previewImage}
+                      alt=""
+                      width={1200}
+                      height={750}
+                      loading={index < 2 ? "eager" : "lazy"}
+                      className="aspect-[16/10] w-full rounded-md border border-border object-cover object-top transition-colors group-hover:border-primary"
+                    />
+                  )}
+                  <div className="mt-3 flex justify-between gap-4">
+                    <div className="min-w-0">
+                      <p className="flex flex-wrap items-baseline gap-x-3">
+                        <Link
+                          href={`/projects/${project.slug}/`}
+                          className="rounded-sm text-xl font-bold text-primary underline-offset-4 after:absolute after:inset-0 after:rounded-md group-hover:underline"
+                        >
+                          {project.title}
+                        </Link>
                         {index === 0 && (
                           <span className="font-mono text-xs uppercase tracking-wide text-muted-foreground">{siteCopy.featuredLabel}</span>
                         )}
-                      </span>
-                      <span className="shrink-0 text-sm text-muted-foreground">{project.maturity}</span>
-                    </span>
-                    <span className="mt-1 block text-sm text-muted-foreground">{project.tagline}{project.team && siteCopy.teamSuffix}</span>
-                  </Link>
+                      </p>
+                      <p className="mt-1 text-sm text-muted-foreground">{project.tagline}{project.team && siteCopy.teamSuffix}</p>
+                    </div>
+                    <div className="flex shrink-0 flex-col items-end">
+                      <span className="pt-1 text-sm text-muted-foreground">{project.maturity}</span>
+                      <div className="-mr-3 flex">
+                        {project.githubUrl && (
+                          <IconLink
+                            href={project.githubUrl}
+                            label={siteCopy.sourceCode}
+                            ariaLabel={siteCopy.projectLinkLabel(siteCopy.sourceCode, project.title)}
+                          >
+                            <GitHubIcon className="size-5" />
+                          </IconLink>
+                        )}
+                        {project.liveUrl && (() => {
+                          const liveLabel = project.demo === "Temporarily unavailable"
+                            ? siteCopy.liveDemoPaused(portfolioData.liveDemoNotice.pausedLabel)
+                            : siteCopy.liveDemo;
+                          return (
+                            <IconLink href={project.liveUrl} label={liveLabel} ariaLabel={siteCopy.projectLinkLabel(liveLabel, project.title)}>
+                              <Paperclip className="size-5" aria-hidden="true" />
+                            </IconLink>
+                          );
+                        })()}
+                      </div>
+                    </div>
+                  </div>
                 </li>
               ))}
             </ul>
