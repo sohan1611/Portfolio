@@ -39,7 +39,8 @@ The GitHub contributors list must show **only** `sohan1611 <sohanmandal1611@gmai
   Use `#EDF0F2` primary text and `#AAB1B8` muted text. Use `#D2A38B` for links, actions
   and focus rings. Reserve `#A96A49` for non-text marks such as active bars and tab underlines.
 - **Typography.** Use Lato (400, 700, 900) for copy and headings. Reserve JetBrains Mono for
-  shortcuts, small captions and code. Keep reading columns around 780px wide.
+  shortcuts, small captions and code. Content fills the width up to the "On this page" rail
+  (owner's call, 2026-12-05): no fixed narrow reading column and no empty strip beside it.
 - **Navigation and controls.** Use the persistent 246px desktop sidebar and sticky mobile
   header with a drawer. Use flat text-link actions, rule-underlined search fields, underline
   tabs and 44px touch targets. Separate content rows with rules.
@@ -51,7 +52,7 @@ The GitHub contributors list must show **only** `sohan1611 <sohanmandal1611@gmai
   roughly 14px over 300ms with ease-out and honours reduced motion. Keep the sidebar and
   drawer still.
 - Framer Motion is limited to the existing command palette.
-- The welcome intro uses `public/intro/` and plays on the first JavaScript-enabled visit to `/` with an empty hash and reduced motion off. Frames 0–96 omit the placeholder homepage tail.
+- The welcome intro uses `public/intro/` and plays once per calendar day (visitor's local date) on JavaScript-enabled visits to `/` with an empty hash and reduced motion off. Frames 0–96 omit the placeholder homepage tail.
 
 ## Content
 

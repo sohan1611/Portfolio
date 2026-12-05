@@ -50,7 +50,9 @@ function IntroDialog() {
       if (disposed || !isIntroPlaying()) return;
 
       try {
-        localStorage.setItem("sohan16:intro-seen", "1");
+        // The local date the head script decided on, so a visit that starts at 23:59 counts
+        // for that day and the intro shows again the next morning.
+        localStorage.setItem("sohan16:intro-seen", dataset.introDay ?? "");
       } catch {
         // The intro can still close with storage disabled.
       }
@@ -58,6 +60,7 @@ function IntroDialog() {
       restoreBackground();
       delete dataset.intro;
       delete dataset.introStarted;
+      delete dataset.introDay;
       (main ?? document.body).focus({ preventScroll: true });
     }
 

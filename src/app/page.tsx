@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { LegacyHomeHashes } from "@/components/LegacyHomeHashes";
@@ -35,19 +36,31 @@ export default function Home() {
             <SectionHeading action={
               <Link href={projectsLink.href} className="action-primary">{siteCopy.allProjects} <ChevronRight size={15} aria-hidden="true" /></Link>
             }>{siteCopy.selectedProjects}</SectionHeading>
-            <ul className="divide-y divide-border">
+            <ul className="mt-6 grid gap-x-6 gap-y-9 sm:grid-cols-2">
               {homeProjects.map((project, index) => (
-                <li key={project.slug} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 py-4">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-x-3">
-                      <Link href={`/projects/${project.slug}/`} className="row-link inline-flex min-h-11 items-center text-xl">{project.title}</Link>
-                      {index === 0 && (
-                        <span className="font-mono text-xs uppercase tracking-wide text-muted-foreground">{siteCopy.featuredLabel}</span>
-                      )}
-                    </div>
-                    <p className="text-sm text-muted-foreground">{project.tagline}{project.team && siteCopy.teamSuffix}</p>
-                  </div>
-                  <span className="pt-2.5 text-sm text-muted-foreground">{project.maturity}</span>
+                <li key={project.slug}>
+                  <Link href={`/projects/${project.slug}/`} className="group block rounded-sm">
+                    {project.previewImage && (
+                      <Image
+                        src={project.previewImage}
+                        alt=""
+                        width={1200}
+                        height={750}
+                        loading={index < 2 ? "eager" : "lazy"}
+                        className="aspect-[16/10] w-full rounded-md border border-border object-cover object-top transition-colors group-hover:border-primary"
+                      />
+                    )}
+                    <span className="mt-3 flex items-baseline justify-between gap-4">
+                      <span className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+                        <span className="text-xl font-bold text-primary underline-offset-4 group-hover:underline">{project.title}</span>
+                        {index === 0 && (
+                          <span className="font-mono text-xs uppercase tracking-wide text-muted-foreground">{siteCopy.featuredLabel}</span>
+                        )}
+                      </span>
+                      <span className="shrink-0 text-sm text-muted-foreground">{project.maturity}</span>
+                    </span>
+                    <span className="mt-1 block text-sm text-muted-foreground">{project.tagline}{project.team && siteCopy.teamSuffix}</span>
+                  </Link>
                 </li>
               ))}
             </ul>

@@ -101,13 +101,19 @@ export default function RootLayout({
               const root = document.documentElement;
               root.classList.add("js");
               if (location.pathname !== "/" || location.hash || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-              try { if (localStorage.getItem("sohan16:intro-seen") === "1") return; } catch {}
+              // Once per calendar day in the visitor's own timezone: the flag holds the local date
+              // (YYYY-MM-DD) the intro last finished on, and WelcomeIntro writes back this same day.
+              const now = new Date();
+              const today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+              try { if (localStorage.getItem("sohan16:intro-seen") === today) return; } catch {}
+              root.dataset.introDay = today;
               root.dataset.introStarted = String(performance.now());
               root.dataset.intro = "play";
               setTimeout(() => {
                 if (document.querySelector(".intro-cover")) return;
                 delete root.dataset.intro;
                 delete root.dataset.introStarted;
+                delete root.dataset.introDay;
               }, 2500);
             } catch {}
           })()` }}

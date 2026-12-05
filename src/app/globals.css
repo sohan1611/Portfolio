@@ -76,18 +76,19 @@
 
 @layer components {
   /* Pages start at a fixed distance from the sidebar instead of floating in the middle, so the
-     left edge of the content lines up on every page. */
+     left edge lines up on every page, and fill the width up to 100rem so no empty strip is left
+     beside the content on common laptop and desktop screens. */
   .page-shell {
-    @apply w-full max-w-[75rem] px-5 pt-8 pb-16 sm:px-8 lg:px-14 lg:pt-12 xl:px-16;
+    @apply w-full max-w-[100rem] px-5 pt-8 pb-16 sm:px-8 lg:px-14 lg:pt-12 xl:px-16;
   }
 
-  /* Reading column on the left, "On this page" rail against the right edge. */
+  /* Content takes all the width up to the "On this page" rail, which sits at the right edge. */
   .page-with-rail {
-    @apply xl:grid xl:max-w-[90rem] xl:grid-cols-[minmax(0,48.75rem)_12rem] xl:items-start xl:justify-between xl:gap-12;
+    @apply xl:grid xl:grid-cols-[minmax(0,1fr)_12rem] xl:items-start xl:gap-12;
   }
 
   .page-stack {
-    @apply min-w-0 max-w-[48.75rem] space-y-10 lg:space-y-12;
+    @apply min-w-0 space-y-10 lg:space-y-12;
   }
 
   .page-title {

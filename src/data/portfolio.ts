@@ -14,6 +14,8 @@ export type Project = {
   demo: DemoAvailability;
   summary: string;
   tagline: string;
+  // 1200x750 screenshot of the project's own home page, shown on the home page cards.
+  previewImage?: string;
   architecture?: { label: string; detail: string }[];
   proofPoint?: string;
   domains: ProjectDomain[];
@@ -93,6 +95,7 @@ export const siteCopy = {
   lastUpdated: "Last updated",
   selectedProjects: "Selected projects",
   featuredLabel: "Featured",
+  rightsReserved: "All rights reserved.",
   allProjects: "All projects",
   recentCertifications: "Recent certifications",
   viewAll: "View all",
@@ -289,6 +292,7 @@ export const portfolioData = {
     {
       title: "Aspirova",
       slug: "aspirova",
+      previewImage: "/project-previews/aspirova.webp",
       tagline: "Career intelligence · opportunity discovery",
       architecture: [
         { label: "ATS sources", detail: "Company pages" },
@@ -321,6 +325,7 @@ export const portfolioData = {
     {
       title: "NetCoop AI",
       slug: "netcoop-ai",
+      previewImage: "/project-previews/netcoop-ai.webp",
       tagline: "Multi-agent network diagnosis",
       architecture: [
         { label: "Telemetry", detail: "Mixed formats" },
@@ -385,6 +390,7 @@ export const portfolioData = {
     {
       title: "OptiVoyage",
       slug: "optivoyage",
+      previewImage: "/project-previews/optivoyage.webp",
       tagline: "Forecasting & inventory optimization",
       architecture: [
         { label: "Simulator", detail: "Seeded market" },
@@ -420,6 +426,7 @@ export const portfolioData = {
     {
       title: "Agamani",
       slug: "agamani",
+      previewImage: "/project-previews/agamani.webp",
       tagline: "Geospatial route planning",
       architecture: [
         { label: "Sourced data", detail: "Pandals, food, ghats" },

@@ -70,7 +70,8 @@ differ in exactly the area that already caused one shipped bug (see §5).
   Use `#EDF0F2` primary text and `#AAB1B8` muted text. Use `#D2A38B` for links, actions
   and focus rings. Reserve `#A96A49` for non-text marks such as active bars and tab underlines.
 - **Typography.** Use Lato (400, 700, 900) for copy and headings. Reserve JetBrains Mono for
-  shortcuts, small captions and code. Keep reading columns around 780px wide.
+  shortcuts, small captions and code. Content fills the width up to the "On this page" rail
+  (owner's call, 2026-12-05): no fixed narrow reading column and no empty strip beside it.
 - **Navigation and controls.** Use the persistent 246px desktop sidebar and sticky mobile
   header with a drawer. Use flat text-link actions, rule-underlined search fields, underline
   tabs and 44px touch targets. Separate content rows with rules.
@@ -293,8 +294,9 @@ unprompted.
 - **Section headings go through `src/components/ui/SectionHeading.tsx`.** Use its shared
   bottom rule and optional adjacent action. Document dialog titles name their dialogs.
 - **Welcome intro.** The video variants and poster live in `public/intro/`. Play only on `/`
-  with an empty hash when JavaScript is enabled, the visitor has no local seen flag, and reduced
-  motion is off. Deep links, no-JS visits, and reduced-motion visits must reach the page immediately.
+  with an empty hash when JavaScript is enabled, the visitor has not seen it today, and reduced
+  motion is off. `sohan16:intro-seen` in localStorage holds the local date (YYYY-MM-DD) it last
+  played, so it returns once per calendar day. Deep links, no-JS visits, and reduced-motion visits must reach the page immediately.
   The source clip deliberately keeps frames 0–96 only, trimming the placeholder homepage tail.
   The cover and letterbox use #14130F, the clip's measured edge colour; re-measure if the clip is
   re-encoded.
@@ -302,10 +304,15 @@ unprompted.
   transparent, cropped to the glyphs) through `ui/SiteLogo.tsx`, beside the sidebar name and the
   mobile wordmark. Favicons are static files in `src/app/` (`icon.png` 192px, `apple-icon.png`,
   `favicon.ico` 16/32/48) cut from the owner's circular version, not generated `icon.tsx` routes.
-- **Page layout.** `.page-shell` starts content a fixed distance from the sidebar (no centring);
-  `.page-with-rail` puts the 780px reading column left and the 12rem "On this page" rail against
-  the right edge; `.page-stack` sets the section rhythm. The home page lists `homeProjects`
-  (Aspirova featured first) and the two most recent certifications from `src/data/portfolio.ts`.
+- **Page layout.** `.page-shell` starts content a fixed distance from the sidebar (no centring)
+  and fills up to 100rem; `.page-with-rail` gives the content all the width up to the 12rem
+  "On this page" rail at the right edge; `.page-stack` sets the section rhythm. The rail ends with
+  "© <build year> Sohan Mandal. All rights reserved." (the old site's footer line). The home page
+  shows `homeProjects` (Aspirova featured first) as a 2x2 grid of cards, each a screenshot of the
+  project's own home page (`previewImage`, `public/project-previews/`, 1200x750 WebP) with its
+  name, maturity and tagline, linking to the case study; plus the two most recent certifications.
+  Agamani and NetCoop AI were captured from a local run and the repo screenshot while their Vercel
+  demos are paused; recapture from the live sites when they return.
 
 ### Settled decisions — do not re-raise
 

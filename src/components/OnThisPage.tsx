@@ -58,7 +58,11 @@ export function OnThisPage({ sections }: { sections: PageAnchor[] }) {
           ))}
         </ul>
       </nav>
-      <span className="font-mono text-xs text-muted-foreground">{new URL(portfolioData.personal.siteUrl).host}</span>
+      {/* The year is fixed at build time, like the old site footer; a visitor in a later year
+          keeps the built text instead of a hydration mismatch. */}
+      <p className="text-xs leading-relaxed text-muted-foreground" suppressHydrationWarning>
+        © {new Date().getFullYear()} {portfolioData.personal.name}. {siteCopy.rightsReserved}
+      </p>
     </aside>
   );
 }

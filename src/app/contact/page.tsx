@@ -17,7 +17,7 @@ const profiles = [
 export default function ContactPage() {
   return (
     <div className="page-shell">
-      <div className="max-w-[48.75rem] space-y-7">
+      <div className="space-y-7">
         <Reveal once>
           <h1 className="page-title">{siteCopy.connect}</h1>
           <p className="page-lead">{contactLink.description}</p>
