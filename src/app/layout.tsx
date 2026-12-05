@@ -3,6 +3,7 @@ import { Lato, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { CommandPalette } from "@/components/CommandPalette";
 import { Sidebar } from "@/components/Sidebar";
+import { WelcomeIntro } from "@/components/WelcomeIntro";
 import { homeLink, portfolioData, siteCopy } from "@/data/portfolio";
 
 const lato = Lato({
@@ -95,7 +96,21 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
         <script
-          dangerouslySetInnerHTML={{ __html: 'document.documentElement.classList.add("js")' }}
+          dangerouslySetInnerHTML={{ __html: `(() => {
+            try {
+              const root = document.documentElement;
+              root.classList.add("js");
+              if (location.pathname !== "/" || location.hash || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+              try { if (localStorage.getItem("sohan16:intro-seen") === "1") return; } catch {}
+              root.dataset.introStarted = String(performance.now());
+              root.dataset.intro = "play";
+              setTimeout(() => {
+                if (document.querySelector(".intro-cover")) return;
+                delete root.dataset.intro;
+                delete root.dataset.introStarted;
+              }, 2500);
+            } catch {}
+          })()` }}
         />
       </head>
       <body
@@ -107,6 +122,7 @@ export default function RootLayout({
         >
           {siteCopy.skipLink}
         </a>
+        <WelcomeIntro />
         <Sidebar />
         <CommandPalette />
         <main id="main-content" tabIndex={-1} className="min-w-0 scroll-mt-14 lg:ml-[246px] lg:scroll-mt-0">

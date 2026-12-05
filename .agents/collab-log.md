@@ -346,3 +346,27 @@ does not match `:focus-visible`, and `transition-all` elements read as all-trans
   scroll-spy rail, certificate viewer variants + Escape focus restore, Ctrl+K palette groups incl.
   "No matching publications", no overflow at 375px on all ten pages, mobile header + drawer.
   react-icons is now unused (left in package.json for the owner to decide).
+
+## 2026-12-05 16:10 — Work order 33 (Claude → Codex)
+- Task: welcome intro overlay for the owner's handwritten "Welcome aboard → Sohan Mandal" clip.
+  Claude first enhanced the source (nlmeans denoise, libplacebo EWA-Lanczos upscale + deband, CAS
+  sharpen) and cut the placeholder-homepage tail at frame 96, giving public/intro/ welcome.webm
+  (AV1 10-bit, 147 KB), welcome.mp4 (H.264, 550 KB) and a WebP poster. Codex: play once on "/"
+  with no hash, JS on, reduced motion off; cover from first paint via the inline head script;
+  Skip button + Escape; 2.5 s startup / 7 s hard-cap fallbacks; inert background; palette
+  shortcuts suppressed while it plays.
+- Codex: implemented it directly, no patch needed. Noted that with storage blocked the intro may
+  replay after a reload.
+- Review: verified pass. Lint silent, build green, all routes static, no S:0/$RC markers, no
+  overlay markup in the static HTML. In a browser: fresh visit plays to the signature and fades
+  into home, seen flag set, focus on #main-content, scroll restored, reload does not replay; Skip
+  and Escape both end it in ~280 ms; /projects/aspirova/ and /#skills never show it; Ctrl+K and
+  "/" ignored during the intro (control: palette opens normally afterwards). At 375x812 the
+  letterbox bars (#111111) were visibly cooler than the clip's edges, so the 16:9 frame showed.
+
+## 2026-12-05 16:20 — Work order 33b (Claude → Codex)
+- Task: change the cover/letterbox colour to #14130F, the clip's measured edge colour
+  (sampled from frames 0, 40 and the poster), and note it in AGENTS.md.
+- Codex: changed both intro backgrounds in globals.css and added the sentence to AGENTS.md.
+- Review: verified pass. Lint silent, build green, no S:0/$RC markers; computed cover colour
+  rgb(20,19,15); at 375x812 the letterbox now blends into the clip, no horizontal overflow.

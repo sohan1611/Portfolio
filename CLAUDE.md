@@ -48,6 +48,7 @@ The GitHub contributors list must show **only** `sohan1611 <sohanmandal1611@gmai
   roughly 14px over 300ms with ease-out and honours reduced motion. Keep the sidebar and
   drawer still.
 - Framer Motion is limited to the existing command palette.
+- The welcome intro uses `public/intro/` and plays on the first JavaScript-enabled visit to `/` with an empty hash and reduced motion off. Frames 0–96 omit the placeholder homepage tail.
 
 ## Content
 

@@ -76,6 +76,8 @@ export const projectTabs = [
 
 export const siteCopy = {
   skipLink: "Skip to main content",
+  introLabel: "Welcome animation",
+  skipIntro: "Skip intro",
   homeTitle: "Hey, I’m Sohan.",
   homeMetadataTitle: "Sohan Mandal | Software Engineering Portfolio",
   portfolioMetadataTitle: "Sohan Mandal | Portfolio",

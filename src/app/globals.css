@@ -120,6 +120,44 @@
   }
 }
 
+html[data-intro="play"] body {
+  overflow: hidden;
+}
+
+.intro-cover {
+  display: none;
+  transition: opacity 600ms ease-out;
+}
+
+/* Cover the page from first paint until the dialog mounts. */
+html[data-intro="play"] body:not(:has(> .intro-cover))::before {
+  content: "";
+}
+
+html[data-intro="play"] body:not(:has(> .intro-cover)) > :is(.site-shell, #main-content, a[href="#main-content"]) {
+  visibility: hidden;
+}
+
+html[data-intro="play"] body::before,
+html[data-intro="play"] .intro-cover {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  background: #14130f;
+}
+
+.intro-cover[data-fading] {
+  opacity: 0;
+}
+
+.intro-cover video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #14130f;
+}
+
 /* Content is visible by default, including when JavaScript is unavailable. */
 .js [data-reveal="hidden"] {
   opacity: 0;

@@ -287,6 +287,12 @@ unprompted.
 
 - **Section headings go through `src/components/ui/SectionHeading.tsx`.** Use its shared
   bottom rule and optional adjacent action. Document dialog titles name their dialogs.
+- **Welcome intro.** The video variants and poster live in `public/intro/`. Play only on `/`
+  with an empty hash when JavaScript is enabled, the visitor has no local seen flag, and reduced
+  motion is off. Deep links, no-JS visits, and reduced-motion visits must reach the page immediately.
+  The source clip deliberately keeps frames 0–96 only, trimming the placeholder homepage tail.
+  The cover and letterbox use #14130F, the clip's measured edge colour; re-measure if the clip is
+  re-encoded.
 
 ### Settled decisions — do not re-raise
 

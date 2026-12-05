@@ -147,7 +147,7 @@ export function CommandPalette() {
 
   React.useEffect(() => {
     function handleOpen() {
-      if (!isOpen) openPalette();
+      if (!isOpen && document.documentElement.dataset.intro !== "play") openPalette();
     }
 
     function handleShortcut(event: KeyboardEvent) {
@@ -167,6 +167,7 @@ export function CommandPalette() {
 
       if (commandKey || slashKey) {
         event.preventDefault();
+        if (document.documentElement.dataset.intro === "play") return;
         if (isOpen) inputRef.current?.focus();
         else openCommandPalette();
       }
