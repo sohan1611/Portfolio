@@ -72,8 +72,9 @@ export const portfolioData = {
       technologies: ["Career Intelligence", "Vector Search", "Data Aggregation"],
       githubUrl: "https://github.com/sohan1611/Aspirova",
       liveUrl: "https://www.aspirova.org",
-      docsUrl: "/docs/aspirova-technical-overview.pdf",
-      docsLabel: "Technical Docs",
+      docs: [
+        { label: "Technical Docs", url: "/docs/aspirova-technical-overview.pdf" }
+      ],
       status: "Live"
     },
     {
@@ -118,6 +119,29 @@ export const portfolioData = {
         { label: "Streamlit Demo", url: "https://cogni-flow.streamlit.app/" }
       ],
       status: "Live"
+    },
+    {
+      title: "OptiVoyage",
+      slug: "optivoyage",
+      team: "CodeSageX",
+      event: "Hackathon entry · VoyageHack 4.0 by TBO.com · Prototype round",
+      problemStatement: "Travel distributors like TBO.com pre-buy hotel and flight inventory months ahead. Buy too little and peak demand goes unserved; buy too much and unsold rooms and seats become losses — and sell-outs hide how much demand there really was.",
+      solution: "Built an inventory optimizer that, given a budget, recommends which hotel and flight inventory to pre-buy — destinations, travel weeks, units and selling price — to maximize risk-adjusted profit, and explains the reasoning behind every line of the buy plan.",
+      keyFeatures: [
+        "Seeded market simulator: 36 destinations, 540 products, 3.13M bookings",
+        "Calibrated demand forecasts: 10.5% WAPE vs 38.7% for a seasonal baseline",
+        "Portfolio optimizer that maximizes profit minus a CVaR risk penalty",
+        "About 2.3× the profit of buying last year's volume in a simulated backtest",
+        "Planning console for buy plans, pricing, buy timing and what-if analysis"
+      ],
+      technologies: ["Inventory Optimization", "Demand Forecasting", "Risk Modeling"],
+      githubUrl: "https://github.com/sohan1611/OptiVoyage",
+      liveUrl: "https://optivoyage-web.onrender.com",
+      docs: [
+        { label: "Technical Docs", url: "/docs/optivoyage-technical-guide.pdf" },
+        { label: "User Guide", url: "/docs/optivoyage-user-guide.pdf" }
+      ],
+      status: "In Progress"
     },
     {
       title: "Agamani",

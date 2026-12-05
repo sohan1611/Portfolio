@@ -157,18 +157,19 @@ export function Projects() {
                       {link.label}
                     </a>
                   ))}
-                  {project.docsUrl && project.docsLabel && (
-                    <PdfViewerButton
-                      fileUrl={project.docsUrl}
-                      title={`${project.title} — ${project.docsLabel}`}
-                      label={project.docsLabel}
-                      ariaLabel={`${project.docsLabel} for ${project.title}`}
-                      iframeTitle={`${project.title} ${project.docsLabel}`}
-                      closeLabel={`Close ${project.title} ${project.docsLabel.toLowerCase()} viewer`}
-                      icon={<FileText className="mr-2 h-4 w-4" />}
-                      className="inline-flex items-center sm:ml-auto rounded-md border border-primary/25 bg-primary/10 px-3 py-1.5 text-sm font-display font-medium text-primary transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                    />
-                  )}
+                  {project.docs?.map((doc, i) => (
+                      <PdfViewerButton
+                        key={doc.url}
+                        fileUrl={doc.url}
+                        title={`${project.title} — ${doc.label}`}
+                        label={doc.label}
+                        ariaLabel={`${doc.label} for ${project.title}`}
+                        iframeTitle={`${project.title} ${doc.label}`}
+                        closeLabel={`Close ${project.title} ${doc.label.toLowerCase()} viewer`}
+                        icon={<FileText className="mr-2 h-4 w-4" />}
+                        className={`inline-flex items-center ${i === 0 ? "sm:ml-auto " : ""}rounded-md border border-primary/25 bg-primary/10 px-3 py-1.5 text-sm font-display font-medium text-primary transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring`}
+                      />
+                  ))}
                 </div>
               </div>
             </Reveal>
