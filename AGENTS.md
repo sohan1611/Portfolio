@@ -293,7 +293,9 @@ unprompted.
 
 - **Section headings go through `src/components/ui/SectionHeading.tsx`.** Use its shared
   bottom rule and optional adjacent action. Document dialog titles name their dialogs.
-- **Welcome intro.** The video variants and poster live in `public/intro/`. Play only on `/`
+- **Welcome intro.** The video variants live in `public/intro/`. Do not add a `poster`: it shows
+  until the first frame decodes, and the old one (the finished signature) flashed before the
+  drawing began (removed 2026-12-06). Play only on `/`
   with an empty hash when JavaScript is enabled, the visitor has not seen it today, and reduced
   motion is off. `sohan16:intro-seen` in localStorage holds the local date (YYYY-MM-DD) it last
   played, so it returns once per calendar day. Deep links, no-JS visits, and reduced-motion visits must reach the page immediately.

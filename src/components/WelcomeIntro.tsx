@@ -129,6 +129,9 @@ function IntroDialog() {
 
   return (
     <div ref={coverRef} className="intro-cover" role="dialog" aria-modal="true" aria-label={siteCopy.introLabel}>
+      {/* No poster: a poster shows until the first frame decodes, and the old one (the finished
+          signature) flashed before the drawing began. Frame 0 is the plain #14130f background,
+          the same colour as the cover, so the hand-off from cover to video is invisible. */}
       <video
         ref={videoRef}
         autoPlay
@@ -137,7 +140,6 @@ function IntroDialog() {
         preload="auto"
         disablePictureInPicture
         aria-hidden="true"
-        poster="/intro/welcome-poster.webp"
       >
         <source src="/intro/welcome.webm" type={'video/webm; codecs="av01.0.08M.10"'} />
         <source src="/intro/welcome.mp4" type="video/mp4" />
