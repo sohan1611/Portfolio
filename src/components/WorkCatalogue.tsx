@@ -5,6 +5,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { portfolioData, projectTabs, projectsLink, siteCopy, type Project } from "@/data/portfolio";
 import { FilterTabs, SearchField } from "@/components/ui/PageFilters";
 import { LiveDemoNotice } from "@/components/ui/LiveDemoNotice";
+import { MaturityLabel } from "@/components/ui/MaturityLabel";
 import { ProjectGraphic } from "@/components/ui/ProjectGraphic";
 
 const SEARCH_CHANGE = "work-filter-change";
@@ -89,7 +90,7 @@ function ProjectRows({ projects }: { projects: Project[] }) {
             <Link href={`/projects/${project.slug}/`} className="row-link inline-flex min-h-11 items-center text-xl">{project.title}</Link>
             <p className="text-sm text-muted-foreground">{project.tagline}{project.team && siteCopy.teamSuffix}</p>
           </div>
-          <span role="cell" className="text-sm text-muted-foreground md:pt-2">{project.maturity}</span>
+          <span role="cell" className="text-sm md:pt-2"><MaturityLabel maturity={project.maturity} /></span>
           <span role="cell" className="text-sm text-muted-foreground md:pt-2">
             {project.demo === "Temporarily unavailable" ? portfolioData.liveDemoNotice.pausedLabel : project.demo}
           </span>

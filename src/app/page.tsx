@@ -5,6 +5,7 @@ import { LegacyHomeHashes } from "@/components/LegacyHomeHashes";
 import { OnThisPage } from "@/components/OnThisPage";
 import { GitHubIcon } from "@/components/ui/GitHubIcon";
 import { IconLink } from "@/components/ui/IconLink";
+import { MaturityLabel } from "@/components/ui/MaturityLabel";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ViewResumeButton } from "@/components/ui/ViewResumeButton";
@@ -76,7 +77,7 @@ export default function Home() {
                       <p className="mt-1 text-sm text-muted-foreground">{project.tagline}{project.team && siteCopy.teamSuffix}</p>
                     </div>
                     <div className="flex shrink-0 flex-col items-end">
-                      <span className="pt-1 text-sm text-muted-foreground">{project.maturity}</span>
+                      <MaturityLabel maturity={project.maturity} className="pt-1 text-sm" />
                       <div className="-mr-3 flex">
                         {project.githubUrl && (
                           <IconLink

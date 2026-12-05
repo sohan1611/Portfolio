@@ -38,6 +38,9 @@ The GitHub contributors list must show **only** `sohan1611 <sohanmandal1611@gmai
   canvas, `#1B2025` surfaces, `#252C33` selection and hover, and `#323A43` rules.
   Use `#EDF0F2` primary text and `#AAB1B8` muted text. Use `#D2A38B` for links, actions
   and focus rings. Reserve `#A96A49` for non-text marks such as active bars and tab underlines.
+  Project maturity is the one place with status colours, always via `ui/MaturityLabel.tsx`
+  (dot + text): Production `#7EC4A0`, Prototype `#E3BE5E`, In development `#8DB4E2`,
+  Archived muted (owner's call, 2026-12-06).
 - **Typography.** Use Lato (400, 700, 900) for copy and headings. Reserve JetBrains Mono for
   shortcuts, small captions and code. Content fills the width up to the "On this page" rail
   (owner's call, 2026-12-05): no fixed narrow reading column and no empty strip beside it.
