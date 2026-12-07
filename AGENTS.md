@@ -53,6 +53,9 @@ differ in exactly the area that already caused one shipped bug (see §5).
 - No image optimizer on a static export: commit photos at most 2048px wide and compressed.
   An optional `GITHUB_TOKEN` build variable on the Worker lifts GitHub's anonymous rate limit
   for the build-time GitHub Activity fetch.
+- Certificate and resume previews are WebP renders of the PDFs' first pages:
+  after replacing one of those PDFs, rerun `python scripts/render-pdf-previews.py` (needs pymupdf
+  and pillow) and update the dimensions in `src/data/portfolio.ts`.
 - Keep `experimental.turbopackFileSystemCacheForBuild: false` in `next.config.ts`. Workers
   Builds restores `.next/cache` between deploys, and the Turbopack build cache once shipped a
   stale compiled `globals.css` (new pages, old theme, no intro styles) while a local build was

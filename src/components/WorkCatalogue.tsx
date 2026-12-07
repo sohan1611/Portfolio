@@ -7,7 +7,7 @@ import { FilterTabs, SearchField } from "@/components/ui/PageFilters";
 import { LiveDemoNotice } from "@/components/ui/LiveDemoNotice";
 import { DemoLabel } from "@/components/ui/DemoLabel";
 import { MaturityLabel } from "@/components/ui/MaturityLabel";
-import { ProjectGraphic } from "@/components/ui/ProjectGraphic";
+import { ProjectCover } from "@/components/ui/ProjectCover";
 
 const SEARCH_CHANGE = "work-filter-change";
 type Tab = (typeof projectTabs)[number]["key"];
@@ -150,8 +150,8 @@ export function WorkCatalogue() {
           {results.map((project) => (
             <li key={project.slug} className="min-w-0">
               <Link href={`/projects/${project.slug}/`} className="group block rounded-sm">
-                <ProjectGraphic domain={project.domains[0]} />
-                <p className="mt-2 text-xl font-bold text-primary underline-offset-4 group-hover:underline">{project.title}</p>
+                <ProjectCover project={project} eager={false} />
+                <p className="mt-2 text-xl font-bold text-primary underline-offset-4 underline decoration-transparent transition-[text-decoration-color] duration-200 group-hover:decoration-current">{project.title}</p>
                 <p className="text-sm text-muted-foreground">{project.tagline}{project.team && siteCopy.teamSuffix}</p>
               </Link>
             </li>

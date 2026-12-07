@@ -7,6 +7,20 @@ export type DemoAvailability = "Available" | "Temporarily unavailable" | "Privat
 
 type ProjectLink = { label: string; url: string };
 
+export type ProjectResults =
+  | {
+      kind: "comparison";
+      metric: string;
+      lowerIsBetter: boolean;
+      bars: { label: string; value: number }[]; // values are percentages
+      note: string;
+    }
+  | {
+      kind: "stats";
+      items: { value: string; label: string }[];
+      note: string;
+    };
+
 export type Project = {
   title: string;
   slug: string;
@@ -18,6 +32,7 @@ export type Project = {
   previewImage?: string;
   architecture?: { label: string; detail: string }[];
   proofPoint?: string;
+  results?: ProjectResults;
   domains: ProjectDomain[];
   featured?: true;
   team?: string;
@@ -89,6 +104,8 @@ export const siteCopy = {
   exploreWork: "Explore projects",
   viewResume: "View resume",
   openResume: "Open full resume",
+  resumePreviewAlt: "First page of Sohan Mandal’s resume",
+  resumePreviewCaption: "First page of the PDF. Select it to read the full resume.",
   downloadResume: "Download resume",
   downloadPdf: "Download PDF",
   updated: "Updated",
@@ -125,8 +142,15 @@ export const siteCopy = {
   emptyWork: "No projects match these filters.",
   teamSuffix: " · team",
   conceptGraphic: "Concept graphic",
+  previewAlt: (title: string) => `${title} home page screenshot`,
+  screenshotCaption: (title: string) => `${title} home page`,
+  enlargeScreenshot: (title: string) => `Enlarge ${title} screenshot`,
+  enlarge: "Enlarge",
+  closeScreenshot: (title: string) => `Close ${title} screenshot`,
   onThisPage: "On this page",
   overview: "Overview",
+  results: "Results",
+  lowerIsBetter: "Lower is better.",
   problem: "Problem",
   systemDesign: "System design",
   architectureCaption: "Simplified conceptual architecture",
@@ -193,6 +217,8 @@ export const siteCopy = {
   close: "Close",
   escape: "Esc",
   documentActions: "Document actions",
+  zoomIn: "Zoom in",
+  zoomOut: "Zoom out",
   downloadOriginal: "Download original",
   verifyCertificate: "Verify certificate",
   certificateVariants: "Certificate variants",
@@ -238,6 +264,8 @@ export const portfolioData = {
     github: "https://github.com/sohan1611",
     linkedin: "https://www.linkedin.com/in/sohanm16",
     resumeUrl: "/resume/Sohan_Mandal_Resume.pdf",
+    // Rendered from the PDF by scripts/render-pdf-previews.py; regenerate when the PDF changes.
+    resumePreview: { file: "/resume/resume-preview.webp", width: 1275, height: 1650 },
     availability: "Open to internship opportunities",
     resumeUpdated: "2026-11-22",
   },
@@ -337,6 +365,15 @@ export const portfolioData = {
       domains: ["Web products", "Data & optimization"],
       summary: "One searchable index of student opportunities, crawled daily from company career pages.",
       proofPoint: "26,000+ opportunities indexed across 4,700+ companies",
+      results: {
+        kind: "stats",
+        items: [
+          { value: "26,000+", label: "opportunities indexed" },
+          { value: "4,700+", label: "companies covered" },
+          { value: "16", label: "live crawler sources" },
+        ],
+        note: "Counts from the live index, which the crawlers refresh daily.",
+      },
       problemStatement: "Student opportunities — internships, fellowships, research programmes and competitions — are scattered across hundreds of separate company career pages, so the ones that matter are easy to miss entirely.",
       solution: "Built an opportunity almanac that crawls company ATS endpoints daily and indexes every listing into one searchable platform, linking each application back to its original source.",
       keyFeatures: [
@@ -370,6 +407,14 @@ export const portfolioData = {
       domains: ["AI systems"],
       summary: "Specialist agents that agree on one evidence-backed root cause for campus network faults.",
       proofPoint: "524 tests and 16/16 labelled fault scenarios passing",
+      results: {
+        kind: "stats",
+        items: [
+          { value: "524", label: "automated tests passing" },
+          { value: "16/16", label: "labelled fault scenarios passed" },
+        ],
+        note: "From the project’s own test suite and labelled fault scenarios.",
+      },
       team: "BloodCoded",
       event: "Built in 24 hours · Agentic AI Hackathon Grand Finale, Tech Zephyr 4.0 · IIT Bhubaneswar",
       problemStatement: "Campus network faults — congestion, weak Wi-Fi, failing interfaces, DNS and DHCP outages — surface as overlapping symptoms in telemetry that arrives incomplete, stale and in inconsistent formats, so alerting tools flag every symptom and nobody names the cause.",
@@ -400,6 +445,14 @@ export const portfolioData = {
       domains: ["AI systems"],
       summary: "An agentic tutor that traces repeated failure back to the missing prerequisite.",
       proofPoint: "19% fewer attempts to mastery across 80 simulated students",
+      results: {
+        kind: "stats",
+        items: [
+          { value: "19%", label: "fewer attempts to mastery" },
+          { value: "80", label: "simulated students" },
+        ],
+        note: "Measured in simulation, not with real students.",
+      },
       team: "BloodCoded",
       event: "Qualifying round · Agentic AI Hackathon, Tech Zephyr 4.0 · IIT Bhubaneswar — earned the team a Grand Finale place",
       problemStatement: "When a student fails the same exercise twice, most AI tutors hand them an easier version of it — but the real gap is often a missing prerequisite, so they fail again for the same invisible reason.",
@@ -435,6 +488,16 @@ export const portfolioData = {
       domains: ["Data & optimization", "AI systems"],
       summary: "An optimizer that recommends which travel inventory to pre-buy within a budget, and explains each line.",
       proofPoint: "10.5% forecast WAPE vs 38.7% for a seasonal baseline, on simulated data",
+      results: {
+        kind: "comparison",
+        metric: "Demand forecast WAPE (weighted absolute percentage error)",
+        lowerIsBetter: true,
+        bars: [
+          { label: "Seasonal baseline", value: 38.7 },
+          { label: "OptiVoyage", value: 10.5 },
+        ],
+        note: "Measured on the seeded market simulator, not on real sales data.",
+      },
       team: "CodeSageX",
       event: "Hackathon entry · VoyageHack 4.0 by TBO.com · Prototype round",
       problemStatement: "Travel distributors like TBO.com pre-buy hotel and flight inventory months ahead. Buy too little and peak demand goes unserved; buy too much and unsold rooms and seats become losses — and sell-outs hide how much demand there really was.",
@@ -470,6 +533,16 @@ export const portfolioData = {
       domains: ["Data & optimization", "Web products"],
       summary: "A deterministic planner for a whole group's Durga Puja day out in Kolkata.",
       proofPoint: "92 pandals, 487 restaurants, 33 cabins and 18 ghats, each sourced",
+      results: {
+        kind: "stats",
+        items: [
+          { value: "92", label: "pandals" },
+          { value: "487", label: "restaurants" },
+          { value: "33", label: "cabins" },
+          { value: "18", label: "ghats" },
+        ],
+        note: "Every listing is sourced.",
+      },
       problemStatement: "A Durga Puja day out in Kolkata means juggling hours-long pandal queues, crowd surges, lunch rushes, Metro timings and getting a whole group home late at night — and there is no open dataset of pandals or bus routes to plan any of it from.",
       solution: "Built a mobile-first PWA that plans the complete outing — meetup, pandals, a well-timed lunch, a Ganga ghat, an old-Kolkata cabin and a way home for everyone — using a deterministic optimizer instead of an LLM, so every itinerary can be read, tested and explained.",
       keyFeatures: [
@@ -558,6 +631,11 @@ export const portfolioData = {
       verificationNote: "Certificate ID TZ4-AAI-C0620E6E. The QR code on the digital certificate opens the same page.",
       status: "Completed",
       certificateFile: "/certificates/techzephyr-iit-bhubaneswar-agentic-ai-hackathon-digital-certificate.pdf",
+      thumbnail: {
+        file: "/certificates/techzephyr-iit-bhubaneswar-agentic-ai-hackathon-digital-certificate-preview.webp",
+        width: 1600,
+        height: 1132,
+      },
       versions: [
         {
           label: "Digital",
@@ -595,6 +673,11 @@ export const portfolioData = {
       programType: "Certification",
       status: "Completed",
       certificateFile: "/certificates/gfg-build-with-ai-certificate.pdf",
+      thumbnail: {
+        file: "/certificates/gfg-build-with-ai-certificate-preview.webp",
+        width: 1600,
+        height: 1131,
+      },
       showViewButton: true,
       showDownloadButton: true,
     },
@@ -605,6 +688,11 @@ export const portfolioData = {
       programType: "Certificate of Participation",
       status: "Completed",
       certificateFile: "/certificates/adobe-university-hackathon-certificate.pdf",
+      thumbnail: {
+        file: "/certificates/adobe-university-hackathon-certificate-preview.webp",
+        width: 1600,
+        height: 1131,
+      },
       showViewButton: true,
       showDownloadButton: true,
     },

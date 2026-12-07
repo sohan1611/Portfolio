@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, Mail } from "lucide-react";
+import { FaLinkedin } from "react-icons/fa";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
+import { GitHubIcon } from "@/components/ui/GitHubIcon";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { contactLink, portfolioData, projectsLink, siteCopy } from "@/data/portfolio";
@@ -13,8 +15,8 @@ const { personal } = portfolioData;
 // for visitors with no mail app set up. The address itself stays a mailto: link.
 const gmailCompose = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(personal.email)}`;
 const profiles = [
-  { label: siteCopy.linkedIn, url: personal.linkedin },
-  { label: siteCopy.github, url: personal.github },
+  { label: siteCopy.linkedIn, url: personal.linkedin, icon: <FaLinkedin className="size-5" aria-hidden="true" /> },
+  { label: siteCopy.github, url: personal.github, icon: <GitHubIcon className="size-5" /> },
 ];
 
 export default function ContactPage() {
@@ -28,7 +30,7 @@ export default function ContactPage() {
         <Reveal once>
           <dl className="divide-y divide-border border-b border-border">
             <div className="grid items-start gap-x-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto]">
-              <dt className="font-bold text-primary">{siteCopy.email}</dt>
+              <dt className="flex items-center gap-2 font-bold text-primary"><Mail className="size-5" aria-hidden="true" /> {siteCopy.email}</dt>
               <dd className="min-w-0 sm:col-start-1 sm:row-start-2">
                 <a href={`mailto:${personal.email}`} className="action-secondary break-all">{personal.email}</a>
               </dd>
@@ -39,9 +41,9 @@ export default function ContactPage() {
                 <CopyEmailButton />
               </dd>
             </div>
-            {profiles.map(({ label, url }) => (
+            {profiles.map(({ label, url, icon }) => (
               <div key={label} className="grid items-start gap-x-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto]">
-                <dt className="font-bold text-primary">{label}</dt>
+                <dt className="flex items-center gap-2 font-bold text-primary">{icon} {label}</dt>
                 <dd className="text-sm break-all text-muted-foreground sm:col-start-1 sm:row-start-2">{url.replace(/^https:\/\/(?:www\.)?/, "")}</dd>
                 <dd className="sm:col-start-2 sm:row-span-2 sm:row-start-1">
                   <a className="action-primary" href={url} target="_blank" rel="noopener noreferrer" aria-label={`${siteCopy.openProfile} · ${label}`}>{siteCopy.openProfile}</a>

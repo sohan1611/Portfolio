@@ -8,6 +8,8 @@ import { LiveDemoNotice } from "@/components/ui/LiveDemoNotice";
 import { DemoLabel } from "@/components/ui/DemoLabel";
 import { MaturityLabel } from "@/components/ui/MaturityLabel";
 import { PdfViewerButton } from "@/components/ui/PdfViewerButton";
+import { ProjectResults } from "@/components/ui/ProjectResults";
+import { ProjectScreenshot } from "@/components/ui/ProjectScreenshot";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { portfolioData, siteCopy, type DemoAvailability } from "@/data/portfolio";
@@ -20,6 +22,7 @@ const demoLabels: Record<DemoAvailability, string> = {
   "Not published": siteCopy.demoNotPublished,
 };
 const overview = { id: "overview", label: siteCopy.overview };
+const resultsSection = { id: "results", label: siteCopy.results };
 const problem = { id: "problem", label: siteCopy.problem };
 const architecture = { id: "system-design", label: siteCopy.systemDesign };
 const features = { id: "features", label: siteCopy.features };
@@ -135,7 +138,14 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     candidate !== project && candidate !== nextProject &&
     candidate.domains.some((domain) => project.domains.includes(domain)),
   ).slice(0, 2);
-  const sections = [overview, problem, ...(project.architecture ? [architecture] : []), features, related];
+  const sections = [
+    overview,
+    ...(project.results ? [resultsSection] : []),
+    problem,
+    ...(project.architecture ? [architecture] : []),
+    features,
+    related,
+  ];
   const liveLabel = paused ? siteCopy.liveWebsitePaused(liveDemoNotice.pausedLabel) : siteCopy.liveWebsite;
 
   return (
@@ -191,8 +201,17 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             <SectionHeading>{overview.label}</SectionHeading>
             <p className="mt-3 text-lg font-bold">{project.summary}</p>
             <p className="mt-2 text-muted-foreground">{project.solution}</p>
+            {project.previewImage && <ProjectScreenshot src={project.previewImage} title={project.title} />}
           </Reveal>
         </section>
+        {project.results && (
+          <section id={resultsSection.id} className="page-anchor">
+            <Reveal once>
+              <SectionHeading>{siteCopy.results}</SectionHeading>
+              <ProjectResults results={project.results} />
+            </Reveal>
+          </section>
+        )}
         <section id={problem.id} className="page-anchor">
           <Reveal once>
             <SectionHeading>{problem.label}</SectionHeading>
@@ -210,7 +229,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                   className="grid gap-4 sm:auto-cols-fr sm:grid-flow-col"
                 >
                   {project.architecture.map(({ label, detail }) => (
-                    <li key={label} className="relative rounded border border-border bg-surface p-3 after:absolute after:top-full after:left-1/2 after:h-[17px] after:w-px after:bg-accent last:after:hidden sm:after:top-1/2 sm:after:left-full sm:after:h-px sm:after:w-[17px]">
+                    <li key={label} className="relative rounded border border-border bg-surface p-3 before:absolute before:top-[calc(100%+10px)] before:left-1/2 before:size-[7px] before:-translate-x-1/2 before:bg-accent before:[clip-path:polygon(0_0,100%_0,50%_100%)] last:before:hidden sm:before:top-1/2 sm:before:left-[calc(100%+10px)] sm:before:translate-x-0 sm:before:-translate-y-1/2 sm:before:[clip-path:polygon(0_0,100%_50%,0_100%)] after:absolute after:top-full after:left-1/2 after:h-[11px] after:w-px after:-translate-x-1/2 after:bg-accent last:after:hidden sm:after:top-1/2 sm:after:left-full sm:after:h-px sm:after:w-[11px] sm:after:translate-x-0 sm:after:-translate-y-1/2">
                       <p className="text-sm font-bold text-primary">{label}</p>
                       <p className="mt-1 text-sm text-muted-foreground">{detail}</p>
                     </li>

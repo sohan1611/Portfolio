@@ -370,3 +370,16 @@ does not match `:focus-visible`, and `transition-all` elements read as all-trans
 - Codex: changed both intro backgrounds in globals.css and added the sentence to AGENTS.md.
 - Review: verified pass. Lint silent, build green, no S:0/$RC markers; computed cover colour
   rgb(20,19,15); at 375x812 the letterbox now blends into the clip, no horizontal overflow.
+
+## 2026-12-07 20:40 — Work order: visual enhancement report (Claude → Codex)
+- Task: implement the code-side items of Sohan16_Visual_Enhancement_Report.pdf — real screenshot
+  covers + lightbox, Results section (OptiVoyage WAPE bars; stats for NetCoop, Aspirova,
+  CogniFlow, Agamani, restating existing copy only), architecture arrowheads, real PDF previews for
+  every certificate + image zoom, contact icons, real resume preview, smooth link underlines.
+  Claude rendered the PDF previews (scripts/render-pdf-previews.py) since Codex can't run processes.
+- Codex: done in 15 files; could not write src/app/projects/[slug]/page.tsx (EPERM on the bracketed
+  path) and left a patch instead.
+- Review: Claude applied the patch (single-lined one class string) and fixed one spec gap directly
+  (odd last stat left an empty cell on the 2-column mobile grid). Lint silent, build green, no
+  S:0/$RC markers; checked lightbox focus return, arrows desktop+mobile, stats at 375px, cert zoom/pan,
+  resume, contact, gallery. Unrelated concurrent publications edits left untouched.

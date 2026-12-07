@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { certificateCategories, portfolioData, siteCopy, type CertificateCategory } from "@/data/portfolio";
 import { DocumentDialog } from "../ui/DocumentDialog";
@@ -25,6 +25,7 @@ interface Certificate {
   certificateFile: string | null;
   certificateWidth?: number;
   certificateHeight?: number;
+  thumbnail?: { file: string; width: number; height: number };
   versions?: CertificateVersion[];
   showViewButton: boolean;
   showDownloadButton: boolean;
@@ -60,9 +61,11 @@ function CertificateThumbnail({ image }: { image?: CertificateVersion }) {
 
 function CertificateViewer({ certificate, onClose }: { certificate: Certificate; onClose: () => void }) {
   const [variant, setVariant] = useState(0);
+  const [zoomed, setZoomed] = useState(false);
   const versions = getVersions(certificate);
   const version = versions[variant];
   if (!version) return null;
+  const isPdf = version.file.toLowerCase().endsWith(".pdf");
 
   return (
     <DocumentDialog
@@ -71,8 +74,8 @@ function CertificateViewer({ certificate, onClose }: { certificate: Certificate;
       onClose={onClose}
     >
       <div className="grid items-start gap-4 p-3 sm:p-5 md:grid-cols-[minmax(0,1fr)_minmax(11rem,0.36fr)]">
-        <div className="grid min-w-0 place-items-center overflow-hidden rounded border border-border bg-hover p-2">
-          {version.file.toLowerCase().endsWith(".pdf") ? (
+        <div className={`min-w-0 rounded border border-border bg-hover p-2 ${zoomed ? "block max-h-[65dvh] overflow-auto overscroll-contain" : "grid place-items-center overflow-hidden"}`}>
+          {isPdf ? (
             <iframe
               src={`${version.file}#toolbar=0`}
               title={certificate.title}
@@ -86,17 +89,27 @@ function CertificateViewer({ certificate, onClose }: { certificate: Certificate;
               width={version.width ?? 2048}
               height={version.height ?? 1583}
               sizes="(min-width: 768px) 65vw, 100vw"
-              className="h-auto max-h-[65dvh] w-full object-contain"
+              className={zoomed ? "h-auto w-[200%] max-w-none cursor-zoom-out" : "h-auto max-h-[65dvh] w-full cursor-zoom-in object-contain"}
+              draggable={false}
+              onClick={() => setZoomed((value) => !value)}
             />
           )}
         </div>
         <section>
           <h3 className="text-lg font-bold">{siteCopy.documentActions}</h3>
-          {certificate.showDownloadButton && (
-            <a href={version.file} download className="action-primary">
-              {siteCopy.downloadOriginal} <ArrowRight size={16} aria-hidden="true" />
-            </a>
-          )}
+          <div className="flex flex-wrap gap-x-4">
+            {!isPdf && (
+              <button type="button" aria-pressed={zoomed} onClick={() => setZoomed((value) => !value)} className="action-primary">
+                {zoomed ? <ZoomOut size={16} aria-hidden="true" /> : <ZoomIn size={16} aria-hidden="true" />}
+                {zoomed ? siteCopy.zoomOut : siteCopy.zoomIn}
+              </button>
+            )}
+            {certificate.showDownloadButton && (
+              <a href={version.file} download className="action-primary">
+                {siteCopy.downloadOriginal} <ArrowRight size={16} aria-hidden="true" />
+              </a>
+            )}
+          </div>
           {certificate.verificationUrl && (
             <div>
               <a href={certificate.verificationUrl} target="_blank" rel="noopener noreferrer" className="action-secondary">{siteCopy.verifyCertificate}</a>
@@ -110,7 +123,11 @@ function CertificateViewer({ certificate, onClose }: { certificate: Certificate;
                   key={file}
                   type="button"
                   aria-pressed={variant === index}
-                  onClick={() => setVariant(index)}
+                  onClick={() => {
+                    if (index === variant) return;
+                    setVariant(index);
+                    setZoomed(false);
+                  }}
                   className="min-h-11 rounded-sm text-sm text-muted-foreground underline-offset-4 hover:text-primary aria-pressed:font-bold aria-pressed:text-primary aria-pressed:underline"
                 >
                   {label && siteCopy.variant(label)}
@@ -146,7 +163,7 @@ export function Achievements() {
       <ul className="mt-3 divide-y divide-border border-b border-border">
         {results.map((certificate) => {
           const versions = getVersions(certificate);
-          const image = versions.find(({ width, height }) => width && height);
+          const image = certificate.thumbnail ?? versions.find(({ width, height }) => width && height);
           const primaryFile = certificate.certificateFile ?? versions[0]?.file;
           return (
             <li key={certificate.title} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-1 py-3 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center">

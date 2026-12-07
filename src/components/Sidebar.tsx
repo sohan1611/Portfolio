@@ -46,7 +46,7 @@ function SidebarContent({ pathname, onNavigate }: { pathname: string; onNavigate
                       href={href}
                       onClick={onNavigate}
                       aria-current={active ? "page" : undefined}
-                      className={`relative flex min-h-11 items-center gap-2.5 rounded-md px-3 text-[15px] hover:bg-hover ${active ? "bg-hover font-bold text-primary before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-accent" : "text-foreground"}`}
+                      className={`relative flex min-h-11 items-center gap-2.5 rounded-md px-3 text-[15px] transition-colors duration-150 hover:bg-hover ${active ? "bg-hover font-bold text-primary before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-accent" : "text-foreground"}`}
                     >
                       <Icon className="size-[18px] shrink-0" strokeWidth={1.5} aria-hidden="true" />
                       {name}

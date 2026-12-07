@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChevronRight, Paperclip } from "lucide-react";
 import { LegacyHomeHashes } from "@/components/LegacyHomeHashes";
@@ -6,6 +5,7 @@ import { OnThisPage } from "@/components/OnThisPage";
 import { GitHubIcon } from "@/components/ui/GitHubIcon";
 import { IconLink } from "@/components/ui/IconLink";
 import { MaturityLabel } from "@/components/ui/MaturityLabel";
+import { ProjectCover } from "@/components/ui/ProjectCover";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ViewResumeButton } from "@/components/ui/ViewResumeButton";
@@ -51,22 +51,13 @@ export default function Home() {
                 // The title link stretches over the whole card (after:inset-0), so a tap anywhere
                 // opens the case study; the icon links sit above it (z-10) without nesting anchors.
                 <li key={project.slug} className="group relative">
-                  {project.previewImage && (
-                    <Image
-                      src={project.previewImage}
-                      alt=""
-                      width={1200}
-                      height={750}
-                      loading={index < 2 ? "eager" : "lazy"}
-                      className="aspect-[16/10] w-full rounded-md border border-border object-cover object-top transition-colors group-hover:border-primary"
-                    />
-                  )}
+                  <ProjectCover project={project} eager={index < 2} />
                   <div className="mt-3 flex justify-between gap-4">
                     <div className="min-w-0">
                       <p className="flex flex-wrap items-baseline gap-x-3">
                         <Link
                           href={`/projects/${project.slug}/`}
-                          className="rounded-sm text-xl font-bold text-primary underline-offset-4 after:absolute after:inset-0 after:rounded-md group-hover:underline"
+                          className="rounded-sm text-xl font-bold text-primary underline-offset-4 after:absolute after:inset-0 after:rounded-md underline decoration-transparent transition-[text-decoration-color] duration-200 group-hover:decoration-current"
                         >
                           {project.title}
                         </Link>

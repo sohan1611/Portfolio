@@ -15,6 +15,7 @@ interface PdfViewerButtonProps {
   ariaLabel?: string;
   // The rendered element crosses the server/client boundary on project pages.
   icon?: ReactNode;
+  children?: ReactNode;
 }
 
 export function PdfViewerButton({
@@ -26,6 +27,7 @@ export function PdfViewerButton({
   className = "action-secondary",
   ariaLabel,
   icon,
+  children,
 }: PdfViewerButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -42,9 +44,9 @@ export function PdfViewerButton({
         type="button"
         onClick={() => setIsOpen(true)}
         className={className}
-        aria-label={ariaLabel}
+        aria-label={ariaLabel ?? (children ? label : undefined)}
       >
-        {icon}{label}
+        {children ?? <>{icon}{label}</>}
       </button>
 
       {isOpen && (

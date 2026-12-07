@@ -114,15 +114,15 @@
   }
 
   .action-primary {
-    @apply font-bold text-primary hover:underline;
+    @apply font-bold text-primary underline decoration-transparent transition-[color,text-decoration-color] duration-200 ease-out hover:decoration-current;
   }
 
   .action-secondary {
-    @apply text-foreground underline hover:text-primary;
+    @apply text-foreground underline transition-colors duration-200 ease-out hover:text-primary;
   }
 
   .row-link {
-    @apply rounded-sm font-bold text-primary underline-offset-4 hover:underline;
+    @apply rounded-sm font-bold text-primary underline-offset-4 underline decoration-transparent transition-[color,text-decoration-color] duration-200 ease-out hover:decoration-current;
   }
 
   .search-field {

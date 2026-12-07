@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { portfolioData, resumeLink, siteCopy } from "@/data/portfolio";
 
 import { PdfViewerButton } from "./PdfViewerButton";
@@ -7,9 +8,16 @@ import { PdfViewerButton } from "./PdfViewerButton";
 interface ViewResumeButtonProps {
   className?: string;
   label?: string;
+  ariaLabel?: string;
+  children?: ReactNode;
 }
 
-export function ViewResumeButton({ className = "action-secondary", label = siteCopy.viewResume }: ViewResumeButtonProps) {
+export function ViewResumeButton({
+  className = "action-secondary",
+  label = siteCopy.viewResume,
+  ariaLabel,
+  children,
+}: ViewResumeButtonProps) {
   return (
     <PdfViewerButton
       fileUrl={portfolioData.personal.resumeUrl}
@@ -18,7 +26,9 @@ export function ViewResumeButton({ className = "action-secondary", label = siteC
       iframeTitle={resumeLink.name}
       closeLabel={siteCopy.closeResumeViewer}
       className={className}
-      icon={null}
-    />
+      ariaLabel={ariaLabel}
+    >
+      {children}
+    </PdfViewerButton>
   );
 }
