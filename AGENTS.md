@@ -52,7 +52,11 @@ differ in exactly the area that already caused one shipped bug (see §5).
   `public/_headers` and `public/_redirects` to the exported assets.
 - No image optimizer on a static export: commit photos at most 2048px wide and compressed.
   An optional `GITHUB_TOKEN` build variable on the Worker lifts GitHub's anonymous rate limit
-  for the build-time GitHub Activity fetch.
+  for the build-time GitHub Activity fetch. `npm run build` first runs
+  `scripts/clear-fetch-cache.mjs` (`prebuild`), because Workers Builds restores `.next/cache`
+  and Next's year-long fetch cache froze the heatmap; `cache: "no-store"` is not a fix in a
+  static export (the section disappears). A scheduled workflow rebuilds every 6 hours through
+  a Deploy Hook (secret `CLOUDFLARE_DEPLOY_HOOK_URL`) and never pushes commits.
 - Certificate and resume previews are WebP renders of the PDFs' first pages:
   after replacing one of those PDFs, rerun `python scripts/render-pdf-previews.py` (needs pymupdf
   and pillow) and update the dimensions in `src/data/portfolio.ts`.

@@ -1,0 +1,30 @@
+# Rebuilds the site on a schedule so the GitHub Activity section and contribution heatmap,
+# which are fetched at build time, stay current between pushes.
+#
+# It only calls a Cloudflare Workers Builds Deploy Hook. It checks nothing out and pushes no
+# commits, so the contributors list is unaffected. Until the CLOUDFLARE_DEPLOY_HOOK_URL
+# repository secret exists, every run skips quietly.
+name: Refresh GitHub activity
+
+on:
+  schedule:
+    - cron: "30 */6 * * *" # every 6 hours, at 00:30, 06:30, 12:30 and 18:30 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Trigger a Cloudflare build
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$DEPLOY_HOOK_URL" ]; then
+            echo "::notice::CLOUDFLARE_DEPLOY_HOOK_URL is not set; skipping the rebuild."
+            exit 0
+          fi
+          curl --fail --silent --show-error --request POST "$DEPLOY_HOOK_URL" --output /dev/null
+          echo "Cloudflare build triggered."

@@ -112,7 +112,13 @@ GitHub Activity is fetched at build time; an optional `GITHUB_TOKEN` build varia
 Worker avoids GitHub's anonymous rate limit on shared build IPs. The contribution heatmap
 under it is parsed from the public `github.com/users/sohan1611/contributions` page
 (`src/lib/github-contributions.ts`, no token needed); if that markup changes, the heatmap is
-left out and the build still passes.
+left out and the build still passes. A `prebuild` script (`scripts/clear-fetch-cache.mjs`)
+deletes `.next/cache/fetch-cache` first: Next caches those responses for a year and Workers
+Builds restores the cache, which froze the heatmap on 5 Dec 2026. Do not swap that for
+`cache: "no-store"`; in a static export it drops the GitHub section from the HTML.
+`.github/workflows/refresh-github-activity.yml` rebuilds every 6 hours by POSTing a Workers
+Builds Deploy Hook (repo secret `CLOUDFLARE_DEPLOY_HOOK_URL`). It pushes no commits, so it
+does not break the no-bots rule; it skips quietly when the secret is missing.
 
 ### First run
 
