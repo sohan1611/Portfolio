@@ -338,10 +338,10 @@ export const portfolioData = {
       date: "2026-11-23",
       authors: [
         "Ahan Bhattacharjee",
-        "Aradhya Biswas",
         "Ariv Bhattacharya",
-        "Swapneel Dutta",
         "Sohan Mandal",
+        "Aradhya Biswas",
+        "Swapneel Dutta",
         "Pravin Kumar Samanta",
       ],
       summary: "A team paper proposing an FPGA-based adaptive traffic signal controller in Verilog HDL. FMCW radar or camera sensing detects waiting pedestrians and vehicle queues, a reinforcement learning agent tunes green time and offsets, and a fuzzy-rule safety layer checks every decision before it reaches the signals. In SUMO and FPGA simulation it cut average pedestrian waiting time from 34.2 s (fixed-time) to 12.6 s with zero safety violations, compared against fixed-time, max-pressure and RL-only controllers.",
