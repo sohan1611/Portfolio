@@ -72,7 +72,7 @@ const entries: CommandEntry[] = [
     action: "route",
     description: publication.summary,
     label: publication.type,
-    keywords: [publication.type, publication.summary, ...publication.topics],
+    keywords: [publication.type, publication.summary, ...publication.topics, ...(publication.authors ?? [])],
   })),
   ...uniqueSkills.map((skill): CommandEntry => ({
     id: `skill-${encodeURIComponent(skill)}`,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { FilterTabs, SearchField } from "@/components/ui/PageFilters";
 import { portfolioData, publicationTypes, siteCopy, type Publication } from "@/data/portfolio";
 import { formatDate } from "@/lib/format-date";
@@ -14,8 +14,14 @@ export function PublicationsLibrary() {
   const term = query.trim().toLowerCase();
   const results = publications.filter((publication) =>
     (!type || type === publication.type) &&
-    [publication.title, publication.type, publication.summary, ...publication.topics]
-      .some((value) => value.toLowerCase().includes(term)),
+    [
+      publication.title,
+      publication.type,
+      publication.summary,
+      publication.venue,
+      ...publication.topics,
+      ...(publication.authors ?? []),
+    ].some((value) => value?.toLowerCase().includes(term)),
   );
 
   return (
@@ -34,14 +40,46 @@ export function PublicationsLibrary() {
         </div>
       ) : (
         <ul className="divide-y divide-border border-y border-border">
-          {results.map(({ slug, title, type, date, summary, topics, url }) => (
+          {results.map(({ slug, title, type, date, authors, venue, summary, topics, url, codeUrl }) => (
             <li key={slug} id={`publication-${slug}`} className="page-anchor py-3">
               <h2 className="text-xl font-bold text-primary">
-                {url ? <a href={url} className="row-link inline-flex min-h-11 items-center">{title}</a> : title}
+                {url ? (
+                  <a href={url} target="_blank" rel="noopener noreferrer" className="row-link inline-flex min-h-11 items-center">
+                    {title}
+                  </a>
+                ) : title}
               </h2>
-              <p className="text-sm text-muted-foreground">{type} · <time dateTime={date}>{formatDate(date)}</time></p>
+              {authors && authors.length > 0 && (
+                <p className="text-sm text-muted-foreground">
+                  {authors.map((author, index) => (
+                    <Fragment key={`${author}-${index}`}>
+                      {index > 0 && ", "}
+                      {author === portfolioData.personal.name ? (
+                        <strong className="font-bold text-foreground">{author}</strong>
+                      ) : author}
+                    </Fragment>
+                  ))}
+                </p>
+              )}
+              <p className="text-sm text-muted-foreground">
+                {type} · <time dateTime={date}>{formatDate(date)}</time>{venue && ` · ${venue}`}
+              </p>
               <p className="mt-1">{summary}</p>
               <p className="text-sm text-muted-foreground">{topics.join(" / ")}</p>
+              {(url || codeUrl) && (
+                <div className="mt-2 flex flex-wrap gap-x-6">
+                  {url && (
+                    <a href={url} target="_blank" rel="noopener noreferrer" className="action-primary">
+                      {siteCopy.readPaper}
+                    </a>
+                  )}
+                  {codeUrl && (
+                    <a href={codeUrl} target="_blank" rel="noopener noreferrer" className="action-secondary">
+                      {siteCopy.viewCode}
+                    </a>
+                  )}
+                </div>
+              )}
             </li>
           ))}
         </ul>

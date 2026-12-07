@@ -383,3 +383,16 @@ does not match `:focus-visible`, and `transition-all` elements read as all-trans
   (odd last stat left an empty cell on the 2-column mobile grid). Lint silent, build green, no
   S:0/$RC markers; checked lightbox focus return, arrows desktop+mobile, stats at 375px, cert zoom/pan,
   resume, contact, gallery. Unrelated concurrent publications edits left untouched.
+
+## 2026-12-07 20:16 — Work order 34 (Claude → Codex)
+- Task: list the team research paper on /publications/. Claude copied it to
+  public/papers/pedestrian-aware-traffic-signal-control-ml-fpga.pdf and fixed its leftover
+  template title/author metadata. Codex added optional authors/venue to Publication, the entry,
+  the byline (owner bold), a Read paper (PDF) action, author search (page and Ctrl+K), and the
+  reworded Now copy.
+- Codex: changed portfolio.ts, PublicationsLibrary.tsx, CommandPalette.tsx; lint passed, build
+  ran on cached fonts.
+- Review: verified pass. Lint silent, build green, PDF served as application/pdf; searching
+  "Swapneel" finds the paper and a non-matching term shows the empty state; 375px has no
+  overflow. The working tree also held the Visual enhancement session's uncommitted edits, so
+  only the paper changes were committed.

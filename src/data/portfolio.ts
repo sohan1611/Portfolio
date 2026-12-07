@@ -57,6 +57,8 @@ export type Publication = {
   topics: string[];
   url?: string;
   codeUrl?: string;
+  authors?: string[];
+  venue?: string;
 };
 
 export const publicationTypes = [
@@ -200,6 +202,8 @@ export const siteCopy = {
   lookingAhead: "Looking ahead",
   publicationSearch: "Search publications, authors, topics…",
   publicationFilters: "Filter publications",
+  readPaper: "Read paper (PDF)",
+  viewCode: "View code",
   newestFirst: "Newest first",
   all: "All",
   noPublications: "No publications listed yet.",
@@ -324,9 +328,27 @@ export const portfolioData = {
       { title: "Data architecture", detail: "Data modelling, pipelines and infrastructure." },
       { title: "Computer science fundamentals", detail: "Algorithms, cybersecurity and systems knowledge." },
     ],
-    lookingAhead: "Research papers and experiments will be added to Publications as they become shareable.",
+    lookingAhead: "More research papers and experiments will be added to Publications as they become shareable.",
   },
-  publications: [] as Publication[],
+  publications: [
+    {
+      title: "Safety-Preserving Pedestrian-Aware Traffic Signal Control using Machine Learning and FPGA",
+      slug: "pedestrian-aware-traffic-signal-control-ml-fpga",
+      type: "Research paper",
+      date: "2026-11-23",
+      authors: [
+        "Ahan Bhattacharjee",
+        "Aradhya Biswas",
+        "Ariv Bhattacharya",
+        "Swapneel Dutta",
+        "Sohan Mandal",
+        "Pravin Kumar Samanta",
+      ],
+      summary: "A team paper proposing an FPGA-based adaptive traffic signal controller in Verilog HDL. FMCW radar or camera sensing detects waiting pedestrians and vehicle queues, a reinforcement learning agent tunes green time and offsets, and a fuzzy-rule safety layer checks every decision before it reaches the signals. In SUMO and FPGA simulation it cut average pedestrian waiting time from 34.2 s (fixed-time) to 12.6 s with zero safety violations, compared against fixed-time, max-pressure and RL-only controllers.",
+      topics: ["Reinforcement learning", "Fuzzy logic", "FPGA", "Verilog HDL", "FMCW radar", "Traffic signal control", "SUMO"],
+      url: "/papers/pedestrian-aware-traffic-signal-control-ml-fpga.pdf",
+    },
+  ] as Publication[],
   publicationInterests: [
     { title: "Agentic AI", detail: "Multi-agent collaboration, evaluation and reliability" },
     { title: "Data engineering", detail: "Data quality, retrieval systems and scalable pipelines" },
