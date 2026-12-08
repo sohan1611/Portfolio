@@ -469,3 +469,8 @@ does not match `:focus-visible`, and `transition-all` elements read as all-trans
 - Task: replace the card-grid system-design layers with a zero-dependency SVG architecture diagram (SystemDiagram.tsx: hand-placed nodes, routed orthogonal edges, groups, cylinders, queues, legend, sr-only transcript, scroll on phones) and enter Aspirova's diagram data.
 - Codex: added diagram types and copy, SystemDiagram.tsx, the SystemDesign branch and Aspirova's 16 nodes and 13 connections.
 - Review: verified pass (lint silent, build clean, no streaming markers, checked at 1280px and 375px with no page overflow).
+
+## 2026-12-09 — Work order 45 (Claude → Codex)
+- Task: enter Claude-authored architecture diagrams for NetCoop AI, CogniFlow, OptiVoyage, Agamani, Apex Intel and SentinelIQ; relabel the worker legend "Worker or agent"; delete the card-grid layers types, copy and fallback now that every project has a diagram.
+- Codex: added the six diagrams, made `diagram` required, removed layer types/copy and the fallback.
+- Review: verified pass (diagram data matches the source layouts exactly for all seven, lint silent, build clean, no streaming markers, SentinelIQ checked at 1280px, all seven at 375px with no page overflow).

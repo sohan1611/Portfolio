@@ -21,8 +21,6 @@ export type ProjectResults =
       note: string;
     };
 
-export type SystemDesignNode = { label: string; detail: string; dormant?: true };
-export type SystemDesignLayer = { name: string; note?: string; nodes: SystemDesignNode[] };
 export type DiagramSide = "top" | "right" | "bottom" | "left";
 export type DiagramNodeKind = "client" | "service" | "worker" | "store" | "queue" | "external";
 export type DiagramNode = {
@@ -59,8 +57,7 @@ export type SystemDiagram = {
 };
 export type SystemDesign = {
   overview: string;
-  diagram?: SystemDiagram;
-  layers?: SystemDesignLayer[];
+  diagram: SystemDiagram;
   flows?: { name: string; steps: string[] }[];
   decisions: { title: string; detail: string }[];
 };
@@ -201,8 +198,6 @@ export const siteCopy = {
   systemDesign: "System design",
   systemDesignFlows: "How data moves",
   systemDesignDecisions: "Design decisions",
-  systemDesignDormant: "Built, switched off",
-  systemDesignCaption: "Architecture as built. Each layer feeds or calls the layer below it.",
   systemDiagramCaption: "Architecture as built. Solid arrows are requests and writes; dashed arrows run in the background.",
   systemDiagramScrollHint: "Scroll sideways to see the whole diagram.",
   systemDiagramLabel: "System diagram",
@@ -211,7 +206,7 @@ export const siteCopy = {
   systemDiagramLegend: {
     client: "Client",
     service: "Service",
-    worker: "Scheduled worker",
+    worker: "Worker or agent",
     store: "Data store",
     queue: "Queue",
     external: "External service",
@@ -536,48 +531,49 @@ export const portfolioData = {
       tagline: "Multi-agent network diagnosis",
       systemDesign: {
         overview: "An asyncio orchestrator runs a fixed pipeline of specialist agents that talk only through a validating message bus. Diagnosis is rule-based and deterministic: an optional LLM may map unknown fields and write a narrative, but it can never change the cause or the confidence.",
-        layers: [
-          {
-            name: "Input",
-            nodes: [
-              { label: "Telemetry upload", detail: "Canonical JSON, legacy v0 or the organisers’ generator format, up to 5 MB" },
-              { label: "Scenario library", detail: "16 labelled scenarios, including malformed, conflicting and insufficient data" },
-              { label: "MCP server", detail: "list_scenarios, get_telemetry and diagnose exposed as tools for other agents" },
-            ],
-          },
-          {
-            name: "Interoperability",
-            nodes: [
-              { label: "Normalizer agent", detail: "Maps field aliases, converts units, upgrades old schema versions and scores data quality" },
-              { label: "Quarantine", detail: "Impossible, stale, duplicate and NaN values are itemised and excluded, never analysed" },
-            ],
-          },
-          {
-            name: "Analysis",
-            note: "three agents in parallel, over the message bus",
-            nodes: [
-              { label: "Performance agent", detail: "Latency, jitter, loss, utilisation and RSSI against thresholds and baselines" },
-              { label: "Infrastructure agent", detail: "Device status, CPU, memory, interface errors and queue drops" },
-              { label: "Connectivity agent", detail: "networkx topology: common upstream device, blast radius, DNS and DHCP health" },
-            ],
-          },
-          {
-            name: "Consensus",
-            nodes: [
-              { label: "Correlator agent", detail: "Scores competing hypotheses and sends follow-up QUERY messages, at most two rounds" },
-              { label: "Reporter agent", detail: "JSON and Markdown report with playbook actions; any LLM narrative is advisory" },
-              { label: "Run checkpoints", detail: "State saved after every stage, so an interrupted run can resume" },
-            ],
-          },
-          {
-            name: "Output",
-            nodes: [
-              { label: "Live console", detail: "Static UI on Vercel proxying to a FastAPI API on Render; the agent bus streams over SSE" },
-              { label: "Report export", detail: "JSON, Markdown and print-to-PDF for every run" },
-              { label: "Simulated remediation", detail: "Patches a copy of the telemetry, re-diagnoses and reports verified true or false" },
-            ],
-          },
-        ],
+        diagram: {
+          width: 740,
+          height: 552,
+          groups: [],
+          nodes: [
+            { id: "console", label: "Live console", sub: ["Vercel static UI,", "streams the bus"], kind: "client", x: 12, y: 16 },
+            { id: "quar", label: "Quarantine", sub: ["bad values listed,", "never analysed"], kind: "store", x: 204, y: 16, h: 78 },
+            { id: "ext", label: "Other agents", sub: ["call its tools", "over MCP"], kind: "external", x: 588, y: 16 },
+            { id: "api", label: "FastAPI", sub: ["Render, upload", "≤ 5 MB, run state"], kind: "service", x: 12, y: 128 },
+            { id: "norm", label: "Normalizer", sub: ["aliases, units,", "schema upgrades"], kind: "worker", x: 204, y: 128 },
+            { id: "mcp", label: "MCP server", sub: ["list_scenarios,", "get_telemetry,", "diagnose"], kind: "service", x: 396, y: 128 },
+            { id: "ckpt", label: "Checkpoints", sub: ["state after each", "stage; resumable"], kind: "store", x: 588, y: 128, h: 78 },
+            { id: "bus", label: "Validating message bus", sub: ["TASK · FINDING · QUERY · RESPONSE envelopes, schema-checked; 10 s timeout and one retry per agent"], kind: "queue", x: 12, y: 250, w: 716 },
+            { id: "perf", label: "Performance", sub: ["latency, jitter,", "loss vs baselines"], kind: "worker", x: 12, y: 345 },
+            { id: "infra", label: "Infrastructure", sub: ["CPU, memory,", "interface errors"], kind: "worker", x: 204, y: 345 },
+            { id: "conn", label: "Connectivity", sub: ["networkx topology,", "blast radius, DNS"], kind: "worker", x: 396, y: 345 },
+            { id: "corr", label: "Correlator", sub: ["scores hypotheses,", "≤ 2 query rounds"], kind: "worker", x: 588, y: 345 },
+            { id: "remed", label: "Simulated fix", sub: ["patch a copy,", "re-diagnose,", "verified true/false"], kind: "service", x: 396, y: 455 },
+            { id: "rep", label: "Reporter", sub: ["JSON + Markdown,", "playbook actions,", "LLM text advisory"], kind: "worker", x: 588, y: 455 },
+          ],
+          edges: [
+            { from: "console", to: "api", fromSide: "bottom", fromAt: 45, toSide: "top", toAt: 45, label: "upload" },
+            { from: "api", to: "console", fromSide: "top", fromAt: 100, toSide: "bottom", toAt: 100, label: "SSE" },
+            { from: "ext", to: "mcp", label: "MCP tools" },
+            { from: "mcp", to: "norm", fromAt: 35, toAt: 35 },
+            { from: "api", to: "norm", label: "raw" },
+            { from: "norm", to: "quar", label: "reject" },
+            { from: "norm", to: "bus", fromSide: "bottom", fromAt: 70, toSide: "top", toAt: 262, label: "TASK" },
+            { from: "bus", to: "api", fromSide: "top", fromAt: 95, toSide: "bottom", toAt: 95, label: "stream" },
+            { from: "bus", to: "ckpt", fromSide: "top", fromAt: 646, toSide: "bottom", label: "each stage" },
+            { from: "bus", to: "perf", fromSide: "bottom", fromAt: 33, toSide: "top", toAt: 45, label: "TASK" },
+            { from: "perf", to: "bus", fromSide: "top", fromAt: 100, toSide: "bottom", toAt: 100, label: "FINDING" },
+            { from: "bus", to: "infra", fromSide: "bottom", fromAt: 237, toSide: "top", toAt: 45 },
+            { from: "infra", to: "bus", fromSide: "top", fromAt: 100, toSide: "bottom", toAt: 292 },
+            { from: "bus", to: "conn", fromSide: "bottom", fromAt: 429, toSide: "top", toAt: 45 },
+            { from: "conn", to: "bus", fromSide: "top", fromAt: 100, toSide: "bottom", toAt: 484 },
+            { from: "bus", to: "corr", fromSide: "bottom", fromAt: 621, toSide: "top", toAt: 45, label: "FINDING" },
+            { from: "corr", to: "bus", fromSide: "top", fromAt: 100, toSide: "bottom", toAt: 676, label: "QUERY" },
+            { from: "corr", to: "rep", label: "scored" },
+            { from: "rep", to: "remed" },
+            { from: "remed", to: "bus", fromSide: "left", fromAt: 15, toSide: "bottom", toAt: 358, via: [[370, 470]], label: "re-diagnose", labelAt: [370, 435] },
+          ],
+        },
         flows: [
           { name: "Diagnosis run", steps: ["Upload telemetry", "Normalise and quarantine", "TASK to three agents", "FINDING messages", "Correlator scores hypotheses", "QUERY / RESPONSE if unsure", "Report"] },
           { name: "Degraded run", steps: ["Agent misses its 10 s timeout", "One retry", "Skipped and recorded as a limitation", "Correlator uses the remaining findings", "Valid report or insufficient evidence"] },
@@ -628,48 +624,44 @@ export const portfolioData = {
       tagline: "Adaptive learning",
       systemDesign: {
         overview: "One LangGraph agent over one coherent state, not a multi-agent swarm. An LLM proposes what to teach next, a deterministic guard decides whether it may, and a Bayesian model of the student decides what the LLM gets to see. Only three of the graph’s eleven nodes call a model.",
-        layers: [
-          {
-            name: "Clients",
-            nodes: [
-              { label: "Next.js student app", detail: "On Vercel, driving the engine over HTTP" },
-              { label: "Streamlit view", detail: "Instrumented replay of the redirect, plus a live be-the-student mode" },
-              { label: "CLI demo", detail: "python run.py demo runs the whole graph locally with nothing hidden" },
-            ],
-          },
-          {
-            name: "Orchestration",
-            note: "LangGraph · FastAPI on Render",
-            nodes: [
-              { label: "Stateful graph", detail: "Eleven nodes and conditional edges; three of them call a model" },
-              { label: "Interrupt and resume", detail: "Checkpoints to SQLite and halts while the student thinks; a separate process can resume the thread" },
-            ],
-          },
-          {
-            name: "Decision",
-            nodes: [
-              { label: "Diagnose & plan", detail: "Deterministic graph traversal picks the target skill, difficulty and teaching mode" },
-              { label: "Misconception analysis", detail: "Error-signature rules first; the model only names what the rules cannot" },
-              { label: "Policy guard", detail: "Checks every LLM adaptation proposal against eight hard invariants and overrides violations" },
-            ],
-          },
-          {
-            name: "Student model",
-            nodes: [
-              { label: "Prerequisite graph", detail: "Skill dependencies in networkx, validated acyclic" },
-              { label: "Bayesian Knowledge Tracing", detail: "Prior, learn, slip and guess per skill, plus an evidence-based certainty" },
-              { label: "Durable store", detail: "SQLite mastery and attempt log, written through on every update" },
-            ],
-          },
-          {
-            name: "Tools & models",
-            nodes: [
-              { label: "Sandboxed execution", detail: "Static allowlist before any process starts; code is graded by running test cases" },
-              { label: "Knowledge retrieval", detail: "Chroma with local MiniLM embeddings, filtered by skill and cited" },
-              { label: "Model chain", detail: "Role-based providers (Anthropic, Groq) with structured-output repair, failover and a replay cache" },
-            ],
-          },
-        ],
+        diagram: {
+          width: 740,
+          height: 456,
+          groups: [],
+          nodes: [
+            { id: "app", label: "Next.js app", sub: ["on Vercel"], kind: "client", x: 12, y: 16, w: 104 },
+            { id: "st", label: "Streamlit", sub: ["live replay"], kind: "client", x: 128, y: 16, w: 104 },
+            { id: "cli", label: "CLI demo", sub: ["run.py demo"], kind: "client", x: 244, y: 16, w: 104 },
+            { id: "engine", label: "LangGraph engine", sub: ["FastAPI on Render · 11 nodes, conditional edges", "halts for the student; any process can resume"], kind: "service", x: 12, y: 112, w: 336 },
+            { id: "ckpt", label: "Checkpoints", sub: ["SQLite saver,", "resumable threads"], kind: "store", x: 396, y: 112, h: 78 },
+            { id: "llm", label: "Model chain", sub: ["Anthropic + Groq,", "repair, failover,", "replay cache"], kind: "external", x: 588, y: 112 },
+            { id: "diag", label: "Diagnose & plan", sub: ["graph traversal:", "skill, level, mode"], kind: "worker", x: 12, y: 240 },
+            { id: "gen", label: "Generate", sub: ["problem from cited", "course material"], kind: "worker", x: 204, y: 240 },
+            { id: "grade", label: "Grade", sub: ["runs the code on", "hidden test cases"], kind: "worker", x: 396, y: 240 },
+            { id: "adapt", label: "Misconceptions", sub: ["rules first, model", "names the rest"], kind: "worker", x: 588, y: 240 },
+            { id: "student", label: "Student model", sub: ["BKT per skill,", "prereq DAG, SQLite"], kind: "store", x: 12, y: 352, h: 78 },
+            { id: "chroma", label: "Chroma", sub: ["local MiniLM", "embeddings"], kind: "store", x: 204, y: 352, h: 78 },
+            { id: "sandbox", label: "Sandbox", sub: ["static allowlist", "before any process"], kind: "service", x: 396, y: 352 },
+            { id: "guard", label: "Policy guard", sub: ["8 hard invariants,", "vetoes violations"], kind: "service", x: 588, y: 352 },
+          ],
+          edges: [
+            { from: "app", to: "engine", fromSide: "bottom", toSide: "top", toAt: 52, label: "HTTP" },
+            { from: "st", to: "engine", fromSide: "bottom", toSide: "top", toAt: 168, label: "replay" },
+            { from: "cli", to: "engine", fromSide: "bottom", toSide: "top", toAt: 284, label: "local" },
+            { from: "engine", to: "ckpt", toAt: 35, label: "save" },
+            { from: "engine", to: "diag", fromSide: "bottom", fromAt: 70, toSide: "top", toAt: 70, label: "turn" },
+            { from: "student", to: "diag", fromSide: "top", fromAt: 100, toSide: "bottom", toAt: 100, label: "mastery" },
+            { from: "diag", to: "gen", label: "plan" },
+            { from: "gen", to: "grade", label: "answer" },
+            { from: "grade", to: "adapt", label: "result" },
+            { from: "gen", to: "chroma", fromSide: "bottom", fromAt: 72, toSide: "top", toAt: 72, label: "retrieve" },
+            { from: "grade", to: "sandbox", label: "run tests" },
+            { from: "adapt", to: "guard", label: "proposal" },
+            { from: "gen", to: "llm", fromSide: "top", fromAt: 110, toSide: "bottom", toAt: 32, via: [[314, 218], [620, 218]], label: "generate" },
+            { from: "adapt", to: "llm", fromSide: "top", fromAt: 100, toSide: "bottom", toAt: 100, label: "classify" },
+            { from: "grade", to: "student", fromSide: "left", fromAt: 60, toSide: "bottom", toAt: 70, via: [[372, 300], [372, 446], [82, 446]], label: "update mastery" },
+          ],
+        },
         flows: [
           { name: "One teaching turn", steps: ["Load mastery", "Diagnose", "Plan action", "Retrieve material", "Generate problem", "Checkpoint and halt", "Student submits", "Execute and grade", "Update mastery", "Guarded adaptation"] },
           { name: "Prerequisite redirect", steps: ["Recursion fails twice", "Misconception implicates functions", "Guard confirms an unmastered prerequisite", "Teach functions", "Reassess", "Return to recursion"] },
@@ -723,49 +715,45 @@ export const portfolioData = {
       tagline: "Forecasting & inventory optimization",
       systemDesign: {
         overview: "Engine first: all data science and optimisation live in a framework-free Python package, and the FastAPI service and React console are thin adapters over it. Everything runs against a seeded market simulator with hidden ground truth, so forecast accuracy and profit are measured, not asserted.",
-        layers: [
-          {
-            name: "Data",
-            nodes: [
-              { label: "Market Twin", detail: "Seeded simulator of bookings, searches, sell-outs, cancellations and supplier offers: 36 destinations, 540 products, 3.13M bookings" },
-              { label: "Canonical contracts", detail: "pandera schemas for every table, so real TBO.com data can plug in through the same shape" },
-              { label: "Dataset store", detail: "Parquet files with manifests, queried through DuckDB views" },
-            ],
-          },
-          {
-            name: "Demand intelligence",
-            nodes: [
-              { label: "Point-in-time features", detail: "No feature can see data from after the decision week" },
-              { label: "Unconstraining", detail: "Recovers demand hidden by sell-outs before any model trains on it" },
-              { label: "Calibrated forecast", detail: "Prophet seasonality feeding LightGBM quantile models, with conformal calibration" },
-            ],
-          },
-          {
-            name: "Decisions",
-            nodes: [
-              { label: "Correlated scenarios", detail: "Gaussian-copula demand scenarios across destinations and travel weeks" },
-              { label: "Fast allocator", detail: "Greedy Lagrangian budget split for what-if answers in milliseconds" },
-              { label: "Exact optimizer", detail: "Scenario MILP on HiGHS maximising expected profit minus a CVaR risk penalty" },
-              { label: "Pricing, timing & risk", detail: "Selling price, buy week and worst-case exposure for every line" },
-            ],
-          },
-          {
-            name: "Service",
-            note: "FastAPI in Docker on Render",
-            nodes: [
-              { label: "Job queue", detail: "Long solves run as bounded background jobs with progress streamed over SSE" },
-              { label: "Persistence", detail: "PostgreSQL on Neon, with a SQLite fallback, for plans, runs and accounts" },
-              { label: "Assistant", detail: "Optional chat over read-only inventory tools, with a fallback endpoint and strict rate limits" },
-            ],
-          },
-          {
-            name: "Console",
-            nodes: [
-              { label: "Planning console", detail: "React, Vite, TanStack and ECharts: buy plans, pricing, timing and what-ifs" },
-              { label: "Typed client", detail: "TypeScript types generated from the API’s OpenAPI contract" },
-            ],
-          },
-        ],
+        diagram: {
+          width: 740,
+          height: 446,
+          groups: [
+            { id: "g-data", label: "Data & demand", x: 4, y: 8, w: 732, h: 110 },
+            { id: "g-dec", label: "Decisions", x: 4, y: 150, w: 732, h: 125 },
+            { id: "g-svc", label: "Service · Docker on Render", x: 188, y: 300, w: 548, h: 110 },
+          ],
+          nodes: [
+            { id: "twin", label: "Market Twin", sub: ["seeded simulator,", "3.13M bookings"], kind: "worker", x: 12, y: 36 },
+            { id: "store", label: "Parquet + DuckDB", sub: ["pandera contracts,", "manifests"], kind: "store", x: 204, y: 32, h: 78 },
+            { id: "feat", label: "Features", sub: ["point-in-time,", "unconstrained"], kind: "worker", x: 396, y: 36 },
+            { id: "fc", label: "Forecast", sub: ["Prophet → LightGBM", "quantile, conformal"], kind: "worker", x: 588, y: 36 },
+            { id: "greedy", label: "Fast allocator", sub: ["greedy Lagrangian,", "milliseconds"], kind: "worker", x: 12, y: 178 },
+            { id: "plan", label: "Pricing & risk", sub: ["sell price, buy", "week, exposure"], kind: "worker", x: 204, y: 178 },
+            { id: "milp", label: "Exact optimizer", sub: ["scenario MILP on", "HiGHS: profit", "minus CVaR"], kind: "worker", x: 396, y: 178 },
+            { id: "scen", label: "Scenarios", sub: ["Gaussian copula,", "weeks × places"], kind: "worker", x: 588, y: 178 },
+            { id: "console", label: "Console", sub: ["React, Vite,", "ECharts"], kind: "client", x: 12, y: 328 },
+            { id: "api", label: "FastAPI", sub: ["typed OpenAPI", "contract"], kind: "service", x: 204, y: 328 },
+            { id: "jobs", label: "Job queue", sub: ["bounded, progress", "over SSE"], kind: "queue", x: 396, y: 328 },
+            { id: "pg", label: "Postgres", sub: ["Neon, SQLite", "fallback"], kind: "store", x: 588, y: 324, h: 78 },
+          ],
+          edges: [
+            { from: "twin", to: "store", toAt: 39, label: "write" },
+            { from: "store", to: "feat", fromAt: 39, label: "DuckDB" },
+            { from: "feat", to: "fc", label: "train" },
+            { from: "fc", to: "scen", label: "quantiles" },
+            { from: "scen", to: "milp", fromAt: 35, toAt: 35, label: "draws" },
+            { from: "milp", to: "plan", fromAt: 35, label: "plan" },
+            { from: "greedy", to: "plan", label: "fast" },
+            { from: "console", to: "api", label: "REST" },
+            { from: "api", to: "greedy", fromSide: "top", fromAt: 26, toSide: "bottom", via: [[230, 290], [82, 290]], label: "what-if" },
+            { from: "plan", to: "api", fromSide: "bottom", fromAt: 96, toSide: "top", toAt: 96, label: "results" },
+            { from: "api", to: "jobs", label: "solve" },
+            { from: "jobs", to: "milp", label: "background", async: true },
+            { from: "jobs", to: "pg", toAt: 39, label: "runs" },
+            { from: "api", to: "pg", fromSide: "bottom", fromAt: 72, toSide: "bottom", via: [[276, 430], [658, 430]], label: "plans, accounts" },
+          ],
+        },
         flows: [
           { name: "Building a buy plan", steps: ["Set budget and season", "Features as of the decision week", "Forecast demand distributions", "Generate correlated scenarios", "Optimise profit − CVaR", "Re-check on fresh scenarios", "Explained buy plan"] },
           { name: "What-if", steps: ["Change budget or caps", "Greedy allocator", "Updated plan in milliseconds"] },
@@ -823,52 +811,48 @@ export const portfolioData = {
       tagline: "Geospatial route planning",
       systemDesign: {
         overview: "The optimizer runs in the visitor’s browser, not on a server, and never asks an LLM. Each festival edition ships as one immutable data bundle with precomputed travel matrices, so planning costs nothing per run, makes no external routing call and keeps working on a crowded street with no signal.",
-        layers: [
-          {
-            name: "Offline data build",
-            nodes: [
-              { label: "Sourced datasets", detail: "92 pandals, 487 restaurants, 33 cabins and 18 ghats, each with a source, verification status and confidence" },
-              { label: "Travel matrices", detail: "A ~400 × 400 walking matrix from OpenRouteService, computed once at build time" },
-              { label: "Edition bundle", detail: "One immutable, versioned 300–500 KB artifact: places, model coefficients, matrices and the Metro graph" },
-            ],
-          },
-          {
-            name: "Server",
-            note: "Supabase · Vercel",
-            nodes: [
-              { label: "Postgres with RLS", detail: "Edition data, utility weights and crowd coefficients, default-deny on every table" },
-              { label: "Anonymous-first accounts", detail: "Plan without signing in; home locations stored at locality level and stripped from share pages" },
-              { label: "Quota guard", detail: "Every external provider checks a quota row and degrades instead of spending at the cap" },
-            ],
-          },
-          {
-            name: "Client runtime",
-            note: "Next.js PWA",
-            nodes: [
-              { label: "Offline cache", detail: "Bundle in IndexedDB plus a service worker, so plans work without a connection" },
-              { label: "Planner wizard", detail: "Group, timings, transport, mobility and preferences, validated with Zod" },
-              { label: "Puja Mode", detail: "A live state machine over a frozen completed prefix of the day" },
-            ],
-          },
-          {
-            name: "Optimizer",
-            note: "pure TypeScript, under 300 ms on a mid-range phone",
-            nodes: [
-              { label: "Feasibility check", detail: "Impossible requests get a conflict report naming the clash, never an itinerary" },
-              { label: "Cluster skeleton", detail: "Beam search over 10–25 named neighbourhoods to stop north–south zig-zagging" },
-              { label: "Time simulation", detail: "Queue waits come from the crowd model at the hour of arrival" },
-              { label: "Local search", detail: "2-opt, Or-opt and swaps inside a hard 150 ms budget" },
-            ],
-          },
-          {
-            name: "Output",
-            nodes: [
-              { label: "Itinerary timeline", detail: "Every choice carries a structured, translatable rationale" },
-              { label: "Return home", detail: "A group split point chosen from every member’s journey, with last-train awareness" },
-              { label: "MapLibre map", detail: "OpenFreeMap tiles, with an accessible list when the map cannot load" },
-            ],
-          },
-        ],
+        diagram: {
+          width: 740,
+          height: 512,
+          groups: [
+            { id: "g-build", label: "Offline build", x: 4, y: 8, w: 544, h: 118 },
+            { id: "g-sb", label: "Supabase", x: 580, y: 8, w: 156, h: 118 },
+            { id: "g-pwa", label: "Next.js PWA · Vercel", x: 4, y: 150, w: 732, h: 334 },
+            { id: "g-opt", label: "Optimizer", x: 8, y: 272, w: 724, h: 106 },
+          ],
+          nodes: [
+            { id: "data", label: "Sourced data", sub: ["92 pandals, 487", "restaurants, ghats"], kind: "store", x: 12, y: 36, h: 78 },
+            { id: "mat", label: "Travel matrices", sub: ["~400 × 400 walking,", "OpenRouteService"], kind: "worker", x: 204, y: 40 },
+            { id: "bundle", label: "Edition bundle", sub: ["300–500 KB,", "versioned artifact"], kind: "store", x: 396, y: 36, h: 78 },
+            { id: "pg", label: "Postgres + RLS", sub: ["deny by default,", "provider quotas"], kind: "store", x: 588, y: 36, h: 78 },
+            { id: "wizard", label: "Planner wizard", sub: ["group, timings,", "mobility, Zod"], kind: "service", x: 12, y: 178 },
+            { id: "cache", label: "Offline cache", sub: ["IndexedDB +", "service worker"], kind: "store", x: 396, y: 174, h: 78 },
+            { id: "acct", label: "Accounts", sub: ["anonymous-first,", "locality-level home"], kind: "service", x: 588, y: 178 },
+            { id: "feas", label: "Feasibility", sub: ["conflict report,", "never a bad plan"], kind: "worker", x: 12, y: 300 },
+            { id: "skel", label: "Clusters", sub: ["beam search over", "10–25 areas"], kind: "worker", x: 204, y: 300 },
+            { id: "sim", label: "Time simulation", sub: ["crowd model sets", "queue at arrival"], kind: "worker", x: 396, y: 300 },
+            { id: "ls", label: "Local search", sub: ["2-opt, Or-opt,", "150 ms budget"], kind: "worker", x: 588, y: 300 },
+            { id: "puja", label: "Puja Mode", sub: ["freeze completed,", "re-plan the rest"], kind: "service", x: 12, y: 402 },
+            { id: "map", label: "MapLibre map", sub: ["OpenFreeMap tiles,", "list fallback"], kind: "service", x: 396, y: 402 },
+            { id: "timeline", label: "Itinerary", sub: ["timeline + reasons,", "return-home split"], kind: "service", x: 588, y: 402 },
+          ],
+          edges: [
+            { from: "data", to: "mat", fromAt: 35, label: "geo" },
+            { from: "mat", to: "bundle", toAt: 39, label: "pack" },
+            { from: "pg", to: "bundle", label: "model" },
+            { from: "bundle", to: "cache", label: "fetch new edition" },
+            { from: "acct", to: "pg", label: "RLS" },
+            { from: "wizard", to: "feas", fromSide: "bottom", fromAt: 120, toSide: "top", toAt: 120, label: "request" },
+            { from: "cache", to: "sim", label: "bundle" },
+            { from: "feas", to: "skel" },
+            { from: "skel", to: "sim" },
+            { from: "sim", to: "ls" },
+            { from: "ls", to: "timeline", label: "plan" },
+            { from: "timeline", to: "map", label: "draw" },
+            { from: "timeline", to: "puja", fromSide: "bottom", toSide: "bottom", toAt: 70, via: [[658, 500], [82, 500]], label: "live day" },
+            { from: "puja", to: "feas", fromSide: "top", fromAt: 110, toSide: "bottom", toAt: 110, label: "replan" },
+          ],
+        },
         flows: [
           { name: "Planning a day", steps: ["Wizard input", "Cached edition bundle", "Feasibility check", "Cluster skeleton", "Order stops", "Simulate queues by hour", "Insert lunch, ghat and cabin", "Local improvement", "Return-home split", "Explained itinerary"] },
           { name: "Live replan in Puja Mode", steps: ["“Too crowded” or “Hungry now”", "Freeze completed stops", "Re-optimise the rest of the day", "Show what changed and the time saved"] },
@@ -917,41 +901,40 @@ export const portfolioData = {
       tagline: "Multi-agent due diligence",
       systemDesign: {
         overview: "A supervisor-orchestrated pipeline of structured agents rather than chat agents: each reads a shared pipeline context, calls the model, validates its output against a Pydantic schema and appends the result. Runs happen in the background while the console polls progress through five phases.",
-        layers: [
-          {
-            name: "Client",
-            note: "Next.js on Vercel",
-            nodes: [
-              { label: "Analysis console", detail: "Submit a company URL or pitch text; TanStack Query polls phase progress" },
-              { label: "Auth & plans", detail: "NextAuth sign-in, with plan limits and pipeline mode set per user" },
-            ],
-          },
-          {
-            name: "API",
-            note: "FastAPI on Render",
-            nodes: [
-              { label: "Analyze endpoint", detail: "Per-user rate limits keyed by plan; quota reserved before a run starts" },
-              { label: "Background orchestrator", detail: "Five-phase pipeline as a background task with a 300 s timeout" },
-            ],
-          },
-          {
-            name: "Agents",
-            nodes: [
-              { label: "Data structuring", detail: "Scrapes or reads the input, strips marketing language and extracts a company brief" },
-              { label: "Parallel analysts", detail: "Market, competitor, skeptic, assumption and execution agents run concurrently over web search" },
-              { label: "Contradiction audit", detail: "Cross-checks the analysts against each other and resolves or flags conflicts" },
-              { label: "Synthesis & scoring", detail: "Investment memo, red flags and a weighted 0–100 score with a signal" },
-            ],
-          },
-          {
-            name: "Data & services",
-            nodes: [
-              { label: "Postgres on Neon", detail: "Raw agent outputs as JSON, plus relational competitors, assumptions, risks and score breakdowns" },
-              { label: "Gemini model client", detail: "Structured JSON output, exponential backoff on rate limits, cost telemetry per run" },
-              { label: "Serper web search", detail: "Live market, competitor and risk evidence, cached in memory with a TTL" },
-            ],
-          },
-        ],
+        diagram: {
+          width: 740,
+          height: 446,
+          groups: [
+            { id: "g-an", label: "Five analysts · in parallel", x: 4, y: 224, w: 732, h: 93 },
+          ],
+          nodes: [
+            { id: "console", label: "Console", sub: ["Next.js on Vercel,", "NextAuth, polling"], kind: "client", x: 12, y: 16 },
+            { id: "api", label: "Analyze API", sub: ["FastAPI on Render,", "quota reserved"], kind: "service", x: 12, y: 124 },
+            { id: "orch", label: "Orchestrator", sub: ["5 phases, 300 s", "timeout, refunds"], kind: "worker", x: 204, y: 124 },
+            { id: "struct", label: "Structuring", sub: ["scrape, strip hype,", "company brief"], kind: "worker", x: 396, y: 124 },
+            { id: "serper", label: "Serper search", sub: ["live evidence,", "TTL cache"], kind: "external", x: 588, y: 124 },
+            { id: "mkt", label: "Market", sub: ["size and timing"], kind: "worker", x: 12, y: 252, w: 132 },
+            { id: "comp", label: "Competitor", sub: ["who else wins"], kind: "worker", x: 158, y: 252, w: 132 },
+            { id: "skep", label: "Skeptic", sub: ["what breaks it"], kind: "worker", x: 304, y: 252, w: 132 },
+            { id: "asm", label: "Assumptions", sub: ["claims to test"], kind: "worker", x: 450, y: 252, w: 132 },
+            { id: "exec", label: "Execution", sub: ["can they ship"], kind: "worker", x: 596, y: 252, w: 132 },
+            { id: "audit", label: "Contradictions", sub: ["cross-checks the", "five, flags gaps"], kind: "worker", x: 12, y: 356 },
+            { id: "synth", label: "Synthesis", sub: ["memo, red flags,", "0–100 score"], kind: "worker", x: 204, y: 356 },
+            { id: "neon", label: "Neon Postgres", sub: ["raw JSON + tables,", "score breakdown"], kind: "store", x: 396, y: 352, h: 78 },
+            { id: "gemini", label: "Gemini", sub: ["structured JSON,", "backoff, cost log"], kind: "external", x: 588, y: 356 },
+          ],
+          edges: [
+            { from: "console", to: "api", label: "POST · poll" },
+            { from: "api", to: "orch", label: "start" },
+            { from: "orch", to: "struct", label: "run" },
+            { from: "struct", to: "g-an", fromSide: "bottom", toSide: "top", toAt: 462, label: "brief" },
+            { from: "g-an", to: "serper", fromSide: "top", fromAt: 654, toSide: "bottom", label: "search" },
+            { from: "g-an", to: "gemini", fromSide: "bottom", fromAt: 654, toSide: "top", label: "LLM calls" },
+            { from: "g-an", to: "audit", fromSide: "bottom", fromAt: 78, toSide: "top", label: "5 reports" },
+            { from: "audit", to: "synth", label: "merge" },
+            { from: "synth", to: "neon", toAt: 39, label: "store" },
+          ],
+        },
         flows: [
           { name: "One analysis", steps: ["Submit URL or text", "Reserve quota", "Scrape and structure", "Five analysts in parallel", "Contradiction audit", "Synthesis", "Weighted score", "Stored memo"] },
           { name: "Failure path", steps: ["Agent returns invalid JSON", "Retry with backoff", "Record the error and continue", "Run exceeds 300 s", "Marked failed and quota refunded"] },
@@ -988,53 +971,52 @@ export const portfolioData = {
       tagline: "Financial risk analysis",
       systemDesign: {
         overview: "One FastAPI service runs a seven-stage forensic pipeline as a background task. Most of the Corporate Integrity Score is deterministic arithmetic on financial statements; a model is used only where text must be read, at temperature 0 with every prompt and response stored.",
-        layers: [
-          {
-            name: "Data sources",
-            note: "all free",
-            nodes: [
-              { label: "Yahoo Finance", detail: "Income, balance-sheet and cash-flow statements through yfinance" },
-              { label: "SEC EDGAR XBRL", detail: "Every value ever filed, amendments included, with no API key" },
-              { label: "News RSS", detail: "Google News, Yahoo Finance and Reuters headlines" },
-            ],
-          },
-          {
-            name: "Forensic modules",
-            note: "deterministic",
-            nodes: [
-              { label: "Revenue quality", detail: "Revenue growth against operating cash flow, and receivables drift" },
-              { label: "Cash-flow integrity", detail: "Sloan accrual ratio across reporting periods" },
-              { label: "Earnings quality", detail: "Margin swings and earnings volatility measured against revenue" },
-              { label: "Debt stress", detail: "Leverage, debt growth and an interest-coverage proxy" },
-            ],
-          },
-          {
-            name: "Text modules",
-            nodes: [
-              { label: "Governance risk", detail: "Gemini 2.5 Flash at temperature 0 reads the news for governance events" },
-              { label: "News tone", detail: "VADER sentiment: rule-based, deterministic and negation-aware" },
-              { label: "Narrative consistency", detail: "Shown with zero weight until a real transcript source exists" },
-            ],
-          },
-          {
-            name: "Scoring & verification",
-            nodes: [
-              { label: "Integrity score", detail: "Weighted average over the modules that returned signal, with a confidence tier" },
-              { label: "As-filed score", detail: "The same modules re-run on figures as originally filed, shown beside the headline" },
-              { label: "Restatement detector", detail: "Flags any already-filed value that changed in a later amendment" },
-              { label: "Analyst report", detail: "A written report generated from the stored scores and red flags" },
-            ],
-          },
-          {
-            name: "Service",
-            note: "FastAPI on Render · Next.js on Vercel",
-            nodes: [
-              { label: "Postgres", detail: "Results, red flags, reports, watchlists and an audit trail of every run" },
-              { label: "Background worker", detail: "Per-stage database sessions; a reaper marks runs stuck past 10 minutes as interrupted" },
-              { label: "Guards", detail: "JWT with revocation, rate limits, a monthly free quota and a daily Gemini budget" },
-            ],
-          },
-        ],
+        diagram: {
+          width: 740,
+          height: 664,
+          groups: [
+            { id: "g-for", label: "Forensic modules", x: 196, y: 232, w: 160, h: 290 },
+            { id: "g-txt", label: "Text modules", x: 388, y: 232, w: 160, h: 290 },
+          ],
+          nodes: [
+            { id: "console", label: "Console", sub: ["Next.js on Vercel,", "polls every 3 s"], kind: "client", x: 12, y: 16 },
+            { id: "yahoo", label: "Yahoo Finance", sub: ["statements via", "yfinance"], kind: "external", x: 204, y: 16 },
+            { id: "rss", label: "News RSS", sub: ["Google, Yahoo,", "Reuters headlines"], kind: "external", x: 396, y: 16 },
+            { id: "edgar", label: "SEC EDGAR", sub: ["XBRL, every filed", "value, no key"], kind: "external", x: 588, y: 16 },
+            { id: "api", label: "FastAPI", sub: ["Render, JWT with", "revocation, quotas"], kind: "service", x: 12, y: 128 },
+            { id: "worker", label: "Run worker", sub: ["fetch → modules → score → report, each stage in its own DB session", "a reaper marks runs stuck over 10 minutes as interrupted"], kind: "worker", x: 204, y: 128, w: 524 },
+            { id: "pg", label: "Postgres", sub: ["results, red flags,", "audit trail"], kind: "store", x: 12, y: 260, h: 78 },
+            { id: "rev", label: "Revenue quality", sub: ["growth vs cash flow"], kind: "worker", x: 204, y: 260 },
+            { id: "cash", label: "Cash integrity", sub: ["Sloan accruals"], kind: "worker", x: 204, y: 325 },
+            { id: "earn", label: "Earnings", sub: ["margin, volatility"], kind: "worker", x: 204, y: 390 },
+            { id: "debt", label: "Debt stress", sub: ["leverage, coverage"], kind: "worker", x: 204, y: 455 },
+            { id: "gov", label: "Governance", sub: ["Gemini 2.5 Flash,", "temperature 0"], kind: "worker", x: 396, y: 260 },
+            { id: "tone", label: "News tone", sub: ["VADER, rule-based"], kind: "worker", x: 396, y: 340 },
+            { id: "narr", label: "Narrative", sub: ["zero weight until", "transcripts exist"], kind: "worker", x: 396, y: 405, dormant: true },
+            { id: "asf", label: "As-filed score", sub: ["modules re-run on", "first-filed values"], kind: "worker", x: 588, y: 260 },
+            { id: "rest", label: "Restatements", sub: ["values a later", "amendment changed"], kind: "worker", x: 588, y: 370 },
+            { id: "score", label: "Integrity score", sub: ["weighted over modules with signal + confidence tier"], kind: "worker", x: 204, y: 560, w: 336 },
+            { id: "report", label: "Analyst report", sub: ["from stored scores", "and red flags"], kind: "worker", x: 588, y: 560 },
+          ],
+          edges: [
+            { from: "console", to: "api", label: "REST" },
+            { from: "api", to: "worker", label: "start" },
+            { from: "yahoo", to: "worker", toAt: 70, label: "statements" },
+            { from: "rss", to: "worker", toAt: 262, label: "headlines" },
+            { from: "edgar", to: "worker", toAt: 454, label: "XBRL" },
+            { from: "worker", to: "g-for", fromSide: "bottom", fromAt: 70, toSide: "top", toAt: 78 },
+            { from: "worker", to: "g-txt", fromSide: "bottom", fromAt: 262, toSide: "top", toAt: 78 },
+            { from: "worker", to: "asf", fromSide: "bottom", fromAt: 454, toSide: "top", label: "filing history" },
+            { from: "asf", to: "rest", label: "compare" },
+            { from: "worker", to: "pg", fromSide: "left", fromAt: 55, toSide: "right", via: [[180, 183], [180, 299]] },
+            { from: "pg", to: "api", fromSide: "top", toSide: "bottom", label: "results" },
+            { from: "g-for", to: "score", fromSide: "bottom", fromAt: 78, toSide: "top", toAt: 70, label: "4 signals" },
+            { from: "g-txt", to: "score", fromSide: "bottom", fromAt: 78, toSide: "top", toAt: 262, label: "2 signals" },
+            { from: "rest", to: "report", label: "flags" },
+            { from: "score", to: "report", fromAt: 27, toAt: 27, label: "score" },
+            { from: "report", to: "pg", fromSide: "bottom", toSide: "bottom", via: [[658, 650], [82, 650]], label: "stored" },
+          ],
+        },
         flows: [
           { name: "Analysing a ticker", steps: ["Enter a ticker", "Auth, quota and cache check", "Fetch statements", "Four forensic modules", "Governance and news tone", "Renormalised score", "Report", "Console polls every 3 s"] },
           { name: "As-filed check", steps: ["Pull EDGAR filing history", "Earliest-filed value per period", "Re-run forensic modules", "Score delta and restatement flags"] },
