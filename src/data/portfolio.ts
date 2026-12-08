@@ -21,6 +21,15 @@ export type ProjectResults =
       note: string;
     };
 
+export type SystemDesignNode = { label: string; detail: string; dormant?: true };
+export type SystemDesignLayer = { name: string; note?: string; nodes: SystemDesignNode[] };
+export type SystemDesign = {
+  overview: string;
+  layers: SystemDesignLayer[];
+  flows?: { name: string; steps: string[] }[];
+  decisions: { title: string; detail: string }[];
+};
+
 export type Project = {
   title: string;
   slug: string;
@@ -30,6 +39,8 @@ export type Project = {
   tagline: string;
   // 1200x750 screenshot of the project's own home page, shown on the home page cards.
   previewImage?: string;
+  systemDesign?: SystemDesign;
+  // Legacy fallback until every project has systemDesign.
   architecture?: { label: string; detail: string }[];
   proofPoint?: string;
   results?: ProjectResults;
@@ -155,6 +166,10 @@ export const siteCopy = {
   lowerIsBetter: "Lower is better.",
   problem: "Problem",
   systemDesign: "System design",
+  systemDesignFlows: "How data moves",
+  systemDesignDecisions: "Design decisions",
+  systemDesignDormant: "Built, switched off",
+  systemDesignCaption: "Architecture as deployed. Arrows show the direction data moves.",
   architectureCaption: "Simplified conceptual architecture",
   features: "Key features",
   relatedWork: "Related work",
@@ -375,12 +390,71 @@ export const portfolioData = {
       slug: "aspirova",
       previewImage: "/project-previews/aspirova.webp",
       tagline: "Career intelligence · opportunity discovery",
-      architecture: [
-        { label: "ATS sources", detail: "Company pages" },
-        { label: "Crawler", detail: "Daily ingestion" },
-        { label: "Index", detail: "Text + vectors" },
-        { label: "Search", detail: "Student UI" },
-      ],
+      systemDesign: {
+        overview: "A modular monolith with a hard split between a batch write path on free scheduled compute and a cached read path on one small always-on API. Postgres is the store, the search index and the email queue, so no heavy work ever runs inside a user’s request.",
+        layers: [
+          {
+            name: "Sources",
+            note: "16 live crawlers",
+            nodes: [
+              { label: "ATS boards", detail: "Greenhouse, Lever, Ashby, Workday, SmartRecruiters and more — one board per company" },
+              { label: "Aggregators", detail: "Unstop, Devpost, Devfolio and remote-job boards" },
+              { label: "Public sector & curated", detail: "ISRO, DRDO, MeitY and community-maintained GitHub lists" },
+            ],
+          },
+          {
+            name: "Write path",
+            note: "GitHub Actions cron, daily",
+            nodes: [
+              { label: "Source adapters", detail: "One adapter per source. Boards are fetched concurrently and a failing board never aborts the batch" },
+              { label: "Ingest & dedup", detail: "Raw listings collapse into one canonical opportunity: company blocking, trigram ≥ 0.90 and matching location" },
+              { label: "Lifecycle guards", detail: "Deadlines, liveness checks and absence-based retirement, gated by source coverage" },
+              { label: "Deterministic enrichment", detail: "Skills, stated pay, role level and extractive summaries, with provenance recorded" },
+            ],
+          },
+          {
+            name: "Data",
+            note: "Postgres 17 · DigitalOcean, Singapore",
+            nodes: [
+              { label: "Canonical store", detail: "Opportunities, companies, provenance links and raw crawl evidence" },
+              { label: "Search index", detail: "tsvector full-text with GIN, pg_trgm fallback for typos" },
+              { label: "Email outbox", detail: "Queued send intents with budgeted leases, committed before any provider call" },
+              { label: "pgvector", detail: "Résumé and listing embeddings behind one AI client with a daily spend cap", dormant: true },
+            ],
+          },
+          {
+            name: "Read path",
+            note: "always on",
+            nodes: [
+              { label: "Next.js on Cloudflare Workers", detail: "OpenNext; ISR pages cached in R2 with D1 tags, regenerated on change" },
+              { label: "FastAPI on Render", detail: "One 512 MB instance: two-tier read cache and fail-open rate limits" },
+              { label: "Supabase", detail: "Auth (Google, GitHub, email) and résumé storage" },
+            ],
+          },
+          {
+            name: "Delivery & operations",
+            nodes: [
+              { label: "Email via Resend", detail: "Daily digest plus company, closing-soon and saved-search alerts" },
+              { label: "Telegram & search indexing", detail: "Daily channel posts and Google Indexing pings for new pages" },
+              { label: "Backups", detail: "Nightly dump to Cloudflare R2, verified by a scheduled restore drill" },
+            ],
+          },
+        ],
+        flows: [
+          { name: "Daily ingestion", steps: ["Cron at 01:19 UTC", "Fetch boards and feeds", "Store raw listings", "Dedup to canonical", "Retire and liveness checks", "Revalidate changed pages", "Instant alerts"] },
+          { name: "Reading a listing", steps: ["Browser", "Cloudflare edge (cached HTML)", "FastAPI", "In-process cache", "Postgres full-text query", "JSON"] },
+          { name: "Keeping pages fresh", steps: ["Crawl compares nine rendered fields", "Batch of changed slugs", "Signed revalidate call", "Worker regenerates only those pages"] },
+        ],
+        decisions: [
+          { title: "The write path never shares a request with the read path", detail: "Crawling, dedup and enrichment run on free scheduled GitHub Actions compute. The paid API instance only serves cached reads and never runs a crawl or a headless browser." },
+          { title: "One Postgres does four jobs", detail: "Relational store, full-text search, vector index and email queue. Elasticsearch, Pinecone and a message broker each wait for a measured trigger instead of being added up front." },
+          { title: "False splits over false merges", detail: "The 0.90 trigram threshold was measured on real titles, and location must agree: GitLab posts ten genuinely different “Senior Solutions Architect” roles that title-only matching collapsed into one." },
+          { title: "Absence is evidence only when the crawl could have seen the listing", detail: "Only sources that enumerate their full inventory may retire listings on absence, behind a 50% coverage guard — added after a rolling-window feed wrongly closed about 2,000 live jobs, all 1,981 of which were reopened." },
+          { title: "Regenerate pages on visible change, not on a timer", detail: "Comparing the nine rendered fields instead of the raw payload hash cut false regenerations from 31% to 12% of listings per crawl; the earlier cost spike came from a 60-second fetch window silently capping a 7-day page cache." },
+          { title: "Best-effort dependencies fail open", detail: "When Upstash hit its 500,000-request cap, every cache call failed quietly and all traffic fell through to Postgres. An in-process first cache tier now serves hits with no network call." },
+          { title: "AI is a seam, not a dependency", detail: "A single AI client with a daily spend cap backs embeddings and generation, but stays off until it pays for itself. Deterministic summaries are tagged by provenance so AI output can replace them later." },
+        ],
+      },
       maturity: "Production",
       demo: "Available",
       featured: true,

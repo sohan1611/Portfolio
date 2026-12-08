@@ -396,3 +396,13 @@ does not match `:focus-visible`, and `transition-all` elements read as all-trans
   "Swapneel" finds the paper and a non-matching term shows the empty state; 375px has no
   overflow. The working tree also held the Visual enhancement session's uncommitted edits, so
   only the paper changes were committed.
+
+## 2026-12-08 — Work order 35 (Claude → Codex)
+- Task: replace the generic 4-box System design with a real architecture, Aspirova first.
+  Claude derived it from the Aspirova repo (docs 02-04, decision log, crawler/pipeline/cache code)
+  and its build sessions. New SystemDesign type (layers, flows, decisions, dormant nodes),
+  ui/SystemDesign.tsx renderer, page wiring with the legacy figure kept as fallback.
+- Codex: wrote portfolio.ts and SystemDesign.tsx; EPERM on page.tsx and .agents, left a patch.
+- Review: Claude applied the patch and moved the auto-fit node grid from lg to xl (avoids 3+1
+  orphans). Lint silent, build green, no S:0/$RC; checked desktop and 375px (no overflow);
+  NetCoop still renders the legacy figure.
