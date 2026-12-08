@@ -442,3 +442,11 @@ does not match `:focus-visible`, and `transition-all` elements read as all-trans
   quota refund on failure.
 - Codex: inserted the block after the tagline verbatim.
 - Review: verified pass. Lint silent, build green, section and anchor now in the export.
+
+## 2026-12-08 — Work order 41 (Claude → Codex)
+- Task: SentinelIQ systemDesign (data only; no section before) from the SentinelIQ repo
+  PROJECT_STATE, docs/architecture.md, data-sources.md and scoring-methodology.md: seven-stage
+  pipeline, deterministic forensic modules, temperature-0 text modules, renormalised score,
+  EDGAR as-filed score and restatement flags, reaper.
+- Codex: inserted the block after the tagline verbatim.
+- Review: verified pass. Lint silent, build green, content in the export.

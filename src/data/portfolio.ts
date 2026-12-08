@@ -943,6 +943,70 @@ export const portfolioData = {
       title: "SentinelIQ",
       slug: "sentineliq",
       tagline: "Financial risk analysis",
+      systemDesign: {
+        overview: "One FastAPI service runs a seven-stage forensic pipeline as a background task. Most of the Corporate Integrity Score is deterministic arithmetic on financial statements; a model is used only where text must be read, at temperature 0 with every prompt and response stored.",
+        layers: [
+          {
+            name: "Data sources",
+            note: "all free",
+            nodes: [
+              { label: "Yahoo Finance", detail: "Income, balance-sheet and cash-flow statements through yfinance" },
+              { label: "SEC EDGAR XBRL", detail: "Every value ever filed, amendments included, with no API key" },
+              { label: "News RSS", detail: "Google News, Yahoo Finance and Reuters headlines" },
+            ],
+          },
+          {
+            name: "Forensic modules",
+            note: "deterministic",
+            nodes: [
+              { label: "Revenue quality", detail: "Revenue growth against operating cash flow, and receivables drift" },
+              { label: "Cash-flow integrity", detail: "Sloan accrual ratio across reporting periods" },
+              { label: "Earnings quality", detail: "Margin swings and earnings volatility measured against revenue" },
+              { label: "Debt stress", detail: "Leverage, debt growth and an interest-coverage proxy" },
+            ],
+          },
+          {
+            name: "Text modules",
+            nodes: [
+              { label: "Governance risk", detail: "Gemini 2.5 Flash at temperature 0 reads the news for governance events" },
+              { label: "News tone", detail: "VADER sentiment: rule-based, deterministic and negation-aware" },
+              { label: "Narrative consistency", detail: "Shown with zero weight until a real transcript source exists" },
+            ],
+          },
+          {
+            name: "Scoring & verification",
+            nodes: [
+              { label: "Integrity score", detail: "Weighted average over the modules that returned signal, with a confidence tier" },
+              { label: "As-filed score", detail: "The same modules re-run on figures as originally filed, shown beside the headline" },
+              { label: "Restatement detector", detail: "Flags any already-filed value that changed in a later amendment" },
+              { label: "Analyst report", detail: "A written report generated from the stored scores and red flags" },
+            ],
+          },
+          {
+            name: "Service",
+            note: "FastAPI on Render · Next.js on Vercel",
+            nodes: [
+              { label: "Postgres", detail: "Results, red flags, reports, watchlists and an audit trail of every run" },
+              { label: "Background worker", detail: "Per-stage database sessions; a reaper marks runs stuck past 10 minutes as interrupted" },
+              { label: "Guards", detail: "JWT with revocation, rate limits, a monthly free quota and a daily Gemini budget" },
+            ],
+          },
+        ],
+        flows: [
+          { name: "Analysing a ticker", steps: ["Enter a ticker", "Auth, quota and cache check", "Fetch statements", "Four forensic modules", "Governance and news tone", "Renormalised score", "Report", "Console polls every 3 s"] },
+          { name: "As-filed check", steps: ["Pull EDGAR filing history", "Earliest-filed value per period", "Re-run forensic modules", "Score delta and restatement flags"] },
+          { name: "Interrupted run", steps: ["Free instance restarts mid-analysis", "Reaper finds a run stuck over 10 minutes", "Marked interrupted", "User re-runs"] },
+        ],
+        decisions: [
+          { title: "Arithmetic where arithmetic is enough", detail: "Four of the five weighted modules are deterministic formulas on financial statements. The model only reads text, where rules cannot." },
+          { title: "Reproducible AI scores", detail: "Score-bearing model calls run at temperature 0 on a pinned model ID, and the prompt and raw response are stored with the result as provenance." },
+          { title: "No dilution by neutral fill", detail: "A module that fails is dropped from both sides of the weighted average instead of being filled with 50, and a confidence tier states how many modules had real signal." },
+          { title: "Honest about what it cannot measure", detail: "The narrative module reads news mood, not management transcripts, so it carries zero weight. Thin news coverage yields a neutral, low-confidence governance score rather than a clean 100." },
+          { title: "As-filed and restated, side by side", detail: "EDGAR keeps every amendment, so the forensic modules also run on the numbers as first filed. That score never moves the headline; the gap between the two is itself a warning sign." },
+          { title: "The pipeline never aborts", detail: "Each stage has its own error handling and database session, so the run always completes, and an in-process reaper cleans up after free-tier restarts." },
+          { title: "Built to run for $0", detail: "No Redis and no job queue: a single process with an in-memory cache. Re-opening a cached analysis is logged for the audit trail but does not use up the monthly free quota." },
+        ],
+      },
       maturity: "In development",
       demo: "Temporarily unavailable",
       domains: ["AI systems"],
