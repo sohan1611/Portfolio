@@ -464,3 +464,8 @@ does not match `:focus-visible`, and `transition-all` elements read as all-trans
   zero weight; no transcripts are analysed) and describe statements + SEC EDGAR + news.
 - Codex: all eight replacements made.
 - Review: Claude restored one dropped indent. Lint silent, build green, old claims gone from the export.
+
+## 2026-12-09 — Work order 44 (Claude → Codex)
+- Task: replace the card-grid system-design layers with a zero-dependency SVG architecture diagram (SystemDiagram.tsx: hand-placed nodes, routed orthogonal edges, groups, cylinders, queues, legend, sr-only transcript, scroll on phones) and enter Aspirova's diagram data.
+- Codex: added diagram types and copy, SystemDiagram.tsx, the SystemDesign branch and Aspirova's 16 nodes and 13 connections.
+- Review: verified pass (lint silent, build clean, no streaming markers, checked at 1280px and 375px with no page overflow).

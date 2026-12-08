@@ -23,9 +23,44 @@ export type ProjectResults =
 
 export type SystemDesignNode = { label: string; detail: string; dormant?: true };
 export type SystemDesignLayer = { name: string; note?: string; nodes: SystemDesignNode[] };
+export type DiagramSide = "top" | "right" | "bottom" | "left";
+export type DiagramNodeKind = "client" | "service" | "worker" | "store" | "queue" | "external";
+export type DiagramNode = {
+  id: string;
+  label: string;
+  sub?: string[];
+  kind: DiagramNodeKind;
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+  dormant?: true;
+};
+export type DiagramGroup = { id: string; label: string; x: number; y: number; w: number; h: number };
+export type DiagramEdge = {
+  from: string;
+  to: string;
+  label?: string;
+  async?: true;
+  fromSide?: DiagramSide;
+  toSide?: DiagramSide;
+  fromAt?: number;
+  toAt?: number;
+  via?: [number, number][];
+  bend?: number;
+  labelAt?: [number, number];
+};
+export type SystemDiagram = {
+  width: number;
+  height: number;
+  groups: DiagramGroup[];
+  nodes: DiagramNode[];
+  edges: DiagramEdge[];
+};
 export type SystemDesign = {
   overview: string;
-  layers: SystemDesignLayer[];
+  diagram?: SystemDiagram;
+  layers?: SystemDesignLayer[];
   flows?: { name: string; steps: string[] }[];
   decisions: { title: string; detail: string }[];
 };
@@ -168,6 +203,22 @@ export const siteCopy = {
   systemDesignDecisions: "Design decisions",
   systemDesignDormant: "Built, switched off",
   systemDesignCaption: "Architecture as built. Each layer feeds or calls the layer below it.",
+  systemDiagramCaption: "Architecture as built. Solid arrows are requests and writes; dashed arrows run in the background.",
+  systemDiagramScrollHint: "Scroll sideways to see the whole diagram.",
+  systemDiagramLabel: "System diagram",
+  systemDiagramComponents: "Components",
+  systemDiagramConnections: "Connections",
+  systemDiagramLegend: {
+    client: "Client",
+    service: "Service",
+    worker: "Scheduled worker",
+    store: "Data store",
+    queue: "Queue",
+    external: "External service",
+    call: "Request or write",
+    async: "Background",
+    dormant: "Built, switched off",
+  },
   features: "Key features",
   relatedWork: "Related work",
   team: "Team",
@@ -389,54 +440,49 @@ export const portfolioData = {
       tagline: "Career intelligence · opportunity discovery",
       systemDesign: {
         overview: "A modular monolith with a hard split between a batch write path on free scheduled compute and a cached read path on one small always-on API. Postgres is the store, the search index and the email queue, so no heavy work ever runs inside a user’s request.",
-        layers: [
-          {
-            name: "Sources",
-            note: "16 live crawlers",
-            nodes: [
-              { label: "ATS boards", detail: "Greenhouse, Lever, Ashby, Workday, SmartRecruiters and more — one board per company" },
-              { label: "Aggregators", detail: "Unstop, Devpost, Devfolio and remote-job boards" },
-              { label: "Public sector & curated", detail: "ISRO, DRDO, MeitY and community-maintained GitHub lists" },
-            ],
-          },
-          {
-            name: "Write path",
-            note: "GitHub Actions cron, daily",
-            nodes: [
-              { label: "Source adapters", detail: "One adapter per source. Boards are fetched concurrently and a failing board never aborts the batch" },
-              { label: "Ingest & dedup", detail: "Raw listings collapse into one canonical opportunity: company blocking, trigram ≥ 0.90 and matching location" },
-              { label: "Lifecycle guards", detail: "Deadlines, liveness checks and absence-based retirement, gated by source coverage" },
-              { label: "Deterministic enrichment", detail: "Skills, stated pay, role level and extractive summaries, with provenance recorded" },
-            ],
-          },
-          {
-            name: "Data",
-            note: "Postgres 17 · DigitalOcean, Singapore",
-            nodes: [
-              { label: "Canonical store", detail: "Opportunities, companies, provenance links and raw crawl evidence" },
-              { label: "Search index", detail: "tsvector full-text with GIN, pg_trgm fallback for typos" },
-              { label: "Email outbox", detail: "Queued send intents with budgeted leases, committed before any provider call" },
-              { label: "pgvector", detail: "Résumé and listing embeddings behind one AI client with a daily spend cap", dormant: true },
-            ],
-          },
-          {
-            name: "Read path",
-            note: "always on",
-            nodes: [
-              { label: "Next.js on Cloudflare Workers", detail: "OpenNext; ISR pages cached in R2 with D1 tags, regenerated on change" },
-              { label: "FastAPI on Render", detail: "One 512 MB instance: two-tier read cache and fail-open rate limits" },
-              { label: "Supabase", detail: "Auth (Google, GitHub, email) and résumé storage" },
-            ],
-          },
-          {
-            name: "Delivery & operations",
-            nodes: [
-              { label: "Email via Resend", detail: "Daily digest plus company, closing-soon and saved-search alerts" },
-              { label: "Telegram & search indexing", detail: "Daily channel posts and Google Indexing pings for new pages" },
-              { label: "Backups", detail: "Nightly dump to Cloudflare R2, verified by a scheduled restore drill" },
-            ],
-          },
-        ],
+        diagram: {
+          width: 740,
+          height: 632,
+          groups: [
+            { id: "g-sources", label: "16 source crawlers", x: 4, y: 76, w: 160, h: 324 },
+            { id: "g-write", label: "Write path · cron", x: 188, y: 76, w: 160, h: 418 },
+            { id: "g-read", label: "Read path", x: 576, y: 76, w: 160, h: 324 },
+            { id: "g-out", label: "Delivery & ops", x: 188, y: 518, w: 548, h: 106 },
+          ],
+          nodes: [
+            { id: "browser", label: "Student browser", kind: "client", x: 584, y: 16 },
+            { id: "ats", label: "ATS boards", sub: ["Greenhouse, Lever,", "Ashby, Workday"], kind: "external", x: 12, y: 104 },
+            { id: "agg", label: "Aggregators", sub: ["Unstop, Devpost,", "Devfolio and", "remote-job boards"], kind: "external", x: 12, y: 208 },
+            { id: "pub", label: "Public & curated", sub: ["ISRO, DRDO, MeitY,", "GitHub lists"], kind: "external", x: 12, y: 312 },
+            { id: "adapters", label: "Source adapters", sub: ["concurrent fetch,", "isolated failures"], kind: "worker", x: 196, y: 104 },
+            { id: "ingest", label: "Ingest & dedup", sub: ["trigram ≥ 0.90 +", "same location"], kind: "worker", x: 196, y: 208 },
+            { id: "life", label: "Lifecycle", sub: ["retire, liveness,", "enrich skills, pay"], kind: "worker", x: 196, y: 312 },
+            { id: "notify", label: "Notifications", sub: ["digests, alerts,", "Telegram posts"], kind: "worker", x: 196, y: 416 },
+            { id: "pg", label: "Postgres 17", sub: ["DigitalOcean, SGP", "", "canonical listings", "+ provenance", "tsvector + pg_trgm", "pgvector (off)"], kind: "store", x: 400, y: 104, h: 262 },
+            { id: "outbox", label: "Email outbox", sub: ["Postgres table,", "leased sends"], kind: "queue", x: 400, y: 416 },
+            { id: "next", label: "Next.js", sub: ["Cloudflare Workers,", "ISR pages in R2"], kind: "service", x: 584, y: 104 },
+            { id: "api", label: "FastAPI", sub: ["Render, 512 MB", "L1 cache, fail-open", "rate limits"], kind: "service", x: 584, y: 208 },
+            { id: "supa", label: "Supabase", sub: ["auth and résumé", "storage"], kind: "external", x: 584, y: 320 },
+            { id: "tg", label: "Telegram", sub: ["channel posts +", "Google Indexing API"], kind: "external", x: 196, y: 546 },
+            { id: "resend", label: "Resend", sub: ["digest and alert", "email"], kind: "external", x: 400, y: 546 },
+            { id: "r2", label: "Cloudflare R2", sub: ["nightly backups,", "restore drill"], kind: "external", x: 584, y: 546 },
+          ],
+          edges: [
+            { from: "g-sources", to: "adapters", fromAt: 63 },
+            { from: "adapters", to: "ingest", label: "raw listings" },
+            { from: "ingest", to: "pg", toAt: 139, label: "upsert" },
+            { from: "life", to: "pg", toAt: 243, label: "update" },
+            { from: "notify", to: "outbox", label: "enqueue" },
+            { from: "outbox", to: "resend", label: "leased send" },
+            { from: "notify", to: "tg", fromAt: 124, toAt: 124, label: "daily posts" },
+            { from: "adapters", to: "next", fromSide: "top", fromAt: 132, toSide: "left", toAt: 28, via: [[328, 62], [560, 62], [560, 132]], label: "revalidate changed pages", async: true },
+            { from: "browser", to: "next", label: "HTTPS", labelAt: [656, 68] },
+            { from: "next", to: "api", label: "REST" },
+            { from: "api", to: "pg", fromAt: 42, toAt: 146, label: "SQL" },
+            { from: "api", to: "supa", label: "verify JWT" },
+            { from: "pg", to: "r2", fromSide: "right", fromAt: 230, toSide: "left", via: [[560, 334], [560, 581]], async: true },
+          ],
+        },
         flows: [
           { name: "Daily ingestion", steps: ["Cron at 01:19 UTC", "Fetch boards and feeds", "Store raw listings", "Dedup to canonical", "Retire and liveness checks", "Revalidate changed pages", "Instant alerts"] },
           { name: "Reading a listing", steps: ["Browser", "Cloudflare edge (cached HTML)", "FastAPI", "In-process cache", "Postgres full-text query", "JSON"] },
