@@ -368,7 +368,7 @@ export const portfolioData = {
   ],
   resumeSkills: "Python, TypeScript, SQL, AI workflows, data pipelines",
   githubRepoDescriptions: {
-    aspirova: "AI-powered opportunity almanac indexing internships, jobs, fellowships, and research programmes from across the web.",
+    aspirova: "Opportunity almanac indexing internships, jobs, fellowships, and research programmes from across the web.",
     "reality-drift": "AI-powered life pattern simulator for habit analysis and behavioral forecasting.",
     "apex-intel": "Autonomous multi-agent due diligence platform for startup evaluation and investment analysis.",
     sentineliq: "Financial forensics engine to detect potential fraud, inconsistencies, and governance risks.",
@@ -472,11 +472,11 @@ export const portfolioData = {
       keyFeatures: [
         "26,000+ opportunities indexed across 4,700+ companies",
         "Automated daily crawlers across 16 live sources",
-        "Full-text and vector-based semantic search",
-        "AI resume matching with no per-query LLM calls",
+        "Postgres full-text search with a typo-tolerant trigram fallback",
+        "Daily digests plus company, closing-soon and saved-search email alerts",
         "Human-verified recurring programmes and fellowships"
       ],
-      technologies: ["Career Intelligence", "Vector Search", "Data Aggregation"],
+      technologies: ["Career Intelligence", "Full-Text Search", "Data Aggregation"],
       githubUrl: "https://github.com/sohan1611/Aspirova",
       liveUrl: "https://www.aspirova.org",
       docs: [
@@ -1007,13 +1007,13 @@ export const portfolioData = {
       maturity: "In development",
       demo: "Temporarily unavailable",
       domains: ["AI systems"],
-      summary: "A prototype that analyses public filings and transcripts for governance and inconsistency risks.",
-      problemStatement: "Analyzing public company filings and transcripts to detect inconsistencies and governance risks is a dense, fragmented, and time-consuming process.",
-      solution: "Built a financial forensics engine that analyzes public filings and earnings transcripts to flag potential fraud and governance risks.",
+      summary: "A prototype that scores public companies for fraud and governance risk from financial statements, SEC filings and news.",
+      problemStatement: "Spotting accounting red flags and governance risk in a public company means cross-checking years of financial statements, amended filings and news coverage — dense, fragmented and slow work.",
+      solution: "Built a financial forensics engine that runs deterministic checks on financial statements and SEC EDGAR filings, reads the news for governance events, and combines them into a 0–100 Corporate Integrity Score with an analyst-style report.",
       keyFeatures: [
-        "Financial forensics on public company data",
-        "Fraud and inconsistency detection",
-        "Public filings and transcript analysis",
+        "Corporate Integrity Score (0–100) from five weighted modules",
+        "Four deterministic forensic checks on financial statements",
+        "As-filed SEC EDGAR check that flags restated figures",
         "Analyst-style report generation",
         "Editorial and monospaced data visualization"
       ],

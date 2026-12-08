@@ -456,3 +456,11 @@ does not match `:focus-visible`, and `transition-all` elements read as all-trans
 - Codex: edited portfolio.ts; EPERM on page.tsx again, left a patch.
 - Review: Claude applied the patch. No project.architecture/architectureCaption left in src/. Lint
   silent, build green, all seven project pages carry the section with no S:0 markers.
+
+## 2026-12-08 — Work order 43 (Claude → Codex)
+- Task: owner approved correcting copy that contradicted the real designs. Aspirova: drop the
+  vector-search and AI résumé-match claims (AI is switched off in production per its 3 Nov ruling)
+  and the "AI-powered" repo description. SentinelIQ: drop the transcript claims (narrative carries
+  zero weight; no transcripts are analysed) and describe statements + SEC EDGAR + news.
+- Codex: all eight replacements made.
+- Review: Claude restored one dropped indent. Lint silent, build green, old claims gone from the export.
