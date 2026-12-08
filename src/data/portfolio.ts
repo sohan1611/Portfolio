@@ -778,12 +778,69 @@ export const portfolioData = {
       slug: "agamani",
       previewImage: "/project-previews/agamani.webp",
       tagline: "Geospatial route planning",
-      architecture: [
-        { label: "Sourced data", detail: "Pandals, food, ghats" },
-        { label: "Optimizer", detail: "Deterministic" },
-        { label: "Itinerary", detail: "Group timing" },
-        { label: "Map", detail: "MapLibre" },
-      ],
+      systemDesign: {
+        overview: "The optimizer runs in the visitor’s browser, not on a server, and never asks an LLM. Each festival edition ships as one immutable data bundle with precomputed travel matrices, so planning costs nothing per run, makes no external routing call and keeps working on a crowded street with no signal.",
+        layers: [
+          {
+            name: "Offline data build",
+            nodes: [
+              { label: "Sourced datasets", detail: "92 pandals, 487 restaurants, 33 cabins and 18 ghats, each with a source, verification status and confidence" },
+              { label: "Travel matrices", detail: "A ~400 × 400 walking matrix from OpenRouteService, computed once at build time" },
+              { label: "Edition bundle", detail: "One immutable, versioned 300–500 KB artifact: places, model coefficients, matrices and the Metro graph" },
+            ],
+          },
+          {
+            name: "Server",
+            note: "Supabase · Vercel",
+            nodes: [
+              { label: "Postgres with RLS", detail: "Edition data, utility weights and crowd coefficients, default-deny on every table" },
+              { label: "Anonymous-first accounts", detail: "Plan without signing in; home locations stored at locality level and stripped from share pages" },
+              { label: "Quota guard", detail: "Every external provider checks a quota row and degrades instead of spending at the cap" },
+            ],
+          },
+          {
+            name: "Client runtime",
+            note: "Next.js PWA",
+            nodes: [
+              { label: "Offline cache", detail: "Bundle in IndexedDB plus a service worker, so plans work without a connection" },
+              { label: "Planner wizard", detail: "Group, timings, transport, mobility and preferences, validated with Zod" },
+              { label: "Puja Mode", detail: "A live state machine over a frozen completed prefix of the day" },
+            ],
+          },
+          {
+            name: "Optimizer",
+            note: "pure TypeScript, under 300 ms on a mid-range phone",
+            nodes: [
+              { label: "Feasibility check", detail: "Impossible requests get a conflict report naming the clash, never an itinerary" },
+              { label: "Cluster skeleton", detail: "Beam search over 10–25 named neighbourhoods to stop north–south zig-zagging" },
+              { label: "Time simulation", detail: "Queue waits come from the crowd model at the hour of arrival" },
+              { label: "Local search", detail: "2-opt, Or-opt and swaps inside a hard 150 ms budget" },
+            ],
+          },
+          {
+            name: "Output",
+            nodes: [
+              { label: "Itinerary timeline", detail: "Every choice carries a structured, translatable rationale" },
+              { label: "Return home", detail: "A group split point chosen from every member’s journey, with last-train awareness" },
+              { label: "MapLibre map", detail: "OpenFreeMap tiles, with an accessible list when the map cannot load" },
+            ],
+          },
+        ],
+        flows: [
+          { name: "Planning a day", steps: ["Wizard input", "Cached edition bundle", "Feasibility check", "Cluster skeleton", "Order stops", "Simulate queues by hour", "Insert lunch, ghat and cabin", "Local improvement", "Return-home split", "Explained itinerary"] },
+          { name: "Live replan in Puja Mode", steps: ["“Too crowded” or “Hungry now”", "Freeze completed stops", "Re-optimise the rest of the day", "Show what changed and the time saved"] },
+          { name: "Correcting data", steps: ["Fix a sourced record", "Rebuild the edition bundle", "Clients fetch the new version", "No redeploy"] },
+        ],
+        decisions: [
+          { title: "The optimizer runs in the browser", detail: "Planning costs zero serverless invocations, avoids the 10-second function timeout, replans instantly in Puja Mode and still works when festival crowds overload the cell towers. Launch traffic scales as a CDN fetch, not compute." },
+          { title: "Zero routing calls at runtime", detail: "The set of places is fixed per edition, so 64 batched OpenRouteService calls build the walking matrix once, shipped as a compact Uint16Array of seconds." },
+          { title: "A pure domain core, enforced by lint", detail: "The planner imports no React, Next.js or Supabase code; an ESLint boundary rule keeps every dependency pointing inwards, so the planner is fast and fully unit-testable." },
+          { title: "Optimise the experience, not the pandal count", detail: "The utility rewards meals, ghats, heritage and route continuity and penalises queues, walking and backtracking. A unit test enforces that eight great pandals with an early lunch beat twelve with an 80-minute queue; weights live in the database, tunable without a deploy." },
+          { title: "Decompose an NP-hard problem, then time-box it", detail: "The day is a team orienteering problem with time windows. Solving clusters first and then improving locally under a fixed budget keeps a full plan under 300 ms on a phone." },
+          { title: "Explainable models and honest data", detail: "Crowd and restaurant-wait estimates are multiplicative models with coefficients in the database, returning a bucket and a confidence. Nothing is labelled live without a real live feed, and no bus number is ever guessed." },
+          { title: "Fair to the worst-off member", detail: "The return-home split adds a fairness term for the member with the hardest journey. Wording is constrained by type, and a lint rule bans calling a route “safe”." },
+        ],
+      },
       maturity: "Production",
       demo: "Temporarily unavailable",
       domains: ["Data & optimization", "Web products"],

@@ -427,3 +427,10 @@ does not match `:focus-visible`, and `transition-all` elements read as all-trans
   allocator, job queue on a free instance, honest backtest.
 - Codex: replaced the architecture array verbatim.
 - Review: verified pass. Lint silent, build green, content in the export.
+
+## 2026-12-08 — Work order 39 (Claude → Codex)
+- Task: Agamani systemDesign (data only) from the BoloDuggaMaiki repo ARCHITECTURE.md and README:
+  client-side optimizer, immutable edition bundle with build-time travel matrices, pure domain core,
+  13-step TOPTW pipeline, Puja Mode replans, fair return-home split.
+- Codex: replaced the architecture array verbatim.
+- Review: verified pass. Lint silent, build green, content in the export.
