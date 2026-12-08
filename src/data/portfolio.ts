@@ -678,12 +678,66 @@ export const portfolioData = {
       slug: "optivoyage",
       previewImage: "/project-previews/optivoyage.webp",
       tagline: "Forecasting & inventory optimization",
-      architecture: [
-        { label: "Simulator", detail: "Seeded market" },
-        { label: "Forecast", detail: "Calibrated demand" },
-        { label: "Optimizer", detail: "Profit − CVaR" },
-        { label: "Console", detail: "Buy plan" },
-      ],
+      systemDesign: {
+        overview: "Engine first: all data science and optimisation live in a framework-free Python package, and the FastAPI service and React console are thin adapters over it. Everything runs against a seeded market simulator with hidden ground truth, so forecast accuracy and profit are measured, not asserted.",
+        layers: [
+          {
+            name: "Data",
+            nodes: [
+              { label: "Market Twin", detail: "Seeded simulator of bookings, searches, sell-outs, cancellations and supplier offers: 36 destinations, 540 products, 3.13M bookings" },
+              { label: "Canonical contracts", detail: "pandera schemas for every table, so real TBO.com data can plug in through the same shape" },
+              { label: "Dataset store", detail: "Parquet files with manifests, queried through DuckDB views" },
+            ],
+          },
+          {
+            name: "Demand intelligence",
+            nodes: [
+              { label: "Point-in-time features", detail: "No feature can see data from after the decision week" },
+              { label: "Unconstraining", detail: "Recovers demand hidden by sell-outs before any model trains on it" },
+              { label: "Calibrated forecast", detail: "Prophet seasonality feeding LightGBM quantile models, with conformal calibration" },
+            ],
+          },
+          {
+            name: "Decisions",
+            nodes: [
+              { label: "Correlated scenarios", detail: "Gaussian-copula demand scenarios across destinations and travel weeks" },
+              { label: "Fast allocator", detail: "Greedy Lagrangian budget split for what-if answers in milliseconds" },
+              { label: "Exact optimizer", detail: "Scenario MILP on HiGHS maximising expected profit minus a CVaR risk penalty" },
+              { label: "Pricing, timing & risk", detail: "Selling price, buy week and worst-case exposure for every line" },
+            ],
+          },
+          {
+            name: "Service",
+            note: "FastAPI in Docker on Render",
+            nodes: [
+              { label: "Job queue", detail: "Long solves run as bounded background jobs with progress streamed over SSE" },
+              { label: "Persistence", detail: "PostgreSQL on Neon, with a SQLite fallback, for plans, runs and accounts" },
+              { label: "Assistant", detail: "Optional chat over read-only inventory tools, with a fallback endpoint and strict rate limits" },
+            ],
+          },
+          {
+            name: "Console",
+            nodes: [
+              { label: "Planning console", detail: "React, Vite, TanStack and ECharts: buy plans, pricing, timing and what-ifs" },
+              { label: "Typed client", detail: "TypeScript types generated from the API’s OpenAPI contract" },
+            ],
+          },
+        ],
+        flows: [
+          { name: "Building a buy plan", steps: ["Set budget and season", "Features as of the decision week", "Forecast demand distributions", "Generate correlated scenarios", "Optimise profit − CVaR", "Re-check on fresh scenarios", "Explained buy plan"] },
+          { name: "What-if", steps: ["Change budget or caps", "Greedy allocator", "Updated plan in milliseconds"] },
+          { name: "Backtest", steps: ["Six peak seasons", "Decide 12 weeks before travel", "Buy only offers still open", "Realised profit vs baselines and perfect foresight"] },
+        ],
+        decisions: [
+          { title: "Engine first, adapters thin", detail: "The engine never imports a web or database library, so it can be tested, benchmarked and backtested without the API or the console." },
+          { title: "Distributions, not point forecasts", detail: "The optimizer needs uncertainty to price risk. Forecasts are calibrated quantiles: 10.5% WAPE against 38.7% for a seasonal baseline, with 78.5% of actual demand inside the 80% interval." },
+          { title: "Unconstrain before forecasting", detail: "A sold-out week records sales, not demand. Training on raw sales would teach the model to under-buy exactly where demand was highest." },
+          { title: "Risk is part of the objective", detail: "Plans maximise expected profit minus a CVaR penalty. Across 10,000 simulated demand scenarios per season, the worst 5% average ₹1.58–2.60 lakh more profit than the newsvendor benchmark in all six seasons." },
+          { title: "Two solve speeds, kept consistent", detail: "A greedy allocator answers interactive what-ifs and a MILP produces final plans. Property tests check that neither ever breaks the budget or caps and that the MILP never scores below greedy on its own objective." },
+          { title: "An honest backtest", detail: "Each season is decided 12 weeks out and may buy only supplier offers still open that week — a fix that lowered every strategy’s profit. OptiVoyage reaches 67.1% of perfect-foresight profit, about 2.3× buying last year’s volume." },
+          { title: "Sized for a free instance", detail: "One job worker, one queued job, single-threaded BLAS and baked artifacts. Work beyond the free profile gets a clear 503 instead of an out-of-memory kill." },
+        ],
+      },
       maturity: "Prototype",
       demo: "Available",
       featured: true,

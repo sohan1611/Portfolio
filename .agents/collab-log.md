@@ -420,3 +420,10 @@ does not match `:focus-visible`, and `transition-all` elements read as all-trans
   Also reworded the shared caption to fit layered (not strictly data-flow) diagrams.
 - Codex: both edits made verbatim.
 - Review: verified pass. Lint silent, build green, content in the export.
+
+## 2026-12-08 — Work order 38 (Claude → Codex)
+- Task: OptiVoyage systemDesign (data only) from the CodeSageX repo README, ADR 0001, deploy.md and
+  render.yaml: engine-first package, Market Twin, calibrated quantile forecasts, CVaR MILP + greedy
+  allocator, job queue on a free instance, honest backtest.
+- Codex: replaced the architecture array verbatim.
+- Review: verified pass. Lint silent, build green, content in the export.
