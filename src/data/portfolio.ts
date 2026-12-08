@@ -40,8 +40,6 @@ export type Project = {
   // 1200x750 screenshot of the project's own home page, shown on the home page cards.
   previewImage?: string;
   systemDesign?: SystemDesign;
-  // Legacy fallback until every project has systemDesign.
-  architecture?: { label: string; detail: string }[];
   proofPoint?: string;
   results?: ProjectResults;
   domains: ProjectDomain[];
@@ -170,7 +168,6 @@ export const siteCopy = {
   systemDesignDecisions: "Design decisions",
   systemDesignDormant: "Built, switched off",
   systemDesignCaption: "Architecture as built. Each layer feeds or calls the layer below it.",
-  architectureCaption: "Simplified conceptual architecture",
   features: "Key features",
   relatedWork: "Related work",
   team: "Team",

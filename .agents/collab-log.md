@@ -450,3 +450,9 @@ does not match `:focus-visible`, and `transition-all` elements read as all-trans
   EDGAR as-filed score and restatement flags, reaper.
 - Codex: inserted the block after the tagline verbatim.
 - Review: verified pass. Lint silent, build green, content in the export.
+
+## 2026-12-08 — Work order 42 (Claude → Codex)
+- Task: remove the legacy 4-box `architecture` fallback now that all seven projects have systemDesign.
+- Codex: edited portfolio.ts; EPERM on page.tsx again, left a patch.
+- Review: Claude applied the patch. No project.architecture/architectureCaption left in src/. Lint
+  silent, build green, all seven project pages carry the section with no S:0 markers.

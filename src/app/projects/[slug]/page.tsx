@@ -143,7 +143,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     overview,
     ...(project.results ? [resultsSection] : []),
     problem,
-    ...(project.systemDesign || project.architecture ? [architecture] : []),
+    ...(project.systemDesign ? [architecture] : []),
     features,
     related,
   ];
@@ -219,29 +219,11 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             <p className="mt-3 text-muted-foreground">{project.problemStatement}</p>
           </Reveal>
         </section>
-        {(project.systemDesign || project.architecture) && (
+        {project.systemDesign && (
           <section id={architecture.id} className="page-anchor">
             <Reveal once>
               <SectionHeading>{architecture.label}</SectionHeading>
-              {project.systemDesign ? (
-                <SystemDesign design={project.systemDesign} />
-              ) : project.architecture && (
-                <figure className="mt-4">
-                  <ol
-                    role="img"
-                    aria-label={project.architecture.map(({ label, detail }) => `${label}: ${detail}`).join(" → ")}
-                    className="grid gap-4 sm:auto-cols-fr sm:grid-flow-col"
-                  >
-                    {project.architecture.map(({ label, detail }) => (
-                      <li key={label} className="relative rounded border border-border bg-surface p-3 before:absolute before:top-[calc(100%+10px)] before:left-1/2 before:size-[7px] before:-translate-x-1/2 before:bg-accent before:[clip-path:polygon(0_0,100%_0,50%_100%)] last:before:hidden sm:before:top-1/2 sm:before:left-[calc(100%+10px)] sm:before:translate-x-0 sm:before:-translate-y-1/2 sm:before:[clip-path:polygon(0_0,100%_50%,0_100%)] after:absolute after:top-full after:left-1/2 after:h-[11px] after:w-px after:-translate-x-1/2 after:bg-accent last:after:hidden sm:after:top-1/2 sm:after:left-full sm:after:h-px sm:after:w-[11px] sm:after:translate-x-0 sm:after:-translate-y-1/2">
-                        <p className="text-sm font-bold text-primary">{label}</p>
-                        <p className="mt-1 text-sm text-muted-foreground">{detail}</p>
-                      </li>
-                    ))}
-                  </ol>
-                  <figcaption className="mt-3 font-mono text-xs text-muted-foreground">{siteCopy.architectureCaption}</figcaption>
-                </figure>
-              )}
+              <SystemDesign design={project.systemDesign} />
             </Reveal>
           </section>
         )}
