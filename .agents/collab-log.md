@@ -434,3 +434,11 @@ does not match `:focus-visible`, and `transition-all` elements read as all-trans
   13-step TOPTW pipeline, Puja Mode replans, fair return-home split.
 - Codex: replaced the architecture array verbatim.
 - Review: verified pass. Lint silent, build green, content in the export.
+
+## 2026-12-08 — Work order 40 (Claude → Codex)
+- Task: Apex Intel systemDesign (data only; it had no System design section before) from the Apex
+  Intel repo ARCHITECTURE.md, AI_ROUTING.md, autopilot state and orchestrator/scoring code:
+  five-phase supervisor pipeline, optimized (3 calls) vs full (9 calls), capped weighted scoring,
+  quota refund on failure.
+- Codex: inserted the block after the tagline verbatim.
+- Review: verified pass. Lint silent, build green, section and anchor now in the export.

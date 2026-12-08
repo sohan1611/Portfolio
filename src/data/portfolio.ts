@@ -872,6 +872,56 @@ export const portfolioData = {
       title: "Apex Intel",
       slug: "apex-intel",
       tagline: "Multi-agent due diligence",
+      systemDesign: {
+        overview: "A supervisor-orchestrated pipeline of structured agents rather than chat agents: each reads a shared pipeline context, calls the model, validates its output against a Pydantic schema and appends the result. Runs happen in the background while the console polls progress through five phases.",
+        layers: [
+          {
+            name: "Client",
+            note: "Next.js on Vercel",
+            nodes: [
+              { label: "Analysis console", detail: "Submit a company URL or pitch text; TanStack Query polls phase progress" },
+              { label: "Auth & plans", detail: "NextAuth sign-in, with plan limits and pipeline mode set per user" },
+            ],
+          },
+          {
+            name: "API",
+            note: "FastAPI on Render",
+            nodes: [
+              { label: "Analyze endpoint", detail: "Per-user rate limits keyed by plan; quota reserved before a run starts" },
+              { label: "Background orchestrator", detail: "Five-phase pipeline as a background task with a 300 s timeout" },
+            ],
+          },
+          {
+            name: "Agents",
+            nodes: [
+              { label: "Data structuring", detail: "Scrapes or reads the input, strips marketing language and extracts a company brief" },
+              { label: "Parallel analysts", detail: "Market, competitor, skeptic, assumption and execution agents run concurrently over web search" },
+              { label: "Contradiction audit", detail: "Cross-checks the analysts against each other and resolves or flags conflicts" },
+              { label: "Synthesis & scoring", detail: "Investment memo, red flags and a weighted 0–100 score with a signal" },
+            ],
+          },
+          {
+            name: "Data & services",
+            nodes: [
+              { label: "Postgres on Neon", detail: "Raw agent outputs as JSON, plus relational competitors, assumptions, risks and score breakdowns" },
+              { label: "Gemini model client", detail: "Structured JSON output, exponential backoff on rate limits, cost telemetry per run" },
+              { label: "Serper web search", detail: "Live market, competitor and risk evidence, cached in memory with a TTL" },
+            ],
+          },
+        ],
+        flows: [
+          { name: "One analysis", steps: ["Submit URL or text", "Reserve quota", "Scrape and structure", "Five analysts in parallel", "Contradiction audit", "Synthesis", "Weighted score", "Stored memo"] },
+          { name: "Failure path", steps: ["Agent returns invalid JSON", "Retry with backoff", "Record the error and continue", "Run exceeds 300 s", "Marked failed and quota refunded"] },
+        ],
+        decisions: [
+          { title: "A pipeline, not a conversation", detail: "Each agent is a typed stage with a Pydantic boundary schema. Output that fails validation is retried or recorded as an error; it is never passed downstream as if it were valid." },
+          { title: "Parallel analysts, then a contradiction audit", detail: "Five specialist analysts run concurrently, and a dedicated agent checks them against each other before anything reaches the memo." },
+          { title: "Two execution modes for cost", detail: "Optimised mode combines the analysts and the synthesis and scoring into three model calls; full mode runs nine separate calls. Feature gates choose per user, which keeps runs inside a free-tier rate limit." },
+          { title: "Scoring the model cannot game", detail: "The model rates each dimension within a fixed cap — market 30, competition 25, execution 20, risk 25 — and code sums them: 75+ is STRONG, 50+ MODERATE, anything lower WEAK." },
+          { title: "Keep the raw output and the queryable shape", detail: "Every agent’s raw output stays on the report as JSON for audit, while competitors, assumptions, risks and score breakdowns are extracted into tables for comparison across reports." },
+          { title: "A failed run costs the user nothing", detail: "Quota is reserved up front and refunded when a run fails or times out, and rate limits are keyed by user and plan rather than by IP." },
+        ],
+      },
       maturity: "In development",
       demo: "Temporarily unavailable",
       domains: ["AI systems"],
