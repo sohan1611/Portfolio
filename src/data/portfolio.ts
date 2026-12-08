@@ -491,12 +491,65 @@ export const portfolioData = {
       slug: "netcoop-ai",
       previewImage: "/project-previews/netcoop-ai.webp",
       tagline: "Multi-agent network diagnosis",
-      architecture: [
-        { label: "Telemetry", detail: "Mixed formats" },
-        { label: "Specialist agents", detail: "Five readers" },
-        { label: "Message bus", detail: "Typed JSON protocol" },
-        { label: "Verdict", detail: "Root cause or insufficient evidence" },
-      ],
+      systemDesign: {
+        overview: "An asyncio orchestrator runs a fixed pipeline of specialist agents that talk only through a validating message bus. Diagnosis is rule-based and deterministic: an optional LLM may map unknown fields and write a narrative, but it can never change the cause or the confidence.",
+        layers: [
+          {
+            name: "Input",
+            nodes: [
+              { label: "Telemetry upload", detail: "Canonical JSON, legacy v0 or the organisers’ generator format, up to 5 MB" },
+              { label: "Scenario library", detail: "16 labelled scenarios, including malformed, conflicting and insufficient data" },
+              { label: "MCP server", detail: "list_scenarios, get_telemetry and diagnose exposed as tools for other agents" },
+            ],
+          },
+          {
+            name: "Interoperability",
+            nodes: [
+              { label: "Normalizer agent", detail: "Maps field aliases, converts units, upgrades old schema versions and scores data quality" },
+              { label: "Quarantine", detail: "Impossible, stale, duplicate and NaN values are itemised and excluded, never analysed" },
+            ],
+          },
+          {
+            name: "Analysis",
+            note: "three agents in parallel, over the message bus",
+            nodes: [
+              { label: "Performance agent", detail: "Latency, jitter, loss, utilisation and RSSI against thresholds and baselines" },
+              { label: "Infrastructure agent", detail: "Device status, CPU, memory, interface errors and queue drops" },
+              { label: "Connectivity agent", detail: "networkx topology: common upstream device, blast radius, DNS and DHCP health" },
+            ],
+          },
+          {
+            name: "Consensus",
+            nodes: [
+              { label: "Correlator agent", detail: "Scores competing hypotheses and sends follow-up QUERY messages, at most two rounds" },
+              { label: "Reporter agent", detail: "JSON and Markdown report with playbook actions; any LLM narrative is advisory" },
+              { label: "Run checkpoints", detail: "State saved after every stage, so an interrupted run can resume" },
+            ],
+          },
+          {
+            name: "Output",
+            nodes: [
+              { label: "Live console", detail: "Static UI on Vercel proxying to a FastAPI API on Render; the agent bus streams over SSE" },
+              { label: "Report export", detail: "JSON, Markdown and print-to-PDF for every run" },
+              { label: "Simulated remediation", detail: "Patches a copy of the telemetry, re-diagnoses and reports verified true or false" },
+            ],
+          },
+        ],
+        flows: [
+          { name: "Diagnosis run", steps: ["Upload telemetry", "Normalise and quarantine", "TASK to three agents", "FINDING messages", "Correlator scores hypotheses", "QUERY / RESPONSE if unsure", "Report"] },
+          { name: "Degraded run", steps: ["Agent misses its 10 s timeout", "One retry", "Skipped and recorded as a limitation", "Correlator uses the remaining findings", "Valid report or insufficient evidence"] },
+          { name: "Simulated fix", steps: ["Approve remediation", "Patch a telemetry copy", "Re-diagnose", "verified: true / false"] },
+        ],
+        decisions: [
+          { title: "Agents talk only through typed envelopes", detail: "Five message types — TASK, FINDING, QUERY, RESPONSE and ERROR — are pydantic models. An invalid message becomes an ERROR envelope instead of crashing the run, and every envelope is logged so a run can be replayed." },
+          { title: "A confidence formula anyone can check", detail: "confidence = match × (0.5 + 0.5 · coverage) × data quality × agreement. Below 0.3 the system answers insufficient evidence rather than naming a cause." },
+          { title: "Ask before guessing", detail: "If confidence is under 0.5 or the top two hypotheses are within 0.15, the correlator asks agents to widen the window, check upstream neighbours or pull device detail, up to two rounds." },
+          { title: "Bad data is quarantined, not guessed at", detail: "Out-of-range percentages, negative counts, NaN and Infinity, samples outside the collection window and conflicting aliases are listed as limitations instead of being silently repaired." },
+          { title: "Every failure still returns a valid report", detail: "Each agent gets a 10-second timeout and one retry. If the correlator or reporter itself fails, the orchestrator builds a degraded insufficient-evidence report from the findings it has." },
+          { title: "The LLM is optional and advisory", detail: "Gemini only maps unknown field names and writes a narrative. The whole pipeline runs offline with --no-llm, and the cause and confidence never depend on it." },
+          { title: "Bounded for a public demo", detail: "Runs are scoped to a browser session, capped at two concurrent runs and 5 MB uploads, and served by one uvicorn worker because run state lives in memory." },
+        ],
+      },
       maturity: "Prototype",
       demo: "Temporarily unavailable",
       featured: true,

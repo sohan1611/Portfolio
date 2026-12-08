@@ -406,3 +406,10 @@ does not match `:focus-visible`, and `transition-all` elements read as all-trans
 - Review: Claude applied the patch and moved the auto-fit node grid from lg to xl (avoids 3+1
   orphans). Lint silent, build green, no S:0/$RC; checked desktop and 375px (no overflow);
   NetCoop still renders the legacy figure.
+
+## 2026-12-08 — Work order 36 (Claude → Codex)
+- Task: NetCoop AI systemDesign (data only), derived from the TechZephyr repo README, PLAN,
+  orchestrator/state code and vercel.json: normalizer → three parallel analysis agents →
+  correlator/reporter over the validating bus, confidence formula, degraded-run path.
+- Codex: replaced NetCoop's architecture array with the block verbatim.
+- Review: verified pass. Lint silent, build green, decisions present in the export, 375px no overflow.
