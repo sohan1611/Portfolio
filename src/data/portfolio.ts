@@ -169,7 +169,7 @@ export const siteCopy = {
   systemDesignFlows: "How data moves",
   systemDesignDecisions: "Design decisions",
   systemDesignDormant: "Built, switched off",
-  systemDesignCaption: "Architecture as deployed. Arrows show the direction data moves.",
+  systemDesignCaption: "Architecture as built. Each layer feeds or calls the layer below it.",
   architectureCaption: "Simplified conceptual architecture",
   features: "Key features",
   relatedWork: "Related work",
@@ -583,12 +583,65 @@ export const portfolioData = {
       title: "CogniFlow",
       slug: "cogniflow",
       tagline: "Adaptive learning",
-      architecture: [
-        { label: "Attempts", detail: "Student answers" },
-        { label: "Mastery", detail: "Bayesian tracing" },
-        { label: "Prerequisite graph", detail: "Weakest skill" },
-        { label: "Policy guard", detail: "Validated action" },
-      ],
+      systemDesign: {
+        overview: "One LangGraph agent over one coherent state, not a multi-agent swarm. An LLM proposes what to teach next, a deterministic guard decides whether it may, and a Bayesian model of the student decides what the LLM gets to see. Only three of the graph’s eleven nodes call a model.",
+        layers: [
+          {
+            name: "Clients",
+            nodes: [
+              { label: "Next.js student app", detail: "On Vercel, driving the engine over HTTP" },
+              { label: "Streamlit view", detail: "Instrumented replay of the redirect, plus a live be-the-student mode" },
+              { label: "CLI demo", detail: "python run.py demo runs the whole graph locally with nothing hidden" },
+            ],
+          },
+          {
+            name: "Orchestration",
+            note: "LangGraph · FastAPI on Render",
+            nodes: [
+              { label: "Stateful graph", detail: "Eleven nodes and conditional edges; three of them call a model" },
+              { label: "Interrupt and resume", detail: "Checkpoints to SQLite and halts while the student thinks; a separate process can resume the thread" },
+            ],
+          },
+          {
+            name: "Decision",
+            nodes: [
+              { label: "Diagnose & plan", detail: "Deterministic graph traversal picks the target skill, difficulty and teaching mode" },
+              { label: "Misconception analysis", detail: "Error-signature rules first; the model only names what the rules cannot" },
+              { label: "Policy guard", detail: "Checks every LLM adaptation proposal against eight hard invariants and overrides violations" },
+            ],
+          },
+          {
+            name: "Student model",
+            nodes: [
+              { label: "Prerequisite graph", detail: "Skill dependencies in networkx, validated acyclic" },
+              { label: "Bayesian Knowledge Tracing", detail: "Prior, learn, slip and guess per skill, plus an evidence-based certainty" },
+              { label: "Durable store", detail: "SQLite mastery and attempt log, written through on every update" },
+            ],
+          },
+          {
+            name: "Tools & models",
+            nodes: [
+              { label: "Sandboxed execution", detail: "Static allowlist before any process starts; code is graded by running test cases" },
+              { label: "Knowledge retrieval", detail: "Chroma with local MiniLM embeddings, filtered by skill and cited" },
+              { label: "Model chain", detail: "Role-based providers (Anthropic, Groq) with structured-output repair, failover and a replay cache" },
+            ],
+          },
+        ],
+        flows: [
+          { name: "One teaching turn", steps: ["Load mastery", "Diagnose", "Plan action", "Retrieve material", "Generate problem", "Checkpoint and halt", "Student submits", "Execute and grade", "Update mastery", "Guarded adaptation"] },
+          { name: "Prerequisite redirect", steps: ["Recursion fails twice", "Misconception implicates functions", "Guard confirms an unmastered prerequisite", "Teach functions", "Reassess", "Return to recursion"] },
+          { name: "Infrastructure fault", steps: ["Sandbox or model fails", "Classified as a system fault", "Recover node", "Mastery untouched", "Retry, fail over or deterministic fallback"] },
+        ],
+        decisions: [
+          { title: "The model proposes; the policy guard disposes", detail: "The LLM emits a structured adaptation decision and a deterministic guard validates it — no advancing below 0.6 mastery, no prerequisite detour without a real unmastered prerequisite. The override rate becomes measurable, and the learning path holds even when the model says something odd." },
+          { title: "Infrastructure failure can never move mastery", detail: "Student outcomes and system faults are disjoint types, and the mastery updater raises if handed a fault. A timeout counts against the student only if their process actually started; 30 adversarial tests pin this down." },
+          { title: "Bayesian Knowledge Tracing over a running score", detail: "BKT models slips and guesses and yields a certainty, so three attempts and thirty at the same mastery are not trusted equally. A fitted-parameter study improved log-likelihood but not AUC, so it was reported and not adopted." },
+          { title: "Persistence split by lifetime", detail: "Session state lives in the LangGraph checkpointer, keyed by thread. Mastery is keyed by student and written through immediately, so abandoning or crashing a session never loses learning." },
+          { title: "One agent, deliberately", detail: "No multi-agent orchestration and no fuzzy retrieval over rules: prerequisite relations and thresholds must be applied exactly, and splitting one goal across agents would only add coordination failures." },
+          { title: "Measured against ablations", detail: "A three-arm study over 80 simulated students with planted gaps compares no prerequisites, rules and the full agent. Adding an evidence gate cut unnecessary detours from 25% to 7.5% of students." },
+          { title: "Untrusted code is refused before it runs", detail: "Visitor submissions pass a static allowlist before any process is created, and a canary API key in the parent process proves student code cannot read secrets." },
+        ],
+      },
       maturity: "Prototype",
       demo: "Temporarily unavailable",
       domains: ["AI systems"],

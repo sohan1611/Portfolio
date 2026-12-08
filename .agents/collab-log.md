@@ -413,3 +413,10 @@ does not match `:focus-visible`, and `transition-all` elements read as all-trans
   correlator/reporter over the validating bus, confidence formula, degraded-run path.
 - Codex: replaced NetCoop's architecture array with the block verbatim.
 - Review: verified pass. Lint silent, build green, decisions present in the export, 375px no overflow.
+
+## 2026-12-08 — Work order 37 (Claude → Codex)
+- Task: CogniFlow systemDesign (data only) from the BloodCoded repo ARCHITECTURE.md, ABLATION.md
+  and provider code: LangGraph graph, guard over LLM proposals, BKT student model, fault taxonomy.
+  Also reworded the shared caption to fit layered (not strictly data-flow) diagrams.
+- Codex: both edits made verbatim.
+- Review: verified pass. Lint silent, build green, content in the export.
