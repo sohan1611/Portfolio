@@ -474,3 +474,8 @@ does not match `:focus-visible`, and `transition-all` elements read as all-trans
 - Task: enter Claude-authored architecture diagrams for NetCoop AI, CogniFlow, OptiVoyage, Agamani, Apex Intel and SentinelIQ; relabel the worker legend "Worker or agent"; delete the card-grid layers types, copy and fallback now that every project has a diagram.
 - Codex: added the six diagrams, made `diagram` required, removed layer types/copy and the fallback.
 - Review: verified pass (diagram data matches the source layouts exactly for all seven, lint silent, build clean, no streaming markers, SentinelIQ checked at 1280px, all seven at 375px with no page overflow).
+
+## 2026-12-09 — Direct edit by Claude (owner asked Claude to do it, not Codex)
+- Task: add the three paths left out of the diagrams: OptiVoyage's optional assistant (OpenAI-compatible primary and fallback endpoints, read-only tools, rate caps), Apex Intel's quota reserve and refund-on-failure against Neon, and SentinelIQ's guards (JWT revocation, rate limits, 5 free runs a month) plus Gemini with its 200-call daily budget, used by governance and the report.
+- Facts checked in each project's own code (optivoyage assistant service and settings, Apex Intel analyze route, SentinelIQ deps, rate limiter, analysis route and gemini_client).
+- Review: data matches the drafted layouts, lint silent, build clean, no streaming markers, checked at 1280px and 375px with no page overflow.
