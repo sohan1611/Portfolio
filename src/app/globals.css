@@ -82,9 +82,12 @@
     @apply w-full max-w-[100rem] px-5 pt-8 pb-16 sm:px-8 lg:px-14 lg:pt-12 xl:px-16;
   }
 
-  /* Content takes all the width up to the "On this page" rail, which sits at the right edge. */
+  /* Content takes all the width up to the "On this page" rail, which sits at the right edge.
+     The 100rem cap is lifted here so the rail and its rule stay pinned to the window's right
+     edge on wide or zoomed-out screens instead of drifting into the middle (owner's call,
+     2026-12-09). */
   .page-with-rail {
-    @apply xl:grid xl:grid-cols-[minmax(0,1fr)_12rem] xl:items-start xl:gap-12 xl:py-0;
+    @apply xl:grid xl:max-w-none xl:grid-cols-[minmax(0,1fr)_12rem] xl:items-start xl:gap-12 xl:py-0;
   }
 
   /* Beside the rail, the content carries the vertical padding, so the rail's rule can run the
