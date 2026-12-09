@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import {
   siteCopy,
   type DiagramEdge,
@@ -5,6 +6,7 @@ import {
   type DiagramSide,
   type SystemDiagram as SystemDiagramData,
 } from "@/data/portfolio";
+import { DiagramViewer } from "./DiagramViewer";
 
 const DEFAULT_W = 144;
 const R = 6;
@@ -233,7 +235,7 @@ function LegendSwatch({ entry }: { entry: LegendEntry }) {
   );
 }
 
-export function SystemDiagram({ diagram }: { diagram: SystemDiagramData }) {
+export function SystemDiagram({ diagram, title }: { diagram: SystemDiagramData; title: string }) {
   const { width, height, groups } = diagram;
   const nodes = diagram.nodes.map((node) => ({ ...node, ...size(node) }));
   const endpoints = new Map([...groups, ...nodes].map((endpoint) => [endpoint.id, endpoint]));
@@ -262,86 +264,98 @@ export function SystemDiagram({ diagram }: { diagram: SystemDiagramData }) {
   const legend = siteCopy.systemDiagramLegend;
   const legendEntries = (Object.keys(legend) as LegendEntry[]).filter((entry) => usedEntries.has(entry));
 
-  return (
-    <figure className="mt-5">
-      <div role="region" aria-label={siteCopy.systemDiagramLabel} tabIndex={0} className="overflow-x-auto">
-        <svg
-          viewBox={`0 0 ${width} ${height}`}
-          aria-hidden="true"
-          className="block h-auto w-full"
-          style={{ minWidth: Math.round(width * 0.82), maxWidth: Math.round(width * 1.3) }}
-        >
-          <defs>
-            <marker
-              id="system-diagram-arrow"
-              viewBox="0 0 8 8"
-              refX={7.5}
-              refY={4}
-              markerWidth={8}
-              markerHeight={8}
-              markerUnits="userSpaceOnUse"
-              orient="auto"
+  function renderSvg(markerId: string, style: CSSProperties) {
+    return (
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        aria-hidden="true"
+        className="block h-auto w-full"
+        style={style}
+      >
+        <defs>
+          <marker
+            id={markerId}
+            viewBox="0 0 8 8"
+            refX={7.5}
+            refY={4}
+            markerWidth={8}
+            markerHeight={8}
+            markerUnits="userSpaceOnUse"
+            orient="auto"
+          >
+            <path d="M0,0 L8,4 L0,8 z" className="fill-accent" />
+          </marker>
+        </defs>
+        {groups.map(({ id, label, x, y, w, h }) => (
+          <g key={id}>
+            <rect
+              x={x}
+              y={y}
+              width={w}
+              height={h}
+              rx={8}
+              fill="none"
+              className="stroke-border"
+              strokeDasharray="6 4"
+            />
+            <text
+              x={x + 10}
+              y={y + 16}
+              className="fill-muted-foreground font-mono"
+              fontSize={10.5}
+              letterSpacing={1}
             >
-              <path d="M0,0 L8,4 L0,8 z" className="fill-accent" />
-            </marker>
-          </defs>
-          {groups.map(({ id, label, x, y, w, h }) => (
-            <g key={id}>
-              <rect
-                x={x}
-                y={y}
-                width={w}
-                height={h}
-                rx={8}
-                fill="none"
-                className="stroke-border"
-                strokeDasharray="6 4"
-              />
+              {label.toUpperCase()}
+            </text>
+          </g>
+        ))}
+        {edges.map(({ edge, key, points }) => (
+          <path
+            key={key}
+            d={pathD(points)}
+            fill="none"
+            className="stroke-accent"
+            strokeWidth={1.5}
+            strokeDasharray={edge.async ? "5 4" : undefined}
+            markerEnd={`url(#${markerId})`}
+          />
+        ))}
+        {nodes.map((node) => <Node key={node.id} node={node} />)}
+        {edges.map(({ edge, key, points }) => {
+          if (!edge.label) return null;
+          const [x, y] = labelPos(points, edge);
+          const w = edge.label.length * 6.7 + 10;
+          return (
+            <g key={key}>
+              <rect x={x - w / 2} y={y - 9} width={w} height={16} rx={3} className="fill-background" />
               <text
-                x={x + 10}
-                y={y + 16}
+                x={x}
+                y={y + 3.5}
+                textAnchor="middle"
                 className="fill-muted-foreground font-mono"
-                fontSize={10.5}
-                letterSpacing={1}
+                fontSize={11}
               >
-                {label.toUpperCase()}
+                {edge.label}
               </text>
             </g>
-          ))}
-          {edges.map(({ edge, key, points }) => (
-            <path
-              key={key}
-              d={pathD(points)}
-              fill="none"
-              className="stroke-accent"
-              strokeWidth={1.5}
-              strokeDasharray={edge.async ? "5 4" : undefined}
-              markerEnd="url(#system-diagram-arrow)"
-            />
-          ))}
-          {nodes.map((node) => <Node key={node.id} node={node} />)}
-          {edges.map(({ edge, key, points }) => {
-            if (!edge.label) return null;
-            const [x, y] = labelPos(points, edge);
-            const w = edge.label.length * 6.7 + 10;
-            return (
-              <g key={key}>
-                <rect x={x - w / 2} y={y - 9} width={w} height={16} rx={3} className="fill-background" />
-                <text
-                  x={x}
-                  y={y + 3.5}
-                  textAnchor="middle"
-                  className="fill-muted-foreground font-mono"
-                  fontSize={11}
-                >
-                  {edge.label}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-      </div>
-      <p className="mt-2 font-mono text-xs text-muted-foreground md:hidden">{siteCopy.systemDiagramScrollHint}</p>
+          );
+        })}
+      </svg>
+    );
+  }
+
+  return (
+    <figure className="mt-5">
+      <DiagramViewer
+        title={title}
+        naturalWidth={width}
+        enlarged={renderSvg("system-diagram-arrow-lg", { width: "100%", height: "auto" })}
+      >
+        <div role="region" aria-label={siteCopy.systemDiagramLabel} tabIndex={0} className="overflow-x-auto">
+          {renderSvg("system-diagram-arrow", { minWidth: Math.round(width * 0.82), maxWidth: Math.round(width * 1.3) })}
+        </div>
+        <p className="mt-2 font-mono text-xs text-muted-foreground md:hidden">{siteCopy.systemDiagramScrollHint}</p>
+      </DiagramViewer>
       <ul role="list" className="mt-3 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs text-muted-foreground">
         {legendEntries.map((entry) => (
           <li key={entry} className="flex items-center gap-2">

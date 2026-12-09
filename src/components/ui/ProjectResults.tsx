@@ -1,6 +1,23 @@
 import { siteCopy, type ProjectResults as ProjectResultsData } from "@/data/portfolio";
+import { formatDate } from "@/lib/format-date";
 
 export function ProjectResults({ results }: { results: ProjectResultsData }) {
+  const { asOf, evidence, note } = results;
+  const caption = (
+    <>
+      {asOf && <>{siteCopy.asOf} <time dateTime={asOf}>{formatDate(asOf)}</time> · </>}
+      {note}
+    </>
+  );
+  const evidenceLinks = evidence && evidence.length > 0 && (
+    <div className="flex flex-wrap items-center gap-x-4">
+      <span className="font-mono text-xs text-muted-foreground">{siteCopy.evidence}</span>
+      {evidence.map(({ label, url }) => (
+        <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="action-secondary text-xs">{label}</a>
+      ))}
+    </div>
+  );
+
   if (results.kind === "stats") {
     return (
       <>
@@ -12,38 +29,42 @@ export function ProjectResults({ results }: { results: ProjectResultsData }) {
             </div>
           ))}
         </dl>
-        <p className="mt-3 font-mono text-xs text-muted-foreground">{results.note}</p>
+        <p className="mt-3 font-mono text-xs text-muted-foreground">{caption}</p>
+        {evidenceLinks}
       </>
     );
   }
 
-  const { bars, lowerIsBetter, metric, note } = results;
+  const { bars, lowerIsBetter, metric, unit = "%" } = results;
   const values = bars.map(({ value }) => value);
   const max = Math.max(0, ...values);
   const best = lowerIsBetter ? Math.min(...values) : max;
 
   return (
-    <figure className="mt-4">
-      <p className="text-sm font-bold">{metric}</p>
-      <ul className="mt-3 space-y-3">
-        {bars.map(({ label, value }) => (
-          <li key={label}>
-            <div className="flex items-baseline justify-between gap-4 text-sm">
-              <span>{label}</span>
-              <span className="font-mono">{value}%</span>
-            </div>
-            <div aria-hidden="true" className="mt-1 h-2.5 rounded-full bg-hover">
-              <div
-                className={`h-full rounded-full ${value === best ? "bg-accent" : "bg-muted-foreground/40"}`}
-                style={{ width: `${max === 0 ? 0 : (value / max) * 100}%` }}
-              />
-            </div>
-          </li>
-        ))}
-      </ul>
-      <figcaption className="mt-3 font-mono text-xs text-muted-foreground">
-        {note}{lowerIsBetter ? ` ${siteCopy.lowerIsBetter}` : ""}
-      </figcaption>
-    </figure>
+    <>
+      <figure className="mt-4">
+        <p className="text-sm font-bold">{metric}</p>
+        <ul className="mt-3 space-y-3">
+          {bars.map(({ label, value }) => (
+            <li key={label}>
+              <div className="flex items-baseline justify-between gap-4 text-sm">
+                <span>{label}</span>
+                <span className="font-mono whitespace-nowrap">{unit === "%" ? `${value}%` : `${value} ${unit}`}</span>
+              </div>
+              <div aria-hidden="true" className="mt-1 h-2.5 rounded-full bg-hover">
+                <div
+                  className={`h-full rounded-full ${value === best ? "bg-accent" : "bg-muted-foreground/40"}`}
+                  style={{ width: `${max === 0 ? 0 : (value / max) * 100}%` }}
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
+        <figcaption className="mt-3 font-mono text-xs text-muted-foreground">
+          {caption}{lowerIsBetter ? ` ${siteCopy.lowerIsBetter}` : ""}
+        </figcaption>
+      </figure>
+      {evidenceLinks}
+    </>
   );
 }

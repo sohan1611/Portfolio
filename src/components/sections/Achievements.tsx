@@ -4,6 +4,7 @@ import Image from "next/image";
 import { ArrowRight, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { certificateCategories, portfolioData, siteCopy, type CertificateCategory } from "@/data/portfolio";
+import { CopyTextButton } from "../ui/CopyTextButton";
 import { DocumentDialog } from "../ui/DocumentDialog";
 import { FilterTabs } from "../ui/PageFilters";
 
@@ -20,7 +21,9 @@ interface Certificate {
   issuer: string;
   programType?: string;
   verificationUrl?: string;
-  verificationNote?: string;
+  certificateId?: string;
+  verification?: "record" | "lookup";
+  dateLabel?: string;
   status: string;
   certificateFile: string | null;
   certificateWidth?: number;
@@ -56,6 +59,15 @@ function CertificateThumbnail({ image }: { image?: CertificateVersion }) {
         </div>
       )}
     </div>
+  );
+}
+
+function CertificateIdLine({ certificateId, title }: { certificateId: string; title: string }) {
+  return (
+    <p className="mt-1 flex flex-wrap items-center gap-x-3 font-mono text-xs text-muted-foreground">
+      <span>{siteCopy.certificateIdLabel} <span className="select-all wrap-anywhere text-foreground">{certificateId}</span></span>
+      <CopyTextButton text={certificateId} label={siteCopy.copyId} ariaLabel={siteCopy.copyCertificateId(title)} />
+    </p>
   );
 }
 
@@ -110,12 +122,15 @@ function CertificateViewer({ certificate, onClose }: { certificate: Certificate;
               </a>
             )}
           </div>
-          {certificate.verificationUrl && (
+          {certificate.certificateId && <CertificateIdLine certificateId={certificate.certificateId} title={certificate.title} />}
+          {certificate.verificationUrl ? (
             <div>
-              <a href={certificate.verificationUrl} target="_blank" rel="noopener noreferrer" className="action-secondary">{siteCopy.verifyCertificate}</a>
-              {certificate.verificationNote && <p className="text-xs leading-relaxed text-muted-foreground">{certificate.verificationNote}</p>}
+              <a href={certificate.verificationUrl} target="_blank" rel="noopener noreferrer" className="action-secondary">
+                {certificate.verification === "lookup" ? siteCopy.openVerificationPage : siteCopy.verifyCertificate}
+              </a>
+              {certificate.verification === "lookup" && <p className="text-xs leading-relaxed text-muted-foreground">{siteCopy.verificationLookupNote}</p>}
             </div>
-          )}
+          ) : <p className="text-sm text-muted-foreground">{siteCopy.noOnlineVerification}</p>}
           {versions.length > 1 && (
             <div role="group" aria-label={siteCopy.certificateVariants} className="mt-2 flex flex-wrap gap-x-4 border-t border-border pt-1">
               {versions.map(({ label, file }, index) => (
@@ -165,6 +180,7 @@ export function Achievements() {
           const versions = getVersions(certificate);
           const image = certificate.thumbnail ?? versions.find(({ width, height }) => width && height);
           const primaryFile = certificate.certificateFile ?? versions[0]?.file;
+          const verifyLabel = certificate.verification === "lookup" ? siteCopy.verifyWithId : siteCopy.verify;
           return (
             <li key={certificate.title} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-1 py-3 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center">
               <CertificateThumbnail image={image} />
@@ -172,6 +188,8 @@ export function Achievements() {
                 <h2 className="text-lg leading-snug font-bold text-primary">{certificate.title}</h2>
                 <p className="mt-1 text-sm">{certificate.issuer}</p>
                 {certificate.programType && <p className="text-sm text-muted-foreground">{certificate.programType}</p>}
+                {certificate.dateLabel && <p className="text-sm text-muted-foreground">{certificate.dateLabel}</p>}
+                {certificate.certificateId && <CertificateIdLine certificateId={certificate.certificateId} title={certificate.title} />}
               </div>
               <div className="col-span-2 flex flex-wrap gap-x-3 text-sm md:col-span-1 md:flex-col md:items-end">
                 <div className="flex flex-wrap items-center gap-x-2">
@@ -195,9 +213,9 @@ export function Achievements() {
                     </a>
                   )}
                 </div>
-                {certificate.verificationUrl && (
-                  <a href={certificate.verificationUrl} target="_blank" rel="noopener noreferrer" className="action-primary" aria-label={siteCopy.projectLinkLabel(siteCopy.verify, certificate.title)}>{siteCopy.verify}</a>
-                )}
+                {certificate.verificationUrl ? (
+                  <a href={certificate.verificationUrl} target="_blank" rel="noopener noreferrer" className="action-primary" aria-label={siteCopy.projectLinkLabel(verifyLabel, certificate.title)}>{verifyLabel}</a>
+                ) : <span className="self-center text-sm text-muted-foreground md:self-end">{siteCopy.noOnlineVerification}</span>}
               </div>
             </li>
           );

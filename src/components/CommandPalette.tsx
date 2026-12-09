@@ -67,7 +67,7 @@ const entries: CommandEntry[] = [
   ...publications.map((publication): CommandEntry => ({
     id: `publication-${publication.slug}`,
     name: publication.title,
-    href: `${publicationsLink.href}#publication-${publication.slug}`,
+    href: `${publicationsLink.href}${publication.slug}/`,
     group: publicationsGroup,
     action: "route",
     description: publication.summary,

@@ -1,11 +1,11 @@
 import { siteCopy, type SystemDesign as SystemDesignData } from "@/data/portfolio";
 import { SystemDiagram } from "./SystemDiagram";
 
-export function SystemDesign({ design }: { design: SystemDesignData }) {
+export function SystemDesign({ design, title }: { design: SystemDesignData; title: string }) {
   return (
     <>
       <p className="mt-3 text-muted-foreground">{design.overview}</p>
-      <SystemDiagram diagram={design.diagram} />
+      <SystemDiagram diagram={design.diagram} title={title} />
 
       {design.flows && (
         <>

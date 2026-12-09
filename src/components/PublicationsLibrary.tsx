@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Fragment, useState } from "react";
 import { FilterTabs, SearchField } from "@/components/ui/PageFilters";
 import { portfolioData, publicationTypes, siteCopy, type Publication } from "@/data/portfolio";
@@ -40,14 +41,12 @@ export function PublicationsLibrary() {
         </div>
       ) : (
         <ul className="divide-y divide-border border-y border-border">
-          {results.map(({ slug, title, type, date, authors, venue, summary, topics, url, codeUrl }) => (
+          {results.map(({ slug, title, type, date, authors, venue, status, summary, topics, url, codeUrl }) => (
             <li key={slug} id={`publication-${slug}`} className="page-anchor py-3">
               <h2 className="text-xl font-bold text-primary">
-                {url ? (
-                  <a href={url} target="_blank" rel="noopener noreferrer" className="row-link inline-flex min-h-11 items-center">
-                    {title}
-                  </a>
-                ) : title}
+                <Link href={`/publications/${slug}/`} className="row-link inline-flex min-h-11 items-center">
+                  {title}
+                </Link>
               </h2>
               {authors && authors.length > 0 && (
                 <p className="text-sm text-muted-foreground">
@@ -64,6 +63,7 @@ export function PublicationsLibrary() {
               <p className="text-sm text-muted-foreground">
                 {type} · <time dateTime={date}>{formatDate(date)}</time>{venue && ` · ${venue}`}
               </p>
+              {status && <p className="text-sm text-muted-foreground">{status}</p>}
               <p className="mt-1">{summary}</p>
               <p className="text-sm text-muted-foreground">{topics.join(" / ")}</p>
               {(url || codeUrl) && (

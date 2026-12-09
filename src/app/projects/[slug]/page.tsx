@@ -223,7 +223,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           <section id={architecture.id} className="page-anchor">
             <Reveal once>
               <SectionHeading>{architecture.label}</SectionHeading>
-              <SystemDesign design={project.systemDesign} />
+              <SystemDesign design={project.systemDesign} title={project.title} />
             </Reveal>
           </section>
         )}

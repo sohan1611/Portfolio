@@ -12,13 +12,18 @@ export type ProjectResults =
       kind: "comparison";
       metric: string;
       lowerIsBetter: boolean;
-      bars: { label: string; value: number }[]; // values are percentages
+      bars: { label: string; value: number }[];
+      unit?: string;
       note: string;
+      asOf?: string;
+      evidence?: ProjectLink[];
     }
   | {
       kind: "stats";
       items: { value: string; label: string }[];
       note: string;
+      asOf?: string;
+      evidence?: ProjectLink[];
     };
 
 export type DiagramSide = "top" | "right" | "bottom" | "left";
@@ -100,6 +105,13 @@ export type Publication = {
   codeUrl?: string;
   authors?: string[];
   venue?: string;
+  status?: string;
+  abstract?: string;
+  results?: ProjectResults;
+  method?: string[];
+  limitations?: string[];
+  figures?: { src: string; width: number; height: number; caption: string; alt: string }[];
+  citation?: string;
 };
 
 export const publicationTypes = [
@@ -109,7 +121,7 @@ export const publicationTypes = [
   { key: "Experiment", label: "Experiments" },
 ] as const;
 
-export const certificateCategories = ["Hackathons", "Training", "Professional"] as const;
+export const certificateCategories = ["Awards", "Course completion", "Participation"] as const;
 export type CertificateCategory = (typeof certificateCategories)[number];
 
 export const navigation = [
@@ -157,6 +169,7 @@ export const siteCopy = {
   featuredLabel: "Featured",
   rightsReserved: "All rights reserved.",
   allProjects: "All projects",
+  latestPublication: "Latest publication",
   recentCertifications: "Recent certifications",
   viewAll: "View all",
   introduction: "Introduction",
@@ -168,7 +181,7 @@ export const siteCopy = {
   sendEmail: "Send email",
   copied: "Copied!",
   copyFailed: "Copy failed",
-  copyFallback: "Copying is unavailable. Select this address instead.",
+  copyFallback: "Copying is unavailable. Select the text instead.",
   github: "GitHub",
   linkedIn: "LinkedIn",
   email: "Email",
@@ -193,6 +206,8 @@ export const siteCopy = {
   onThisPage: "On this page",
   overview: "Overview",
   results: "Results",
+  asOf: "As of",
+  evidence: "Evidence:",
   lowerIsBetter: "Lower is better.",
   problem: "Problem",
   systemDesign: "System design",
@@ -201,6 +216,10 @@ export const siteCopy = {
   systemDiagramCaption: "Architecture as built. Solid arrows are requests and writes; dashed arrows run in the background.",
   systemDiagramScrollHint: "Scroll sideways to see the whole diagram.",
   systemDiagramLabel: "System diagram",
+  enlargeDiagram: "Enlarge diagram",
+  enlargeDiagramFor: (title: string) => `Enlarge ${title} system diagram`,
+  systemDiagramTitle: (title: string) => `${title} · system diagram`,
+  closeDiagram: "Close diagram",
   systemDiagramComponents: "Components",
   systemDiagramConnections: "Connections",
   systemDiagramLegend: {
@@ -255,12 +274,22 @@ export const siteCopy = {
     more: "More",
   },
   nowTitle: "What I’m focusing on",
+  recentWork: "Recent work",
   currentFocus: "Current focus",
   currentInterest: "Current interest",
   lookingAhead: "Looking ahead",
   publicationSearch: "Search publications, authors, topics…",
   publicationFilters: "Filter publications",
   readPaper: "Read paper (PDF)",
+  allPublications: "All publications",
+  copyCitation: "Copy citation",
+  abstract: "Abstract",
+  method: "Method",
+  figures: "Figures",
+  limitations: "Limitations",
+  topics: "Topics",
+  enlargeFigure: (caption: string) => `Enlarge ${caption}`,
+  closeFigure: "Close figure",
   viewCode: "View code",
   newestFirst: "Newest first",
   all: "All",
@@ -283,6 +312,13 @@ export const siteCopy = {
   zoomOut: "Zoom out",
   downloadOriginal: "Download original",
   verifyCertificate: "Verify certificate",
+  certificateIdLabel: "Certificate ID",
+  copyId: "Copy ID",
+  copyCertificateId: (title: string) => `Copy certificate ID for ${title}`,
+  verifyWithId: "Verify with ID",
+  openVerificationPage: "Open verification page",
+  verificationLookupNote: "The issuer checks certificates by ID. Copy the ID above and paste it into the verification form on the page that opens.",
+  noOnlineVerification: "No online verification",
   certificateVariants: "Certificate variants",
   variant: (label: string) => `${label} variant`,
   openNewTab: "Open in new tab",
@@ -380,7 +416,15 @@ export const portfolioData = {
   ],
   now: {
     intro: "A living page about what I'm learning, building and exploring next.",
-    updated: "2026-12-05",
+    updated: "2026-12-10",
+    recent: [
+      {
+        title: "Pedestrian-aware traffic signal control paper",
+        detail: "Accepted and presented at a conference with five co-authors; not yet published.",
+        href: "/publications/pedestrian-aware-traffic-signal-control-ml-fpga/",
+        date: "2026-11-23",
+      },
+    ],
     focus: [
       { title: "Practical AI applications", detail: "Reliable agentic workflows and evaluation." },
       { title: "Data architecture", detail: "Data modelling, pipelines and infrastructure." },
@@ -405,6 +449,36 @@ export const portfolioData = {
       summary: "A team paper proposing an FPGA-based adaptive traffic signal controller in Verilog HDL. FMCW radar or camera sensing detects waiting pedestrians and vehicle queues, a reinforcement learning agent tunes green time and offsets, and a fuzzy-rule safety layer checks every decision before it reaches the signals. In SUMO and FPGA simulation it cut average pedestrian waiting time from 34.2 s (fixed-time) to 12.6 s with zero safety violations, compared against fixed-time, max-pressure and RL-only controllers.",
       topics: ["Reinforcement learning", "Fuzzy logic", "FPGA", "Verilog HDL", "FMCW radar", "Traffic signal control", "SUMO"],
       url: "/papers/pedestrian-aware-traffic-signal-control-ml-fpga.pdf",
+      status: "Accepted and presented at a conference · not yet published",
+      abstract: "The paper proposes an FPGA-based adaptive traffic signal controller written in Verilog HDL. FMCW radar or camera sensors detect waiting pedestrians and estimate vehicle queues. A reinforcement learning agent adjusts green time and signal offsets, and a fuzzy-logic safety layer checks and corrects every decision before it reaches the signals, enforcing minimum green time, pedestrian crossing time and safe phase transitions. The hardware is organised into modules for sensor processing, traffic estimation, pedestrian phases, fuzzy-rule evaluation, timing control and signal generation.",
+      results: {
+        kind: "comparison",
+        metric: "Average pedestrian waiting time",
+        unit: "s",
+        lowerIsBetter: true,
+        bars: [
+          { label: "Fixed-time controller", value: 34.2 },
+          { label: "Proposed hybrid controller", value: 12.6 },
+        ],
+        note: "From the paper’s SUMO and FPGA simulations: about 63.1% lower. The RL-only controller occasionally violated pedestrian safety constraints; the hybrid controller kept zero violations in the tested scenarios.",
+      },
+      method: [
+        "Evaluated in FPGA simulation and SUMO traffic scenarios.",
+        "Compared against fixed-time, max-pressure, pedestrian-aware max-pressure and RL-only controllers without a safety layer.",
+        "The RL agent uses two hidden layers of 256 units.",
+        "The controller minimises a weighted cost of vehicle delay, pedestrian delay and a safety-violation penalty.",
+      ],
+      limitations: [
+        "Results come from simulation, not a field deployment; moving from simulation to real intersections is an open step.",
+        "Prototype sensors are noisy, and camera sensing raises privacy concerns.",
+      ],
+      figures: [
+        { src: "/papers/figures/pedestrian-signal-fig1-flowchart.webp", width: 960, height: 664, caption: "Fig. 1 · Flow of the architecture: sensor model, state estimator, fuzzy safety layer, RL agent, signal actuation.", alt: "Flowchart with five stacked stages from the hybrid sensor model to signal actuation" },
+        { src: "/papers/figures/pedestrian-signal-fig2-rtl-schematic.webp", width: 662, height: 347, caption: "Fig. 2 · RTL schematic of the Verilog controller.", alt: "Register-transfer-level schematic of the controller's timer, state register and output multiplexers" },
+        { src: "/papers/figures/pedestrian-signal-fig3-testbench-waveform.webp", width: 698, height: 387, caption: "Fig. 3 · Testbench waveform over 1,000 ns: clock, reset, north–south and east–west signal states and the pedestrian request.", alt: "Simulation waveform showing clk, rst, NS, EW and ped signals from 0 to 1,000 ns" },
+        { src: "/papers/figures/pedestrian-signal-fig4-signal-states.webp", width: 576, height: 368, caption: "Fig. 4 · Controller inputs, states and outputs: clk, rst and ped_request in; green, yellow, walk and blink states; traffic, walk and dont_walk out.", alt: "Block diagram of the controller state machine with its inputs, four states and outputs" },
+      ],
+      citation: "A. Bhattacharjee, A. Bhattacharya, S. Mandal, A. Biswas, S. Dutta and P. K. Samanta, “Safety-Preserving Pedestrian-Aware Traffic Signal Control using Machine Learning and FPGA,” conference paper, accepted and presented, 2026; not yet published.",
     },
   ] as Publication[],
   publicationInterests: [
@@ -439,7 +513,7 @@ export const portfolioData = {
           width: 740,
           height: 632,
           groups: [
-            { id: "g-sources", label: "16 source crawlers", x: 4, y: 76, w: 160, h: 324 },
+            { id: "g-sources", label: "Source crawlers", x: 4, y: 76, w: 160, h: 324 },
             { id: "g-write", label: "Write path · cron", x: 188, y: 76, w: 160, h: 418 },
             { id: "g-read", label: "Read path", x: 576, y: 76, w: 160, h: 324 },
             { id: "g-out", label: "Delivery & ops", x: 188, y: 518, w: 548, h: 106 },
@@ -498,21 +572,23 @@ export const portfolioData = {
       featured: true,
       domains: ["Web products", "Data & optimization"],
       summary: "One searchable index of student opportunities, crawled daily from company career pages.",
-      proofPoint: "26,000+ opportunities indexed across 4,700+ companies",
+      proofPoint: "57,000+ open opportunities across 5,100+ companies (9 Dec 2026)",
       results: {
         kind: "stats",
         items: [
-          { value: "26,000+", label: "opportunities indexed" },
-          { value: "4,700+", label: "companies covered" },
-          { value: "16", label: "live crawler sources" },
+          { value: "57,000+", label: "open opportunities" },
+          { value: "5,100+", label: "companies" },
+          { value: "18", label: "sources" },
         ],
-        note: "Counts from the live index, which the crawlers refresh daily.",
+        asOf: "2026-12-09",
+        note: "Counts shown on aspirova.org, which refreshes them daily: open listings, the companies posting them and the sources crawled.",
+        evidence: [{ label: "Live counts on aspirova.org", url: "https://www.aspirova.org" }],
       },
       problemStatement: "Student opportunities — internships, fellowships, research programmes and competitions — are scattered across hundreds of separate company career pages, so the ones that matter are easy to miss entirely.",
       solution: "Built an opportunity almanac that crawls company ATS endpoints daily and indexes every listing into one searchable platform, linking each application back to its original source.",
       keyFeatures: [
-        "26,000+ opportunities indexed across 4,700+ companies",
-        "Automated daily crawlers across 16 live sources",
+        "57,000+ open opportunities across 5,100+ companies, as of 9 Dec 2026",
+        "Automated daily crawlers across 18 sources",
         "Postgres full-text search with a typo-tolerant trigram fallback",
         "Daily digests plus company, closing-soon and saved-search email alerts",
         "Human-verified recurring programmes and fellowships"
@@ -602,6 +678,10 @@ export const portfolioData = {
           { value: "16/16", label: "labelled fault scenarios passed" },
         ],
         note: "From the project’s own test suite and labelled fault scenarios.",
+        evidence: [
+          { label: "Test commands and results (README)", url: "https://github.com/sohan1611/NetCoop-AI/blob/main/README.md?plain=1#L88-L96" },
+          { label: "117-check QA matrix", url: "https://github.com/sohan1611/NetCoop-AI/blob/main/docs/qa/TEST_MATRIX.md" },
+        ],
       },
       team: "BloodCoded",
       event: "Built in 24 hours · Agentic AI Hackathon Grand Finale, Tech Zephyr 4.0 · IIT Bhubaneswar",
@@ -688,7 +768,11 @@ export const portfolioData = {
           { value: "19%", label: "fewer attempts to mastery" },
           { value: "80", label: "simulated students" },
         ],
-        note: "Measured in simulation, not with real students.",
+        note: "Measured on 80 simulated students with planted prerequisite gaps, not with real students.",
+        evidence: [
+          { label: "Study design and results (README)", url: "https://github.com/sohan1611/BloodCoded_Agentic/blob/main/README.md?plain=1#L165-L185" },
+          { label: "Ablation report", url: "https://github.com/sohan1611/BloodCoded_Agentic/blob/main/docs/ABLATION.md" },
+        ],
       },
       team: "BloodCoded",
       event: "Qualifying round · Agentic AI Hackathon, Tech Zephyr 4.0 · IIT Bhubaneswar — earned the team a Grand Finale place",
@@ -789,6 +873,9 @@ export const portfolioData = {
           { label: "OptiVoyage", value: 10.5 },
         ],
         note: "Measured on the seeded market simulator, not on real sales data.",
+        evidence: [
+          { label: "Evaluation summary (README)", url: "https://github.com/sohan1611/OptiVoyage/blob/main/README.md?plain=1#L28" },
+        ],
       },
       team: "CodeSageX",
       event: "Hackathon entry · VoyageHack 4.0 by TBO.com · Prototype round",
@@ -1065,6 +1152,49 @@ export const portfolioData = {
       title: "Reality Drift",
       slug: "reality-drift",
       tagline: "Behaviour analytics & simulation",
+      systemDesign: {
+        overview: "A Next.js dashboard over an Express API that runs as a Vercel serverless function. Daily habit logs live in PostgreSQL through Prisma. Deterministic engines compute the scores, correlations and what-if projections; Gemini only turns them into 30-day narratives, coaching and weekly reports.",
+        diagram: {
+          width: 752,
+          height: 460,
+          groups: [
+            { id: "g-an", label: "Deterministic", x: 196, y: 112, w: 160, h: 192 },
+          ],
+          nodes: [
+            { id: "web", label: "Web app", sub: ["Next.js on Vercel,", "Recharts charts"], kind: "client", x: 12, y: 16 },
+            { id: "api", label: "Express API", sub: ["Vercel serverless,", "JWT on each route"], kind: "service", x: 12, y: 128 },
+            { id: "pg", label: "PostgreSQL", sub: ["Prisma: logs, goals,", "insights per day"], kind: "store", x: 12, y: 344, h: 78 },
+            { id: "stats", label: "Stats engine", sub: ["score, drift,", "correlations"], kind: "worker", x: 204, y: 140 },
+            { id: "decision", label: "Decision engine", sub: ["what-if over 30", "synthetic days"], kind: "worker", x: 204, y: 226 },
+            { id: "prompt", label: "Prompt builder", sub: ["recent logs and", "stats into a", "JSON prompt"], kind: "worker", x: 396, y: 140, h: 156 },
+            { id: "gemini", label: "Gemini", sub: ["five-model chain,", "retry on 429"], kind: "external", x: 588, y: 140 },
+            { id: "parser", label: "Response parser", sub: ["checks the", "JSON shape"], kind: "worker", x: 588, y: 250 },
+            { id: "fallback", label: "Fallback state", sub: ["offline or", "empty-data answer"], kind: "worker", x: 396, y: 344 },
+          ],
+          edges: [
+            { from: "web", to: "api", label: "REST + JWT" },
+            { from: "api", to: "pg", label: "Prisma" },
+            { from: "api", to: "g-an", fromSide: "right", toSide: "left", toAt: 51, label: "logs" },
+            { from: "stats", to: "prompt", toAt: 35 },
+            { from: "decision", to: "prompt", toAt: 121 },
+            { from: "prompt", to: "gemini", fromAt: 35, toAt: 35 },
+            { from: "gemini", to: "parser", label: "JSON" },
+            { from: "parser", to: "fallback", fromSide: "bottom", fromAt: 40, toSide: "right", via: [[628, 379]], label: "on failure" },
+            { from: "parser", to: "pg", fromSide: "bottom", fromAt: 110, toSide: "bottom", via: [[698, 444], [84, 444]], label: "cached by day + log hash" },
+          ],
+        },
+        flows: [
+          { name: "30-day simulation", steps: ["Load the last 14 daily logs", "Hash them", "Same day and hash cached? Return it", "Score past forecasts against what followed", "Gemini writes best, worst and current paths", "Valid JSON cached; failures get a fallback"] },
+          { name: "What-if decision", steps: ["Choose habit adjustments", "Baseline from up to 60 logs", "Apply personal correlations, else heuristics", "Project 30 synthetic days", "Projected score with a confidence level", "Gemini explains the reasoning"] },
+        ],
+        decisions: [
+          { title: "Numbers are computed, not generated", detail: "The reality score, drift, correlations and what-if projections are plain arithmetic in the stats and decision engines. Gemini only writes the narrative around them." },
+          { title: "Cache keyed by day and log hash", detail: "A simulation is stored per user per day with a hash of the logs behind it, so the model is called again only when the logs change." },
+          { title: "Forecasts are checked against what happened", detail: "Once a simulation is 30 days old, its projected focus is compared with the logs that actually followed, and that accuracy is returned with each new simulation." },
+          { title: "Confidence is stated", detail: "A what-if projection is labelled low, medium or high confidence from how many days were logged and how much of it rests on personal correlations rather than heuristics." },
+          { title: "A model chain, not one model", detail: "Calls walk a chain of five Gemini models with retries on rate limits. If all of them fail, the user sees an explicit offline state, which is never cached." },
+        ],
+      },
       maturity: "In development",
       demo: "Temporarily unavailable",
       domains: ["AI systems"],
@@ -1086,13 +1216,14 @@ export const portfolioData = {
   achievements: [
     {
       title: "Agentic AI Hackathon — Tech Zephyr 4.0",
-      category: "Hackathons" as CertificateCategory,
+      category: "Awards" as CertificateCategory,
       shortTitle: "Tech Zephyr 4.0 · Certificate of Merit",
       shortDetail: "IIT Bhubaneswar / Agentic AI Hackathon",
       issuer: "IIT Bhubaneswar",
       programType: "Certificate of Merit · 24-hour Grand Finale",
       verificationUrl: "https://www.techzephyr.org/verify/TZ4-AAI-C0620E6E",
-      verificationNote: "Certificate ID TZ4-AAI-C0620E6E. The QR code on the digital certificate opens the same page.",
+      certificateId: "TZ4-AAI-C0620E6E",
+      verification: "record" as const,
       status: "Completed",
       certificateFile: "/certificates/techzephyr-iit-bhubaneswar-agentic-ai-hackathon-digital-certificate.pdf",
       thumbnail: {
@@ -1117,12 +1248,14 @@ export const portfolioData = {
     },
     {
       title: "Machine Learning & Agentic AI",
-      category: "Training" as CertificateCategory,
+      category: "Course completion" as CertificateCategory,
       shortDetail: "E&ICT Academy, IIT Roorkee / Summer Training & Internship",
       issuer: "E&ICT Academy, IIT Roorkee",
-      programType: "Summer Training & Internship Program",
+      programType: "Completed · Summer Training & Internship Program",
       verificationUrl: "https://eict.iitr.ac.in/?certificate=verification",
-      verificationNote: "Enter the certificate ID printed in the top-right corner of the certificate.",
+      certificateId: "EICTIITR-STP-MLAI-26-48N2Y",
+      verification: "lookup" as const,
+      dateLabel: "1 Jun – 15 Jul 2026",
       status: "Completed",
       certificateFile: "/certificates/eict-iitr-ml-agentic-ai-certificate.jpg",
       certificateWidth: 2048,
@@ -1131,10 +1264,10 @@ export const portfolioData = {
       showDownloadButton: true,
     },
     {
-      title: "Build with AI Certification",
-      category: "Professional" as CertificateCategory,
-      issuer: "GeeksforGeeks",
-      programType: "Certification",
+      title: "Build with AI Agent Builder Camp",
+      category: "Participation" as CertificateCategory,
+      issuer: "GeeksforGeeks × Google for Developers",
+      programType: "Certificate of Participation",
       status: "Completed",
       certificateFile: "/certificates/gfg-build-with-ai-certificate.pdf",
       thumbnail: {
@@ -1147,9 +1280,10 @@ export const portfolioData = {
     },
     {
       title: "Adobe University Hackathon",
-      category: "Hackathons" as CertificateCategory,
+      category: "Participation" as CertificateCategory,
       issuer: "Adobe",
       programType: "Certificate of Participation",
+      dateLabel: "9 Aug 2026",
       status: "Completed",
       certificateFile: "/certificates/adobe-university-hackathon-certificate.pdf",
       thumbnail: {

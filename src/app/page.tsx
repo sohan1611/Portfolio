@@ -14,14 +14,19 @@ import {
   homeProjects,
   portfolioData,
   projectsLink,
+  publicationsLink,
   recentCertifications,
   siteCopy,
 } from "@/data/portfolio";
 
+const [latestPublication] = portfolioData.publications;
+const publicationSection = { id: "latest-publication", label: siteCopy.latestPublication };
+const certificationsSection = { id: "recent-certifications", label: siteCopy.recentCertifications };
 const sections = [
   { id: "introduction", label: siteCopy.introduction },
   { id: "selected-projects", label: siteCopy.selectedProjects },
-  { id: "recent-certifications", label: siteCopy.recentCertifications },
+  ...(latestPublication ? [publicationSection] : []),
+  certificationsSection,
 ];
 
 export default function Home() {
@@ -98,7 +103,23 @@ export default function Home() {
           </Reveal>
         </section>
 
-        <section id={sections[2].id} className="page-anchor">
+        {latestPublication && (
+          <section id={publicationSection.id} className="page-anchor">
+            <Reveal once>
+              <SectionHeading action={
+                <Link href={publicationsLink.href} className="action-primary">{siteCopy.allPublications} <ChevronRight size={15} aria-hidden="true" /></Link>
+              }>{publicationSection.label}</SectionHeading>
+              <div className="py-4">
+                <Link href={`/publications/${latestPublication.slug}/`} className="row-link inline-flex min-h-11 items-center text-xl">
+                  {latestPublication.title}
+                </Link>
+                <p className="text-sm text-muted-foreground">{latestPublication.type}{latestPublication.status && ` · ${latestPublication.status}`}</p>
+              </div>
+            </Reveal>
+          </section>
+        )}
+
+        <section id={certificationsSection.id} className="page-anchor">
           <Reveal once>
             <SectionHeading action={
               <Link href={certificationsLink.href} className="action-primary">{siteCopy.viewAll} <ChevronRight size={15} aria-hidden="true" /></Link>

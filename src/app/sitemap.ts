@@ -18,5 +18,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency,
       priority: 0.7,
     })),
+    ...portfolioData.publications.map((publication) => ({
+      url: `${portfolioData.personal.siteUrl}/publications/${publication.slug}/`,
+      changeFrequency,
+      priority: 0.7,
+    })),
   ];
 }
