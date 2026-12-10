@@ -106,7 +106,9 @@ Images are served as committed (no optimizer): keep photos at most 2048px wide a
 Workers static assets ignore `Range` and always send the whole file (200, no 206), so Safari will not
 play a plain `<video src>` and Chrome cannot seek one. Project demo videos (`public/project-media/`,
 720p H.264, about 7 MB, faststart) therefore go through `ui/ProjectVideo.tsx`, which downloads the file
-as a Blob on the first click and plays it from memory; never autoplay them, and list chapters.
+as a Blob on the first click and plays it from memory; never autoplay them, list chapters,
+and give each a WebVTT caption file beside it (`captions` in `src/data/portfolio.ts`; the page also
+prints it as a transcript under the chapters). Check Whisper output by hand: it invents words in silences.
 Certificate and resume previews are WebP renders of the PDFs' first pages:
 after replacing one of those PDFs, rerun `python scripts/render-pdf-previews.py` (needs pymupdf
 and pillow) and update the dimensions in `src/data/portfolio.ts`.

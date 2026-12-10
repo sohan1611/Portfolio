@@ -1,0 +1,261 @@
+WEBVTT
+
+NOTE
+NetCoop AI demo, narrated by Team BloodCoded. Transcribed with Whisper large-v3-turbo, then
+corrected by hand against the recording, the project's demo script and the text on screen.
+Fillers (um, okay) and words Whisper invented over silence or typing are left out.
+
+1
+00:00:00.100 --> 00:00:02.960
+Hi, this is NetCoop AI
+from Team BloodCoded.
+
+2
+00:00:03.000 --> 00:00:07.960
+On a campus network, one fault shows up
+as many overlapping
+
+3
+00:00:08.000 --> 00:00:11.960
+symptoms in messy telemetry
+from different tools.
+
+4
+00:00:12.000 --> 00:00:16.060
+NetCoop AI is a swarm of six agents
+that talk over a
+
+5
+00:00:16.100 --> 00:00:21.060
+documented JSON protocol and agree
+on one evidence-based report.
+
+6
+00:00:21.100 --> 00:00:24.810
+It runs fully offline;
+the LLM is optional.
+
+7
+00:00:24.850 --> 00:00:26.560
+Now the live demo.
+
+8
+00:00:26.600 --> 00:00:30.460
+Let’s trigger the swarm diagnostic run.
+As you can see, let’s
+
+9
+00:00:30.500 --> 00:00:33.360
+diagnose a congestion scenario first.
+
+10
+00:00:33.400 --> 00:00:36.560
+The normalizer cleans
+and checks the input,
+
+11
+00:00:36.600 --> 00:00:39.940
+then three analysis agents –
+performance, infrastructure, connectivity –
+
+12
+00:00:39.980 --> 00:00:42.310
+work in parallel.
+
+13
+00:00:42.350 --> 00:00:47.060
+Every message they send appears
+here on the agent bus.
+
+14
+00:00:47.100 --> 00:00:51.560
+Each one is a validated envelope:
+a task, a finding, a query or a response.
+
+15
+00:00:51.600 --> 00:00:53.960
+Finally, the correlator
+weighs all the findings
+
+16
+00:00:54.000 --> 00:00:56.840
+and the reporter writes the report.
+
+17
+00:01:00.600 --> 00:01:06.810
+The result: congestion on the core router,
+CORE_RTR_01.
+
+18
+00:01:06.850 --> 00:01:12.310
+Diagnosis confidence is 94%, high.
+Two of the three analysis agents agree.
+
+19
+00:01:12.350 --> 00:01:18.560
+It’s marked P1 critical because
+the readings cross critical thresholds.
+
+20
+00:01:18.600 --> 00:01:21.960
+Each evidence tile shows the value,
+
+21
+00:01:22.000 --> 00:01:25.860
+its normal baseline
+and the device it came from.
+
+22
+00:01:25.900 --> 00:01:30.560
+This shows how the raw fields
+were mapped to normalized metrics.
+
+23
+00:01:30.600 --> 00:01:35.430
+And notice: the connectivity agent preferred
+a different answer, latency degradation.
+
+24
+00:01:35.470 --> 00:01:40.160
+The correlator set it aside
+and explains why here in the limitations.
+
+25
+00:01:40.200 --> 00:01:42.390
+It doesn’t hide disagreement.
+
+26
+00:01:42.430 --> 00:01:46.310
+At the bottom are the recommended actions.
+
+27
+00:01:48.850 --> 00:01:54.080
+The topology view marks
+the affected router
+
+28
+00:01:54.120 --> 00:01:56.810
+and the device upstream of it.
+
+29
+00:01:56.850 --> 00:01:59.560
+Clicking the node shows its metrics.
+
+30
+00:01:59.600 --> 00:02:00.900
+These are the metrics.
+
+31
+00:02:08.900 --> 00:02:13.420
+Real networks don’t
+all speak the same format.
+
+32
+00:02:14.600 --> 00:02:19.180
+This file renames the fields
+and uses different units.
+
+33
+00:02:19.220 --> 00:02:24.060
+The normalizer maps the names,
+converts the units – 10 fields here –
+
+34
+00:02:24.100 --> 00:02:29.310
+and still finds the congestion at 97%.
+
+35
+00:02:29.350 --> 00:02:34.560
+It also accepts older schema versions
+and the organizers’ own format.
+
+36
+00:02:34.600 --> 00:02:37.530
+97% here.
+
+37
+00:02:49.200 --> 00:02:51.310
+And if the file is broken JSON,
+
+38
+00:02:51.350 --> 00:02:54.960
+it’s rejected with a clear reason:
+“invalid JSON telemetry”,
+
+39
+00:02:55.000 --> 00:02:57.560
+instead of crashing.
+
+40
+00:02:57.600 --> 00:02:59.290
+The other agents stand down safely.
+
+41
+00:03:04.600 --> 00:03:07.200
+Now a resilience test.
+
+42
+00:03:08.600 --> 00:03:14.810
+I’ll make the infrastructure agent
+fail during this run.
+
+43
+00:03:14.850 --> 00:03:19.310
+The orchestrator catches the failure
+and records it here as a limitation.
+
+44
+00:03:19.350 --> 00:03:23.820
+The remaining agents
+still find the root cause:
+
+45
+00:03:23.860 --> 00:03:29.060
+the DNS server, DNS_SRV_01,
+is down at 97% confidence.
+
+46
+00:03:40.850 --> 00:03:46.340
+For the insufficient data:
+what if there isn’t enough data?
+
+47
+00:03:46.380 --> 00:03:49.480
+It doesn’t guess.
+It says insufficient evidence
+
+48
+00:03:50.600 --> 00:03:57.960
+at 6% confidence and tells you
+what to collect next.
+
+49
+00:03:58.000 --> 00:03:59.560
+6% confidence.
+
+50
+00:03:59.600 --> 00:04:06.020
+Now we come to the terminal.
+
+51
+00:04:29.350 --> 00:04:33.810
+Finally, the evaluation:
+16 labelled scenarios, 16 correct.
+
+52
+00:04:33.850 --> 00:04:37.560
+The project has 524 automated tests
+
+53
+00:04:37.600 --> 00:04:41.810
+and has been through four
+independent adversarial audits.
+
+54
+00:04:41.850 --> 00:04:47.070
+Setup, the protocol and
+the confidence formula are all in the README.
+
+55
+00:04:47.110 --> 00:04:48.150
+Thank you.

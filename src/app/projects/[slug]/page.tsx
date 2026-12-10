@@ -15,6 +15,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SystemDesign } from "@/components/ui/SystemDesign";
 import { portfolioData, siteCopy, type DemoAvailability } from "@/data/portfolio";
+import { readVttCues } from "@/lib/vtt";
 
 const { projects, liveDemoNotice } = portfolioData;
 const demoLabels: Record<DemoAvailability, string> = {
@@ -243,7 +244,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             <Reveal once>
               <SectionHeading>{demoVideoSection.label}</SectionHeading>
               <div className="mt-5">
-                <ProjectVideo title={project.title} video={video} />
+                <ProjectVideo title={project.title} video={video} transcript={video.captions ? readVttCues(video.captions.src) : undefined} />
               </div>
             </Reveal>
           </section>

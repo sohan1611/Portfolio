@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { siteCopy, type Project } from "@/data/portfolio";
 import { formatDate } from "@/lib/format-date";
+import type { Cue } from "@/lib/vtt";
 
 type LoadState =
   | { status: "idle" | "loading" | "error" }
@@ -16,9 +17,11 @@ function formatChapterTime(seconds: number) {
   return `${minutes}:${remainder}`;
 }
 
-export function ProjectVideo({ title, video }: {
+export function ProjectVideo({ title, video, transcript }: {
   title: string;
   video: NonNullable<Project["demoVideo"]>;
+  // The caption cues, read from the WebVTT file at build time.
+  transcript?: Cue[];
 }) {
   const captionId = useId();
   const [loadState, setLoadState] = useState<LoadState>({ status: "idle" });
@@ -143,6 +146,20 @@ export function ProjectVideo({ title, video }: {
   }
 
   const downloadLabel = siteCopy.videoDownloadFile(video.sizeLabel);
+  // The caption text grouped under the chapter it falls in, so the transcript reads like the video.
+  const transcriptByChapter = video.chapters.map(({ start, label }, index) => {
+    const end = video.chapters[index + 1]?.start ?? Infinity;
+    // A cue belongs to the chapter its midpoint falls in, so a sentence that leads into a chapter a
+    // second before its marker is read under the chapter it introduces.
+    const text = (transcript ?? [])
+      .filter((cue) => {
+        const middle = (cue.start + cue.end) / 2;
+        return middle >= start && middle < end;
+      })
+      .map((cue) => cue.text)
+      .join(" ");
+    return { start, label, text };
+  }).filter(({ text }) => text);
 
   return (
     <>
@@ -164,7 +181,17 @@ export function ProjectVideo({ title, video }: {
               aria-label={siteCopy.demoVideoName(title)}
               aria-describedby={captionId}
               className="block size-full bg-surface"
-            />
+            >
+              {video.captions && (
+                <track
+                  kind="captions"
+                  src={video.captions.src}
+                  srcLang={video.captions.srclang}
+                  label={video.captions.label}
+                  default
+                />
+              )}
+            </video>
           ) : (
             <>
               <Image
@@ -228,7 +255,7 @@ export function ProjectVideo({ title, video }: {
           <p>
             {video.caption} · {siteCopy.videoRecorded} <time dateTime={video.date}>{formatDate(video.date)}</time> · {video.durationLabel}
           </p>
-          <p>{siteCopy.videoNoCaptions}</p>
+          <p>{video.captions ? siteCopy.videoCaptionsNote : siteCopy.videoNoCaptions}</p>
           <div className="flex flex-wrap gap-x-5">
             <a
               href={video.sourceUrl}
@@ -263,6 +290,24 @@ export function ProjectVideo({ title, video }: {
           </li>
         ))}
       </ol>
+      {transcriptByChapter.length > 0 && (
+        <details className="mt-3 text-sm">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center font-mono text-xs text-primary">
+            {siteCopy.videoTranscript}
+          </summary>
+          <div className="space-y-4 text-muted-foreground">
+            {transcriptByChapter.map(({ start, label, text }) => (
+              <div key={start}>
+                <h4 className="font-bold text-foreground">
+                  <span className="mr-2 font-mono text-xs text-muted-foreground">{formatChapterTime(start)}</span>
+                  {label}
+                </h4>
+                <p className="mt-1">{text}</p>
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
     </>
   );
 }

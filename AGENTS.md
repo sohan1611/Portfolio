@@ -51,7 +51,7 @@ differ in exactly the area that already caused one shipped bug (see §5).
   `generateStaticParams`. GitHub Activity refreshes at build time. Cloudflare applies
   `public/_headers` and `public/_redirects` to the exported assets.
 - No image optimizer on a static export: commit photos at most 2048px wide and compressed.
-- Project demo videos: 720p H.264 MP4, about 7 MB, played through `ui/ProjectVideo.tsx` (Blob on first click, because Workers static assets ignore `Range`: Safari would not play a plain `<video src>` and Chrome could not seek it). No autoplay; list chapters.
+- Project demo videos: 720p H.264 MP4, about 7 MB, played through `ui/ProjectVideo.tsx` (Blob on first click, because Workers static assets ignore `Range`: Safari would not play a plain `<video src>` and Chrome could not seek it). No autoplay; list chapters; add a hand-checked WebVTT caption file (`captions` in `src/data/portfolio.ts`), which the page also prints as a transcript.
   An optional `GITHUB_TOKEN` build variable on the Worker lifts GitHub's anonymous rate limit
   for the build-time GitHub Activity fetch. `npm run build` first runs
   `scripts/clear-fetch-cache.mjs` (`prebuild`), because Workers Builds restores `.next/cache`

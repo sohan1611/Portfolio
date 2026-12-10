@@ -90,6 +90,8 @@ export type Project = {
     duration: string; // ISO 8601, for JSON-LD
     durationLabel: string;
     sizeLabel: string; // download size shown before loading, e.g. 7.4 MB
+    // WebVTT captions in public/, transcribed with Whisper and checked line by line against the recording.
+    captions?: { src: string; srclang: string; label: string };
     date: string; // ISO date it was recorded
     caption: string;
     sourceUrl: string; // Original file in the project's repository
@@ -284,6 +286,8 @@ export const siteCopy = {
   videoChapters: "Chapters",
   videoRecorded: "Recorded",
   videoNoCaptions: "Narrated. Captions aren’t available yet; the chapters summarise each part.",
+  videoCaptionsNote: "Narrated, with English captions (switch them off with CC in the player).",
+  videoTranscript: "Read the transcript",
   videoSource: "Original video on GitHub",
   playDemo: (title: string, duration: string, size: string) => `Play the ${title} demo (${duration}, ${size} download)`,
   playDemoShort: "Play demo",
@@ -704,6 +708,7 @@ export const portfolioData = {
         duration: "PT4M48S",
         durationLabel: "4:48",
         sizeLabel: "7.4 MB",
+        captions: { src: "/project-media/netcoop-ai-demo.en.vtt", srclang: "en", label: "English" },
         date: "2026-11-01",
         caption: "Narrated walkthrough of the live console, recorded while the demo was online",
         sourceUrl: "https://github.com/sohan1611/NetCoop-AI/blob/685145e032becfb073cc5f0ac6a6d06343705a7a/docs/demo/NetCoop-AI-demo.mp4",
