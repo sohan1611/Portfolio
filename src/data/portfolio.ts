@@ -6,6 +6,7 @@ export type ProjectMaturity = (typeof projectMaturities)[number];
 export type DemoAvailability = "Available" | "Temporarily unavailable" | "Private" | "Not published";
 
 type ProjectLink = { label: string; url: string };
+type EvidenceLink = ProjectLink & { revision?: { commit: string; date: string } };
 
 export type ProjectResults =
   | {
@@ -16,14 +17,14 @@ export type ProjectResults =
       unit?: string;
       note: string;
       asOf?: string;
-      evidence?: ProjectLink[];
+      evidence?: EvidenceLink[];
     }
   | {
       kind: "stats";
       items: { value: string; label: string }[];
       note: string;
       asOf?: string;
-      evidence?: ProjectLink[];
+      evidence?: EvidenceLink[];
     };
 
 export type DiagramSide = "top" | "right" | "bottom" | "left";
@@ -76,12 +77,14 @@ export type Project = {
   tagline: string;
   // 1200x750 screenshot of the project's own home page, shown on the home page cards.
   previewImage?: string;
+  // ISO date the preview image was captured.
+  previewImageDate?: string;
   // Extra real product screenshots shown after the home page in the case-study gallery.
-  screenshots?: { src: string; width: number; height: number; caption: string; alt: string }[];
-  // ISO date the extra screenshots were taken.
-  screenshotsDate?: string;
+  screenshots?: { src: string; width: number; height: number; caption: string; alt: string; date?: string }[];
   systemDesign?: SystemDesign;
   proofPoint?: string;
+  // The owner's own role and the parts they built, in their words. Leave unset rather than guess.
+  contribution?: { role: string; points: string[] };
   results?: ProjectResults;
   domains: ProjectDomain[];
   featured?: true;
@@ -111,6 +114,8 @@ export type Publication = {
   venue?: string;
   status?: string;
   abstract?: string;
+  // The owner's own role and the parts they built, in their words. Leave unset rather than guess.
+  contribution?: { role: string; points: string[] };
   results?: ProjectResults;
   method?: string[];
   limitations?: string[];
@@ -183,6 +188,7 @@ export const siteCopy = {
   contactPrompt: "Explore projects and technical evidence before reaching out, or download the resume for a quick overview.",
   copyEmail: "Copy email",
   sendEmail: "Send email",
+  openInGmail: "Open in Gmail",
   copied: "Copied!",
   copyFailed: "Copy failed",
   copyFallback: "Copying is unavailable. Select the text instead.",
@@ -208,15 +214,18 @@ export const siteCopy = {
   enlarge: "Enlarge",
   closeScreenshot: (title: string) => `Close ${title} screenshot`,
   openScreenshot: (caption: string) => `Open screenshot: ${caption}`,
-  screenshotsTaken: "Screenshots taken",
+  capturedOn: "Captured",
   previousScreenshot: "Previous",
   nextScreenshot: "Next",
   screenshotPosition: (i: number, n: number) => `${i} of ${n}`,
   onThisPage: "On this page",
   overview: "Overview",
+  myContribution: "My contribution",
   results: "Results",
   asOf: "As of",
   evidence: "Evidence:",
+  evidenceCommit: (commit: string) => "commit " + commit.slice(0, 7),
+  evidencePinned: "Links point to a fixed commit. Figures are as reported there and were not re-run for this page.",
   lowerIsBetter: "Lower is better.",
   problem: "Problem",
   systemDesign: "System design",
@@ -383,7 +392,7 @@ export const portfolioData = {
   // Home introduction: who I am, what I'm doing now and what I'm looking for, in one short
   // paragraph (the owner asked for no labelled rows).
   home: {
-    lead: "I’m a B.Tech Computer Science student at KIIT University, graduating in 2028. I build practical AI systems, data products and full-stack applications, and I care about software that is useful and explainable. Right now I’m running Aspirova, a live AI index of student opportunities, while learning how to make agentic workflows reliable. My projects span multi-agent diagnosis, adaptive tutoring, forecasting and route planning; NetCoop AI, built in 24 hours, earned a Certificate of Merit at the Tech Zephyr 4.0 Agentic AI Hackathon Grand Finale, IIT Bhubaneswar. I’m looking for internships and research collaborations in AI and data engineering.",
+    lead: "I’m a B.Tech Computer Science student at KIIT University, graduating in 2028. I build practical AI systems, data products and full-stack applications, and I care about software that is useful and explainable. Right now I’m running Aspirova, a live index of student opportunities crawled daily from company career pages, while learning how to make agentic workflows reliable. My projects span multi-agent diagnosis, adaptive tutoring, forecasting and route planning; NetCoop AI, built in 24 hours, earned a Certificate of Merit at the Tech Zephyr 4.0 Agentic AI Hackathon Grand Finale, IIT Bhubaneswar. I’m looking for internships and research collaborations in AI and data engineering.",
   },
 
   about: {
@@ -458,7 +467,7 @@ export const portfolioData = {
         "Swapneel Dutta",
         "Pravin Kumar Samanta",
       ],
-      summary: "A team paper proposing an FPGA-based adaptive traffic signal controller in Verilog HDL. FMCW radar or camera sensing detects waiting pedestrians and vehicle queues, a reinforcement learning agent tunes green time and offsets, and a fuzzy-rule safety layer checks every decision before it reaches the signals. In SUMO and FPGA simulation it cut average pedestrian waiting time from 34.2 s (fixed-time) to 12.6 s with zero safety violations, compared against fixed-time, max-pressure and RL-only controllers.",
+      summary: "A team paper proposing an FPGA-based adaptive traffic signal controller in Verilog HDL. FMCW radar or camera sensing detects waiting pedestrians and vehicle queues, a reinforcement learning agent tunes green time and offsets, and a fuzzy-rule safety layer checks every decision before it reaches the signals. In simulation (SUMO traffic scenarios, with the Verilog design synthesised and verified in Vivado) it cut average pedestrian waiting time from 34.2 s (fixed-time) to 12.6 s with zero safety violations, compared against fixed-time, max-pressure and RL-only controllers.",
       topics: ["Reinforcement learning", "Fuzzy logic", "FPGA", "Verilog HDL", "FMCW radar", "Traffic signal control", "SUMO"],
       url: "/papers/pedestrian-aware-traffic-signal-control-ml-fpga.pdf",
       status: "Accepted and presented at a conference · not yet published",
@@ -472,16 +481,17 @@ export const portfolioData = {
           { label: "Fixed-time controller", value: 34.2 },
           { label: "Proposed hybrid controller", value: 12.6 },
         ],
-        note: "From the paper’s SUMO and FPGA simulations: about 63.1% lower. The RL-only controller occasionally violated pedestrian safety constraints; the hybrid controller kept zero violations in the tested scenarios.",
+        note: "Reported in the paper from simulation: about 63.1% lower. Not independently reproduced. The RL-only controller occasionally violated pedestrian safety constraints; the hybrid controller kept zero violations in the tested scenarios.",
       },
       method: [
-        "Evaluated in FPGA simulation and SUMO traffic scenarios.",
+        "Traffic behaviour and all controller comparisons simulated in SUMO.",
+        "Signal logic written in Verilog HDL as a four-state machine (Green, Yellow, Walk, Blink), then synthesised, RTL-verified and timing-analysed in Vivado, with a testbench simulation (Fig. 3).",
         "Compared against fixed-time, max-pressure, pedestrian-aware max-pressure and RL-only controllers without a safety layer.",
         "The RL agent uses two hidden layers of 256 units.",
         "The controller minimises a weighted cost of vehicle delay, pedestrian delay and a safety-violation penalty.",
       ],
       limitations: [
-        "Results come from simulation, not a field deployment; moving from simulation to real intersections is an open step.",
+        "Results come from simulation. The paper reports synthesis and RTL simulation of the controller, not a run on a physical FPGA board or at a real intersection.",
         "Prototype sensors are noisy, and camera sensing raises privacy concerns.",
       ],
       figures: [
@@ -518,12 +528,12 @@ export const portfolioData = {
       title: "Aspirova",
       slug: "aspirova",
       previewImage: "/project-previews/aspirova.webp",
+      previewImageDate: "2026-12-05",
       screenshots: [
-        { src: "/project-screens/aspirova-search.webp", width: 1440, height: 900, caption: "Searching internships for “machine learning”: filters, location and best matches", alt: "Aspirova internships page with a machine learning search, filter chips and matching listings" },
-        { src: "/project-screens/aspirova-calendar.webp", width: 1440, height: 900, caption: "Hiring calendar: official and tentative registration windows, with programmes open now", alt: "Aspirova hiring calendar with category filters and cards for programmes closing soon" },
-        { src: "/project-screens/aspirova-listing.webp", width: 1440, height: 900, caption: "A listing links back to the employer’s own careers page, with its source and verification shown", alt: "Aspirova listing page for an Apple machine learning internship with an Apply at the source button" },
+        { src: "/project-screens/aspirova-search.webp", date: "2026-12-10", width: 1440, height: 900, caption: "Searching internships for “machine learning”: filters, location and best matches", alt: "Aspirova internships page with a machine learning search, filter chips and matching listings" },
+        { src: "/project-screens/aspirova-calendar.webp", date: "2026-12-10", width: 1440, height: 900, caption: "Hiring calendar: official and tentative registration windows, with programmes open now", alt: "Aspirova hiring calendar with category filters and cards for programmes closing soon" },
+        { src: "/project-screens/aspirova-listing.webp", date: "2026-12-10", width: 1440, height: 900, caption: "A listing links back to the employer’s own careers page, with its source and verification shown", alt: "Aspirova listing page for an Apple machine learning internship with an Apply at the source button" },
       ],
-      screenshotsDate: "2026-12-10",
       tagline: "Career intelligence · opportunity discovery",
       systemDesign: {
         overview: "A modular monolith with a hard split between a batch write path on free scheduled compute and a cached read path on one small always-on API. Postgres is the store, the search index and the email queue, so no heavy work ever runs inside a user’s request.",
@@ -590,7 +600,7 @@ export const portfolioData = {
       featured: true,
       domains: ["Web products", "Data & optimization"],
       summary: "One searchable index of student opportunities, crawled daily from company career pages.",
-      proofPoint: "57,000+ open opportunities across 5,100+ companies (9 Dec 2026)",
+      proofPoint: "57,000+ open opportunities across 5,100+ companies (10 Dec 2026)",
       results: {
         kind: "stats",
         items: [
@@ -598,14 +608,13 @@ export const portfolioData = {
           { value: "5,100+", label: "companies" },
           { value: "18", label: "sources" },
         ],
-        asOf: "2026-12-09",
-        note: "Counts shown on aspirova.org, which refreshes them daily: open listings, the companies posting them and the sources crawled.",
+        asOf: "2026-12-10",
+        note: "Rounded down from aspirova.org on 10 Dec 2026: 57,331 open listings, 5,125 companies with open listings and 18 sources. The site refreshes these counts daily, so live numbers will differ.",
         evidence: [{ label: "Live counts on aspirova.org", url: "https://www.aspirova.org" }],
       },
       problemStatement: "Student opportunities — internships, fellowships, research programmes and competitions — are scattered across hundreds of separate company career pages, so the ones that matter are easy to miss entirely.",
       solution: "Built an opportunity almanac that crawls company ATS endpoints daily and indexes every listing into one searchable platform, linking each application back to its original source.",
       keyFeatures: [
-        "57,000+ open opportunities across 5,100+ companies, as of 9 Dec 2026",
         "Automated daily crawlers across 18 sources",
         "Postgres full-text search with a typo-tolerant trigram fallback",
         "Daily digests plus company, closing-soon and saved-search email alerts",
@@ -697,8 +706,16 @@ export const portfolioData = {
         ],
         note: "From the project’s own test suite and labelled fault scenarios.",
         evidence: [
-          { label: "Test commands and results (README)", url: "https://github.com/sohan1611/NetCoop-AI/blob/main/README.md?plain=1#L88-L96" },
-          { label: "117-check QA matrix", url: "https://github.com/sohan1611/NetCoop-AI/blob/main/docs/qa/TEST_MATRIX.md" },
+          {
+            label: "Test commands and results (README)",
+            url: "https://github.com/sohan1611/NetCoop-AI/blob/685145e032becfb073cc5f0ac6a6d06343705a7a/README.md?plain=1#L90-L95",
+            revision: { commit: "685145e032becfb073cc5f0ac6a6d06343705a7a", date: "2026-11-13" },
+          },
+          {
+            label: "117-check QA matrix",
+            url: "https://github.com/sohan1611/NetCoop-AI/blob/685145e032becfb073cc5f0ac6a6d06343705a7a/docs/qa/TEST_MATRIX.md",
+            revision: { commit: "685145e032becfb073cc5f0ac6a6d06343705a7a", date: "2026-11-13" },
+          },
         ],
       },
       team: "BloodCoded",
@@ -710,7 +727,6 @@ export const portfolioData = {
         "Interoperable JSON protocol: TASK, FINDING, QUERY, RESPONSE, ERROR",
         "Weighted confidence scoring with an explicit insufficient-evidence verdict",
         "Normalises renamed fields, mixed units and legacy schema versions",
-        "524 tests and 16/16 labelled fault scenarios passing"
       ],
       technologies: ["Multi-Agent AI", "Network Diagnostics", "Interoperability"],
       githubUrl: "https://github.com/sohan1611/NetCoop-AI",
@@ -788,8 +804,16 @@ export const portfolioData = {
         ],
         note: "Measured on 80 simulated students with planted prerequisite gaps, not with real students.",
         evidence: [
-          { label: "Study design and results (README)", url: "https://github.com/sohan1611/BloodCoded_Agentic/blob/main/README.md?plain=1#L165-L185" },
-          { label: "Ablation report", url: "https://github.com/sohan1611/BloodCoded_Agentic/blob/main/docs/ABLATION.md" },
+          {
+            label: "Study design and results (README)",
+            url: "https://github.com/sohan1611/BloodCoded_Agentic/blob/078612bdd979c16c20fac1527b2df05fe581a093/README.md?plain=1#L167-L187",
+            revision: { commit: "078612bdd979c16c20fac1527b2df05fe581a093", date: "2026-09-16" },
+          },
+          {
+            label: "Ablation report",
+            url: "https://github.com/sohan1611/BloodCoded_Agentic/blob/078612bdd979c16c20fac1527b2df05fe581a093/docs/ABLATION.md",
+            revision: { commit: "078612bdd979c16c20fac1527b2df05fe581a093", date: "2026-09-16" },
+          },
         ],
       },
       team: "BloodCoded",
@@ -801,7 +825,6 @@ export const portfolioData = {
         "Bayesian Knowledge Tracing for live mastery estimates",
         "LLM decisions validated by a deterministic policy guard",
         "Infrastructure faults can never move a student's mastery",
-        "19% fewer attempts to mastery across 80 simulated students"
       ],
       technologies: ["Agentic AI", "Knowledge Tracing", "Adaptive Learning"],
       githubUrl: "https://github.com/sohan1611/BloodCoded_Agentic",
@@ -892,7 +915,11 @@ export const portfolioData = {
         ],
         note: "Measured on the seeded market simulator, not on real sales data.",
         evidence: [
-          { label: "Evaluation summary (README)", url: "https://github.com/sohan1611/OptiVoyage/blob/main/README.md?plain=1#L28" },
+          {
+            label: "Evaluation summary (README)",
+            url: "https://github.com/sohan1611/OptiVoyage/blob/5177f25866118c2cdee7ca5d6e1ebb3ac8cc8693/README.md?plain=1#L28",
+            revision: { commit: "5177f25866118c2cdee7ca5d6e1ebb3ac8cc8693", date: "2026-12-05" },
+          },
         ],
       },
       team: "CodeSageX",
@@ -901,7 +928,6 @@ export const portfolioData = {
       solution: "Built an inventory optimizer that, given a budget, recommends which hotel and flight inventory to pre-buy — destinations, travel weeks, units and selling price — to maximize risk-adjusted profit, and explains the reasoning behind every line of the buy plan.",
       keyFeatures: [
         "Seeded market simulator: 36 destinations, 540 products, 3.13M bookings",
-        "Calibrated demand forecasts: 10.5% WAPE vs 38.7% for a seasonal baseline",
         "Portfolio optimizer that maximizes profit minus a CVaR risk penalty",
         "About 2.3× the profit of buying last year's volume in a simulated backtest",
         "Planning console for buy plans, pricing, buy timing and what-if analysis"
@@ -1273,6 +1299,7 @@ export const portfolioData = {
       verificationUrl: "https://eict.iitr.ac.in/?certificate=verification",
       certificateId: "EICTIITR-STP-MLAI-26-48N2Y",
       verification: "lookup" as const,
+      verificationSteps: "The issuer’s form opens on its home page: choose Short Term Training as the course category, then paste the certificate ID.",
       dateLabel: "1 Jun – 15 Jul 2026",
       status: "Completed",
       certificateFile: "/certificates/eict-iitr-ml-agentic-ai-certificate.jpg",

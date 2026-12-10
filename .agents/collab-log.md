@@ -490,3 +490,15 @@ does not match `:focus-visible`, and `transition-all` elements read as all-trans
 - Codex: case-study screenshot gallery (thumbnails, Previous/Next, arrow keys with wraparound, focus return to the opening trigger, capture date); Download SVG on every diagram (standalone file with palette styles inlined); the diagram transcript is now a visible "Text version" disclosure. EPERM on [slug]/page.tsx again; Claude applied the patch.
 - Claude verified: lint silent, build passes; gallery keyboard/Esc/focus at 375px; all eight diagrams have Download SVG and a text version; smallest diagram label ≈8.6px inline on a 375px phone (≈17px zoomed); downloaded SVG parses and renders standalone; CLS 0 on four pages; live home page ships 256 KB of compressed JS in 13 files, 10 KB HTML. /_next/static revalidation (max-age=0) is deliberate per public/_headers — left as is.
 - Lighthouse via npx was blocked (downloads a package) and the anonymous PageSpeed API was out of quota, so paint timings were not measured.
+
+## 2026-12-10 — Codex (interactive with Sohan)
+- Regression audit R01, R03, R04, R06 slot, R08, R09 and R11.
+- Dated Aspirova’s verified counts and each screenshot, and removed result figures duplicated in key features.
+- Pinned NetCoop AI, CogniFlow and OptiVoyage benchmark evidence to the verified commits and displayed their revision dates.
+- Added optional “My contribution” sections and rail entries for projects and publications, with content left for the owner.
+- Clarified the paper’s SUMO traffic results, Vivado verification and simulation limits.
+- Displayed the IIT Roorkee course category and ID lookup steps in the list and viewer.
+- Described Aspirova’s live index on Home and made the primary email action use mailto, with Gmail as a secondary action.
+- Claude: verified the inputs first: aspirova.org showed 57,331 / 5,125 / 18 on 10 Dec; the home page image shows the 5 Dec counts (55,772 / 4,947 / 18); evidence figures match their README/QA lines; the paper reports Vivado synthesis and RTL simulation only, and page 3 lists 0.01 ped/s for both low and high demand (flagged to Sohan, not edited); the IIT Roorkee page does open a Verify Certificate form (category + ID) in a real browser — not submitted.
+- Claude fixed: routes that set their own `openGraph` (About, Now, Projects, Publications, Certifications, Resume, Contact, the paper) were shipping no og:image; `sharedOpenGraph` in src/lib/page-metadata.ts now restores the site image, name and locale.
+- Claude verified: lint silent, build passes; 18 routes × 320/375/768/1024/1440 with no horizontal overflow; all eight diagrams download a valid SVG, trap focus, close on Esc and return focus at 375px; Ctrl+K finds the certificate and the paper, shows a no-result state, Esc returns focus; copy citation copies the correct author order; all five pinned evidence links return 200; sitemap pages all 200 with canonical, description and one h1; 43 internal links, none broken. Live (warm cache): LCP 0.45–0.52 s on six pages, CLS 0, worst interaction 48 ms.

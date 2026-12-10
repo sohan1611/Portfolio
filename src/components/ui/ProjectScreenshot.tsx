@@ -13,12 +13,21 @@ type GalleryImage = {
   height: number;
   caption: string;
   alt: string;
+  date?: string;
 };
 
-export function ProjectScreenshot({ title, images, date }: {
+function ScreenshotCaption({ image }: { image: GalleryImage }) {
+  return (
+    <>
+      {image.caption}
+      {image.date && <> · {siteCopy.capturedOn} <time dateTime={image.date}>{formatDate(image.date)}</time></>}
+    </>
+  );
+}
+
+export function ProjectScreenshot({ title, images }: {
   title: string;
   images: GalleryImage[];
-  date?: string;
 }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const triggers = useRef<(HTMLButtonElement | null)[]>([]);
@@ -83,38 +92,39 @@ export function ProjectScreenshot({ title, images, date }: {
           </span>
         </button>
         <figcaption className="mt-2 font-mono text-xs text-muted-foreground">
-          <div className="flex items-center justify-between gap-4">
-            <span>{first.caption}</span>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <span><ScreenshotCaption image={first} /></span>
             <span aria-hidden="true">{siteCopy.enlarge}</span>
           </div>
-          {date && (
-            <p className="mt-1">{siteCopy.screenshotsTaken} <time dateTime={date}>{formatDate(date)}</time></p>
-          )}
         </figcaption>
       </figure>
       {thumbnails.length > 0 && (
-        <div className="mt-3 grid grid-cols-3 gap-3">
+        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {thumbnails.map((image, index) => {
             const imageIndex = index + 1;
             return (
-              <button
-                key={image.src}
-                ref={(button) => { triggers.current[imageIndex] = button; }}
-                type="button"
-                aria-label={siteCopy.openScreenshot(image.caption)}
-                className="aspect-[16/10] min-h-11 min-w-11 cursor-zoom-in overflow-hidden rounded-md border border-border bg-surface transition-colors hover:border-primary"
-                onClick={() => openModal(imageIndex)}
-              >
-                <Image
-                  src={image.src}
-                  alt={image.alt}
-                  width={image.width}
-                  height={image.height}
-                  sizes="(min-width: 1280px) 20vw, 33vw"
-                  loading="lazy"
-                  className="size-full object-cover object-top"
-                />
-              </button>
+              <figure key={image.src} className="min-w-0">
+                <button
+                  ref={(button) => { triggers.current[imageIndex] = button; }}
+                  type="button"
+                  aria-label={siteCopy.openScreenshot(image.caption)}
+                  className="block aspect-[16/10] min-h-11 min-w-11 w-full cursor-zoom-in overflow-hidden rounded-md border border-border bg-surface transition-colors hover:border-primary"
+                  onClick={() => openModal(imageIndex)}
+                >
+                  <Image
+                    src={image.src}
+                    alt={image.alt}
+                    width={image.width}
+                    height={image.height}
+                    sizes="(min-width: 1280px) 20vw, (min-width: 640px) 33vw, 50vw"
+                    loading="lazy"
+                    className="size-full object-cover object-top"
+                  />
+                </button>
+                <figcaption className="mt-2 font-mono text-xs wrap-anywhere text-muted-foreground">
+                  <ScreenshotCaption image={image} />
+                </figcaption>
+              </figure>
             );
           })}
         </div>
@@ -146,7 +156,7 @@ export function ProjectScreenshot({ title, images, date }: {
                 sizes="(min-width: 1024px) 64rem, 100vw"
                 className="mx-auto h-auto max-h-[78dvh] w-auto max-w-full rounded border border-border object-contain"
               />
-              <figcaption className="mt-2 font-mono text-xs text-muted-foreground">{currentImage.caption}</figcaption>
+              <figcaption className="mt-2 font-mono text-xs text-muted-foreground"><ScreenshotCaption image={currentImage} /></figcaption>
             </figure>
           </div>
         </DocumentDialog>

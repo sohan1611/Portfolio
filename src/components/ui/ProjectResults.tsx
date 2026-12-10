@@ -10,11 +10,23 @@ export function ProjectResults({ results }: { results: ProjectResultsData }) {
     </>
   );
   const evidenceLinks = evidence && evidence.length > 0 && (
-    <div className="flex flex-wrap items-center gap-x-4">
-      <span className="font-mono text-xs text-muted-foreground">{siteCopy.evidence}</span>
-      {evidence.map(({ label, url }) => (
-        <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="action-secondary text-xs">{label}</a>
-      ))}
+    <div>
+      <div className="flex flex-wrap items-center gap-x-4">
+        <span className="font-mono text-xs text-muted-foreground">{siteCopy.evidence}</span>
+        {evidence.map(({ label, url, revision }) => (
+          <div key={url} className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+            <a href={url} target="_blank" rel="noopener noreferrer" className="action-secondary max-w-full text-xs wrap-anywhere">{label}</a>
+            {revision && (
+              <span className="pb-1 font-mono text-xs text-muted-foreground">
+                {siteCopy.evidenceCommit(revision.commit)} · <time dateTime={revision.date}>{formatDate(revision.date)}</time>
+              </span>
+            )}
+          </div>
+        ))}
+      </div>
+      {evidence.some(({ revision }) => revision) && (
+        <p className="mt-1 text-xs text-muted-foreground">{siteCopy.evidencePinned}</p>
+      )}
     </div>
   );
 

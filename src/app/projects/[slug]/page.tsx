@@ -23,6 +23,7 @@ const demoLabels: Record<DemoAvailability, string> = {
   "Not published": siteCopy.demoNotPublished,
 };
 const overview = { id: "overview", label: siteCopy.overview };
+const contributionSection = { id: "contribution", label: siteCopy.myContribution };
 const resultsSection = { id: "results", label: siteCopy.results };
 const problem = { id: "problem", label: siteCopy.problem };
 const architecture = { id: "system-design", label: siteCopy.systemDesign };
@@ -141,6 +142,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   ).slice(0, 2);
   const sections = [
     overview,
+    ...(project.contribution ? [contributionSection] : []),
     ...(project.results ? [resultsSection] : []),
     problem,
     ...(project.systemDesign ? [architecture] : []),
@@ -154,6 +156,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       width: 1200,
       height: 750,
       caption: siteCopy.screenshotCaption(project.title),
+      date: project.previewImageDate,
       alt: siteCopy.previewAlt(project.title),
     }] : []),
     ...(project.screenshots ?? []),
@@ -212,9 +215,20 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             <SectionHeading>{overview.label}</SectionHeading>
             <p className="mt-3 text-lg font-bold">{project.summary}</p>
             <p className="mt-2 text-muted-foreground">{project.solution}</p>
-            {images.length > 0 && <ProjectScreenshot title={project.title} images={images} date={project.screenshotsDate} />}
+            {images.length > 0 && <ProjectScreenshot title={project.title} images={images} />}
           </Reveal>
         </section>
+        {project.contribution && (
+          <section id={contributionSection.id} className="page-anchor">
+            <Reveal once>
+              <SectionHeading>{contributionSection.label}</SectionHeading>
+              <p className="mt-3 font-bold">{project.contribution.role}</p>
+              <ul className="divide-y divide-border border-b border-border text-muted-foreground">
+                {project.contribution.points.map((point) => <li key={point} className="py-2.5">{point}</li>)}
+              </ul>
+            </Reveal>
+          </section>
+        )}
         {project.results && (
           <section id={resultsSection.id} className="page-anchor">
             <Reveal once>

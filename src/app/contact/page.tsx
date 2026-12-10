@@ -11,8 +11,7 @@ import { pageMetadata } from "@/lib/page-metadata";
 export const metadata = pageMetadata(contactLink);
 
 const { personal } = portfolioData;
-// As on the previous site: opens a Gmail compose window addressed to the owner, in a new tab,
-// for visitors with no mail app set up. The address itself stays a mailto: link.
+// Secondary option for visitors who prefer to compose in Gmail.
 const gmailCompose = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(personal.email)}`;
 const profiles = [
   { label: siteCopy.linkedIn, url: personal.linkedin, icon: <FaLinkedin className="size-5" aria-hidden="true" /> },
@@ -35,9 +34,10 @@ export default function ContactPage() {
                 <a href={`mailto:${personal.email}`} className="action-secondary break-all">{personal.email}</a>
               </dd>
               <dd className="flex min-w-0 flex-wrap gap-x-6 sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:max-w-80 sm:justify-end">
-                <a href={gmailCompose} target="_blank" rel="noopener noreferrer" className="action-primary">
+                <a href={`mailto:${personal.email}`} className="action-primary">
                   <Mail className="size-4" aria-hidden="true" /> {siteCopy.sendEmail}
                 </a>
+                <a href={gmailCompose} target="_blank" rel="noopener noreferrer" className="action-secondary">{siteCopy.openInGmail}</a>
                 <CopyEmailButton />
               </dd>
             </div>

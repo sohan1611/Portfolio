@@ -10,9 +10,11 @@ import { ProjectResults } from "@/components/ui/ProjectResults";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { portfolioData, publicationsLink, siteCopy } from "@/data/portfolio";
+import { sharedOpenGraph } from "@/lib/page-metadata";
 
 const { personal, publications } = portfolioData;
 const abstractSection = { id: "abstract", label: siteCopy.abstract };
+const contributionSection = { id: "contribution", label: siteCopy.myContribution };
 const resultsSection = { id: "results", label: siteCopy.results };
 const methodSection = { id: "method", label: siteCopy.method };
 const figuresSection = { id: "figures", label: siteCopy.figures };
@@ -60,7 +62,8 @@ export async function generateMetadata({ params }: PublicationPageProps): Promis
     title,
     description,
     alternates: { canonical },
-    openGraph: { title, description, type: "article", url: canonical },
+    openGraph: { ...sharedOpenGraph, title, description, type: "article", url: canonical },
+    twitter: { card: "summary_large_image", title, description, images: sharedOpenGraph.images.map(({ url }) => url) },
   };
 }
 
@@ -69,9 +72,10 @@ export default async function PublicationPage({ params }: PublicationPageProps) 
   const publication = publications.find((item) => item.slug === slug);
   if (!publication) notFound();
 
-  const { title, authors, type, status, url, citation, abstract, results, method, figures, limitations, topics } = publication;
+  const { title, authors, type, status, url, citation, abstract, contribution, results, method, figures, limitations, topics } = publication;
   const sections = [
     ...(abstract ? [abstractSection] : []),
+    ...(contribution ? [contributionSection] : []),
     ...(results ? [resultsSection] : []),
     ...(method?.length ? [methodSection] : []),
     ...(figures?.length ? [figuresSection] : []),
@@ -132,6 +136,17 @@ export default async function PublicationPage({ params }: PublicationPageProps) 
             <Reveal once>
               <SectionHeading>{abstractSection.label}</SectionHeading>
               <p className="mt-3 text-muted-foreground">{abstract}</p>
+            </Reveal>
+          </section>
+        )}
+        {contribution && (
+          <section id={contributionSection.id} className="page-anchor">
+            <Reveal once>
+              <SectionHeading>{contributionSection.label}</SectionHeading>
+              <p className="mt-3 font-bold">{contribution.role}</p>
+              <ul className="divide-y divide-border border-b border-border text-muted-foreground">
+                {contribution.points.map((point) => <li key={point} className="py-2.5">{point}</li>)}
+              </ul>
             </Reveal>
           </section>
         )}

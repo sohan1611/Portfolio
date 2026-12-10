@@ -22,6 +22,7 @@ interface Certificate {
   programType?: string;
   verificationUrl?: string;
   certificateId?: string;
+  verificationSteps?: string;
   verification?: "record" | "lookup";
   dateLabel?: string;
   status: string;
@@ -62,12 +63,17 @@ function CertificateThumbnail({ image }: { image?: CertificateVersion }) {
   );
 }
 
-function CertificateIdLine({ certificateId, title }: { certificateId: string; title: string }) {
+function CertificateIdLine({ certificateId, title, verificationSteps }: Pick<Certificate, "certificateId" | "title" | "verificationSteps">) {
+  if (!certificateId) return null;
+
   return (
-    <p className="mt-1 flex flex-wrap items-center gap-x-3 font-mono text-xs text-muted-foreground">
-      <span>{siteCopy.certificateIdLabel} <span className="select-all wrap-anywhere text-foreground">{certificateId}</span></span>
-      <CopyTextButton text={certificateId} label={siteCopy.copyId} ariaLabel={siteCopy.copyCertificateId(title)} />
-    </p>
+    <>
+      <p className="mt-1 flex flex-wrap items-center gap-x-3 font-mono text-xs text-muted-foreground">
+        <span>{siteCopy.certificateIdLabel} <span className="select-all wrap-anywhere text-foreground">{certificateId}</span></span>
+        <CopyTextButton text={certificateId} label={siteCopy.copyId} ariaLabel={siteCopy.copyCertificateId(title)} />
+      </p>
+      {verificationSteps && <p className="text-xs leading-relaxed text-muted-foreground">{verificationSteps}</p>}
+    </>
   );
 }
 
@@ -122,13 +128,13 @@ function CertificateViewer({ certificate, onClose }: { certificate: Certificate;
               </a>
             )}
           </div>
-          {certificate.certificateId && <CertificateIdLine certificateId={certificate.certificateId} title={certificate.title} />}
+          <CertificateIdLine {...certificate} />
           {certificate.verificationUrl ? (
             <div>
               <a href={certificate.verificationUrl} target="_blank" rel="noopener noreferrer" className="action-secondary">
                 {certificate.verification === "lookup" ? siteCopy.openVerificationPage : siteCopy.verifyCertificate}
               </a>
-              {certificate.verification === "lookup" && <p className="text-xs leading-relaxed text-muted-foreground">{siteCopy.verificationLookupNote}</p>}
+              {certificate.verification === "lookup" && !certificate.verificationSteps && <p className="text-xs leading-relaxed text-muted-foreground">{siteCopy.verificationLookupNote}</p>}
             </div>
           ) : <p className="text-sm text-muted-foreground">{siteCopy.noOnlineVerification}</p>}
           {versions.length > 1 && (
@@ -189,7 +195,7 @@ export function Achievements() {
                 <p className="mt-1 text-sm">{certificate.issuer}</p>
                 {certificate.programType && <p className="text-sm text-muted-foreground">{certificate.programType}</p>}
                 {certificate.dateLabel && <p className="text-sm text-muted-foreground">{certificate.dateLabel}</p>}
-                {certificate.certificateId && <CertificateIdLine certificateId={certificate.certificateId} title={certificate.title} />}
+                <CertificateIdLine {...certificate} />
               </div>
               <div className="col-span-2 flex flex-wrap gap-x-3 text-sm md:col-span-1 md:flex-col md:items-end">
                 <div className="flex flex-wrap items-center gap-x-2">
