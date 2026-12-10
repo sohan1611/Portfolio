@@ -32,9 +32,15 @@ export function ProjectScreenshot({ title, images }: {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const triggers = useRef<(HTMLButtonElement | null)[]>([]);
   const openingIndex = useRef(0);
+  const screenshotScroll = useRef<HTMLDivElement>(null);
   const [first, ...thumbnails] = images;
   const currentImage = activeIndex === null ? undefined : images[activeIndex];
   const canNavigate = activeIndex !== null && images.length > 1;
+  const isTall = currentImage && currentImage.height > currentImage.width * 1.25;
+
+  useEffect(() => {
+    if (screenshotScroll.current) screenshotScroll.current.scrollTop = 0;
+  }, [currentImage]);
 
   function openModal(index: number) {
     openingIndex.current = index;
@@ -148,15 +154,38 @@ export function ProjectScreenshot({ title, images }: {
               </div>
             )}
             <figure>
-              <Image
-                src={currentImage.src}
-                alt={currentImage.alt}
-                width={currentImage.width}
-                height={currentImage.height}
-                sizes="(min-width: 1024px) 64rem, 100vw"
-                className="mx-auto h-auto max-h-[78dvh] w-auto max-w-full rounded border border-border object-contain"
-              />
-              <figcaption className="mt-2 font-mono text-xs text-muted-foreground"><ScreenshotCaption image={currentImage} /></figcaption>
+              {isTall ? (
+                <div
+                  ref={screenshotScroll}
+                  role="region"
+                  aria-label={siteCopy.tallScreenshotHint}
+                  tabIndex={0}
+                  style={{ maxWidth: currentImage.width }}
+                  className="mx-auto max-h-[78dvh] overflow-y-auto rounded border border-border"
+                >
+                  <Image
+                    src={currentImage.src}
+                    alt={currentImage.alt}
+                    width={currentImage.width}
+                    height={currentImage.height}
+                    sizes="(min-width: 1024px) 64rem, 100vw"
+                    className="block h-auto w-full"
+                  />
+                </div>
+              ) : (
+                <Image
+                  src={currentImage.src}
+                  alt={currentImage.alt}
+                  width={currentImage.width}
+                  height={currentImage.height}
+                  sizes="(min-width: 1024px) 64rem, 100vw"
+                  className="mx-auto h-auto max-h-[78dvh] w-auto max-w-full rounded border border-border object-contain"
+                />
+              )}
+              <figcaption className="mt-2 font-mono text-xs text-muted-foreground">
+                <ScreenshotCaption image={currentImage} />
+                {isTall && <span className="mt-1 block">{siteCopy.tallScreenshotHint}</span>}
+              </figcaption>
             </figure>
           </div>
         </DocumentDialog>

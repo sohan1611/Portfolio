@@ -103,6 +103,10 @@ request: do not add `main`, `run_worker_first` or Workers Cache. Response header
 so `headers()`, ISR/`revalidate`, image optimization and middleware are unavailable. Metadata
 routes (`robots`, `sitemap`, `icon`, OG images) need `export const dynamic = "force-static"`.
 Images are served as committed (no optimizer): keep photos at most 2048px wide and compressed.
+Workers static assets ignore `Range` and always send the whole file (200, no 206), so Safari will not
+play a plain `<video src>` and Chrome cannot seek one. Project demo videos (`public/project-media/`,
+720p H.264, about 7 MB, faststart) therefore go through `ui/ProjectVideo.tsx`, which downloads the file
+as a Blob on the first click and plays it from memory; never autoplay them, and list chapters.
 Certificate and resume previews are WebP renders of the PDFs' first pages:
 after replacing one of those PDFs, rerun `python scripts/render-pdf-previews.py` (needs pymupdf
 and pillow) and update the dimensions in `src/data/portfolio.ts`.

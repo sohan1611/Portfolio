@@ -10,6 +10,7 @@ import { MaturityLabel } from "@/components/ui/MaturityLabel";
 import { PdfViewerButton } from "@/components/ui/PdfViewerButton";
 import { ProjectResults } from "@/components/ui/ProjectResults";
 import { ProjectScreenshot } from "@/components/ui/ProjectScreenshot";
+import { ProjectVideo } from "@/components/ui/ProjectVideo";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SystemDesign } from "@/components/ui/SystemDesign";
@@ -23,6 +24,7 @@ const demoLabels: Record<DemoAvailability, string> = {
   "Not published": siteCopy.demoNotPublished,
 };
 const overview = { id: "overview", label: siteCopy.overview };
+const demoVideoSection = { id: "demo-video", label: siteCopy.demoVideo };
 const contributionSection = { id: "contribution", label: siteCopy.myContribution };
 const resultsSection = { id: "results", label: siteCopy.results };
 const problem = { id: "problem", label: siteCopy.problem };
@@ -99,6 +101,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
   const canonicalUrl = `${portfolioData.personal.siteUrl}/projects/${project.slug}/`;
 
+  const video = project.demoVideo;
   const projectJsonLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareSourceCode",
@@ -106,6 +109,19 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     description: project.solution,
     url: canonicalUrl,
     codeRepository: project.githubUrl,
+    ...(video
+      ? {
+          subjectOf: {
+            "@type": "VideoObject",
+            name: siteCopy.demoVideoName(project.title),
+            description: video.caption,
+            thumbnailUrl: `${portfolioData.personal.siteUrl}${video.poster}`,
+            contentUrl: `${portfolioData.personal.siteUrl}${video.src}`,
+            uploadDate: video.date,
+            duration: video.duration,
+          },
+        }
+      : {}),
     ...(project.team
       ? {
           author: { "@type": "Organization", name: project.team },
@@ -142,6 +158,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   ).slice(0, 2);
   const sections = [
     overview,
+    ...(video ? [demoVideoSection] : []),
     ...(project.contribution ? [contributionSection] : []),
     ...(project.results ? [resultsSection] : []),
     problem,
@@ -186,6 +203,9 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                   {liveLabel} <ArrowRight size={16} aria-hidden="true" />
                 </a>
               )}
+              {video && (
+                <a href="#demo-video" className="action-secondary">{siteCopy.watchRecordedDemo(video.durationLabel)}</a>
+              )}
               {project.githubUrl ? (
                 <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="action-secondary">{siteCopy.sourceCode}</a>
               ) : <span className="text-sm text-muted-foreground">{siteCopy.sourceNotPublished}</span>}
@@ -218,6 +238,16 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             {images.length > 0 && <ProjectScreenshot title={project.title} images={images} />}
           </Reveal>
         </section>
+        {video && (
+          <section id={demoVideoSection.id} className="page-anchor">
+            <Reveal once>
+              <SectionHeading>{demoVideoSection.label}</SectionHeading>
+              <div className="mt-5">
+                <ProjectVideo title={project.title} video={video} />
+              </div>
+            </Reveal>
+          </section>
+        )}
         {project.contribution && (
           <section id={contributionSection.id} className="page-anchor">
             <Reveal once>

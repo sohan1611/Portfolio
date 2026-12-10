@@ -81,6 +81,20 @@ export type Project = {
   previewImageDate?: string;
   // Extra real product screenshots shown after the home page in the case-study gallery.
   screenshots?: { src: string; width: number; height: number; caption: string; alt: string; date?: string }[];
+  // A recorded walkthrough, used as the archived demo while a live demo is paused. Chapter times were checked against the video's frames.
+  demoVideo?: {
+    src: string;
+    poster: string;
+    width: number;
+    height: number;
+    duration: string; // ISO 8601, for JSON-LD
+    durationLabel: string;
+    sizeLabel: string; // download size shown before loading, e.g. 7.4 MB
+    date: string; // ISO date it was recorded
+    caption: string;
+    sourceUrl: string; // Original file in the project's repository
+    chapters: { start: number; label: string }[]; // Start in seconds
+  };
   systemDesign?: SystemDesign;
   proofPoint?: string;
   // The owner's own role and the parts they built, in their words. Leave unset rather than guess.
@@ -215,6 +229,7 @@ export const siteCopy = {
   closeScreenshot: (title: string) => `Close ${title} screenshot`,
   openScreenshot: (caption: string) => `Open screenshot: ${caption}`,
   capturedOn: "Captured",
+  tallScreenshotHint: "Scroll to see the whole screenshot.",
   previousScreenshot: "Previous",
   nextScreenshot: "Next",
   screenshotPosition: (i: number, n: number) => `${i} of ${n}`,
@@ -263,6 +278,18 @@ export const siteCopy = {
   liveWebsitePaused: (pausedLabel: string) => `Live website (${pausedLabel.charAt(0).toLowerCase()}${pausedLabel.slice(1)})`,
   liveDemo: "Live demo",
   liveDemoPaused: (pausedLabel: string) => `Live demo (${pausedLabel.charAt(0).toLowerCase()}${pausedLabel.slice(1)})`,
+  demoVideo: "Demo video",
+  watchRecordedDemo: (duration: string) => `Watch the recorded demo (${duration})`,
+  demoVideoName: (title: string) => `${title} demo`,
+  videoChapters: "Chapters",
+  videoRecorded: "Recorded",
+  videoNoCaptions: "Narrated. Captions aren’t available yet; the chapters summarise each part.",
+  videoSource: "Original video on GitHub",
+  playDemo: (title: string, duration: string, size: string) => `Play the ${title} demo (${duration}, ${size} download)`,
+  playDemoShort: "Play demo",
+  videoLoading: (percent: number | null) => percent === null ? "Loading video…" : `Loading video… ${percent}%`,
+  videoLoadError: "The video couldn’t load here.",
+  videoDownloadFile: (size: string) => `Download the MP4 (${size})`,
   demoAvailable: "Demo available",
   demoPaused: (pausedLabel: string) => `Demo ${pausedLabel.charAt(0).toLowerCase()}${pausedLabel.slice(1)}`,
   demoPrivate: "Demo private",
@@ -274,6 +301,8 @@ export const siteCopy = {
   education: "Education",
   cgpa: "CGPA",
   engineeringSkills: "Engineering skills",
+  skillsInPractice: "Where these skills show up",
+  skillsInPracticeNote: "Each linked case study names the tool in its system design or overview.",
   interestsAndLearning: "Interests & learning",
   areasOfInterest: "Areas of interest",
   currentlyLearning: "Currently learning",
@@ -422,6 +451,24 @@ export const portfolioData = {
     "Engineering tools": ["Git", "GitHub", "GitHub Actions", "Docker", "Pytest", "Vitest", "Playwright", "Sentry"],
     "AI-assisted development": ["Claude Code", "OpenAI Codex", "Antigravity", "AI-Augmented Engineering", "Rapid Prototyping", "Workflow Automation"],
   },
+  // Selected skills and the case studies that name them in their system design, overview or features.
+  // Only list a project whose page actually names the tool; re-check when a case study changes.
+  skillsInPractice: [
+    { skill: "FastAPI", projects: ["aspirova", "netcoop-ai", "cogniflow", "optivoyage", "apex-intel", "sentineliq"] },
+    { skill: "Next.js", projects: ["aspirova", "cogniflow", "agamani", "apex-intel", "sentineliq", "reality-drift"] },
+    { skill: "React", projects: ["optivoyage"] },
+    { skill: "PostgreSQL", projects: ["aspirova", "optivoyage", "apex-intel", "reality-drift"] },
+    { skill: "Supabase", projects: ["aspirova", "agamani"] },
+    { skill: "LangGraph", projects: ["cogniflow"] },
+    { skill: "Model Context Protocol", projects: ["netcoop-ai"] },
+    { skill: "Gemini API", projects: ["netcoop-ai", "apex-intel", "sentineliq", "reality-drift"] },
+    { skill: "DuckDB", projects: ["optivoyage"] },
+    { skill: "Prisma ORM", projects: ["reality-drift"] },
+    { skill: "MapLibre GL", projects: ["agamani"] },
+    { skill: "Docker", projects: ["optivoyage"] },
+    { skill: "GitHub Actions", projects: ["aspirova"] },
+    { skill: "Cloudflare", projects: ["aspirova"] },
+  ] satisfies { skill: string; projects: Project["slug"][] }[],
   // The previous site's "Interests & Learning" cards.
   interests: ["Artificial Intelligence", "Data Architecture", "Cybersecurity", "Finance", "AI-Assisted Full Stack Development"],
   currentlyLearning: ["Data Structures & Algorithms (DSA)", "Data Architecture", "Artificial Intelligence", "Generative AI", "Cybersecurity", "AI-Assisted Full Stack Development"],
@@ -519,9 +566,9 @@ export const portfolioData = {
   // notice after updating each affected project's demo availability.
   liveDemoNotice: {
     heading: "Some live demos are temporarily offline",
-    message: "Projects deployed on Vercel are paused because of an account issue and will be back on January 2, 2027. Aspirova is not affected and remains live. Browse the published project repositories on GitHub.",
+    message: "Projects deployed on Vercel are paused because of an account issue and are expected back on January 2, 2027. Aspirova is not affected and remains live. Browse the published project repositories on GitHub.",
     linkLabel: "Browse all repositories on GitHub",
-    pausedLabel: "Paused until Jan 2",
+    pausedLabel: "Paused, expected back Jan 2",
   },
   projects: [
     {
@@ -631,6 +678,47 @@ export const portfolioData = {
       title: "NetCoop AI",
       slug: "netcoop-ai",
       previewImage: "/project-previews/netcoop-ai.webp",
+      screenshots: [
+        {
+          src: "/project-screens/netcoop-ai-console.webp",
+          date: "2026-10-31",
+          width: 1280,
+          height: 2300,
+          caption: "Live console after a congestion run: agent pipeline, unified report and the agents’ message bus",
+          alt: "NetCoop AI console with the five-agent pipeline, a diagnostic report concluding link congestion on CORE_RTR_01 at 94% confidence, evidence tiles, the telemetry table, hypotheses, corrective actions and the inter-agent message log",
+        },
+        {
+          src: "/project-screens/netcoop-ai-report.webp",
+          date: "2026-10-31",
+          width: 1555,
+          height: 990,
+          caption: "The same congestion run exported with Print / Save PDF",
+          alt: "Two pages of the exported NetCoop AI root-cause report: root cause, limitations, affected device, evidence, telemetry table, hypothesis confidence and recommended corrective actions",
+        },
+      ],
+      demoVideo: {
+        src: "/project-media/netcoop-ai-demo.mp4",
+        poster: "/project-media/netcoop-ai-demo-poster.webp",
+        width: 1280,
+        height: 720,
+        duration: "PT4M48S",
+        durationLabel: "4:48",
+        sizeLabel: "7.4 MB",
+        date: "2026-11-01",
+        caption: "Narrated walkthrough of the live console, recorded while the demo was online",
+        sourceUrl: "https://github.com/sohan1611/NetCoop-AI/blob/685145e032becfb073cc5f0ac6a6d06343705a7a/docs/demo/NetCoop-AI-demo.mp4",
+        chapters: [
+          { start: 0, label: "Architecture in the README" },
+          { start: 27, label: "Congestion run on the live console" },
+          { start: 60, label: "Diagnostic report: root cause, evidence and hypotheses" },
+          { start: 110, label: "Topology view" },
+          { start: 130, label: "Renamed fields and units are still diagnosed" },
+          { start: 170, label: "Malformed JSON is rejected with a reason" },
+          { start: 180, label: "DNS failure with the infrastructure agent forced to fail" },
+          { start: 220, label: "Insufficient evidence instead of a guess" },
+          { start: 249, label: "16/16 labelled scenarios in the terminal" },
+        ],
+      },
       tagline: "Multi-agent network diagnosis",
       systemDesign: {
         overview: "An asyncio orchestrator runs a fixed pipeline of specialist agents that talk only through a validating message bus. Diagnosis is rule-based and deterministic: an optional LLM may map unknown fields and write a narrative, but it can never change the cause or the confidence.",

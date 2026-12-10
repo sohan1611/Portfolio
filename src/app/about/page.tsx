@@ -10,7 +10,7 @@ import { pageMetadata } from "@/lib/page-metadata";
 
 export const metadata = pageMetadata(aboutLink);
 
-const { about, education, skillGroups, interests, currentlyLearning, aboutAchievements } = portfolioData;
+const { about, education, skillGroups, skillsInPractice, interests, currentlyLearning, aboutAchievements } = portfolioData;
 const sections = [
   { id: "about", label: siteCopy.introduction },
   { id: "education", label: siteCopy.education },
@@ -52,6 +52,27 @@ export default function AboutPage() {
                 <SkillCard key={title} title={title} items={items} icon={skillGroupIcon(title)} />
               ))}
             </div>
+            <h3 className="mt-10 text-lg font-bold">{siteCopy.skillsInPractice}</h3>
+            <p className="text-sm text-muted-foreground">{siteCopy.skillsInPracticeNote}</p>
+            <dl className="mt-3 divide-y divide-border border-y border-border">
+              {skillsInPractice.map(({ skill, projects }) => (
+                <div key={skill} className="grid gap-x-6 py-1.5 sm:grid-cols-[13rem_1fr] sm:items-center">
+                  <dt className="pt-2 font-bold sm:pt-0">{skill}</dt>
+                  <dd className="flex flex-wrap gap-x-5">
+                    {projects.map((slug) => {
+                      const project = portfolioData.projects.find((item) => item.slug === slug);
+                      if (!project) throw new Error(`Unknown project slug in skillsInPractice: ${slug}`);
+
+                      return (
+                        <Link key={slug} href={`/projects/${slug}/`} className="row-link inline-flex min-h-11 items-center">
+                          {project.title}
+                        </Link>
+                      );
+                    })}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </Reveal>
         </section>
         <section id={sections[3].id} className="page-anchor">
