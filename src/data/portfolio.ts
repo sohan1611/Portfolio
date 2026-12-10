@@ -76,6 +76,10 @@ export type Project = {
   tagline: string;
   // 1200x750 screenshot of the project's own home page, shown on the home page cards.
   previewImage?: string;
+  // Extra real product screenshots shown after the home page in the case-study gallery.
+  screenshots?: { src: string; width: number; height: number; caption: string; alt: string }[];
+  // ISO date the extra screenshots were taken.
+  screenshotsDate?: string;
   systemDesign?: SystemDesign;
   proofPoint?: string;
   results?: ProjectResults;
@@ -203,6 +207,11 @@ export const siteCopy = {
   enlargeScreenshot: (title: string) => `Enlarge ${title} screenshot`,
   enlarge: "Enlarge",
   closeScreenshot: (title: string) => `Close ${title} screenshot`,
+  openScreenshot: (caption: string) => `Open screenshot: ${caption}`,
+  screenshotsTaken: "Screenshots taken",
+  previousScreenshot: "Previous",
+  nextScreenshot: "Next",
+  screenshotPosition: (i: number, n: number) => `${i} of ${n}`,
   onThisPage: "On this page",
   overview: "Overview",
   results: "Results",
@@ -218,10 +227,13 @@ export const siteCopy = {
   systemDiagramLabel: "System diagram",
   enlargeDiagram: "Enlarge diagram",
   enlargeDiagramFor: (title: string) => `Enlarge ${title} system diagram`,
+  downloadSvg: "Download SVG",
+  downloadSvgFor: (title: string) => `Download ${title} system diagram as SVG`,
   systemDiagramTitle: (title: string) => `${title} · system diagram`,
   closeDiagram: "Close diagram",
   systemDiagramComponents: "Components",
   systemDiagramConnections: "Connections",
+  diagramTextVersion: "Text version of this diagram",
   systemDiagramLegend: {
     client: "Client",
     service: "Service",
@@ -506,6 +518,12 @@ export const portfolioData = {
       title: "Aspirova",
       slug: "aspirova",
       previewImage: "/project-previews/aspirova.webp",
+      screenshots: [
+        { src: "/project-screens/aspirova-search.webp", width: 1440, height: 900, caption: "Searching internships for “machine learning”: filters, location and best matches", alt: "Aspirova internships page with a machine learning search, filter chips and matching listings" },
+        { src: "/project-screens/aspirova-calendar.webp", width: 1440, height: 900, caption: "Hiring calendar: official and tentative registration windows, with programmes open now", alt: "Aspirova hiring calendar with category filters and cards for programmes closing soon" },
+        { src: "/project-screens/aspirova-listing.webp", width: 1440, height: 900, caption: "A listing links back to the employer’s own careers page, with its source and verification shown", alt: "Aspirova listing page for an Apple machine learning internship with an Apply at the source button" },
+      ],
+      screenshotsDate: "2026-12-10",
       tagline: "Career intelligence · opportunity discovery",
       systemDesign: {
         overview: "A modular monolith with a hard split between a batch write path on free scheduled compute and a cached read path on one small always-on API. Postgres is the store, the search index and the email queue, so no heavy work ever runs inside a user’s request.",

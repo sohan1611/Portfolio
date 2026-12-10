@@ -148,6 +148,16 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     related,
   ];
   const liveLabel = paused ? siteCopy.liveWebsitePaused(liveDemoNotice.pausedLabel) : siteCopy.liveWebsite;
+  const images = [
+    ...(project.previewImage ? [{
+      src: project.previewImage,
+      width: 1200,
+      height: 750,
+      caption: siteCopy.screenshotCaption(project.title),
+      alt: siteCopy.previewAlt(project.title),
+    }] : []),
+    ...(project.screenshots ?? []),
+  ];
 
   return (
     <div className="page-shell page-with-rail">
@@ -202,7 +212,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             <SectionHeading>{overview.label}</SectionHeading>
             <p className="mt-3 text-lg font-bold">{project.summary}</p>
             <p className="mt-2 text-muted-foreground">{project.solution}</p>
-            {project.previewImage && <ProjectScreenshot src={project.previewImage} title={project.title} />}
+            {images.length > 0 && <ProjectScreenshot title={project.title} images={images} date={project.screenshotsDate} />}
           </Reveal>
         </section>
         {project.results && (

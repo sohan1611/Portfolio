@@ -1,59 +1,156 @@
 "use client";
 
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { siteCopy } from "@/data/portfolio";
+import { formatDate } from "@/lib/format-date";
 import { DocumentDialog } from "./DocumentDialog";
 
-export function ProjectScreenshot({ src, title }: { src: string; title: string }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const trigger = useRef<HTMLButtonElement>(null);
+type GalleryImage = {
+  src: string;
+  width: number;
+  height: number;
+  caption: string;
+  alt: string;
+};
+
+export function ProjectScreenshot({ title, images, date }: {
+  title: string;
+  images: GalleryImage[];
+  date?: string;
+}) {
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const triggers = useRef<(HTMLButtonElement | null)[]>([]);
+  const openingIndex = useRef(0);
+  const [first, ...thumbnails] = images;
+  const currentImage = activeIndex === null ? undefined : images[activeIndex];
+  const canNavigate = activeIndex !== null && images.length > 1;
+
+  function openModal(index: number) {
+    openingIndex.current = index;
+    setActiveIndex(index);
+  }
+
   const closeModal = useCallback(() => {
-    setIsOpen(false);
-    trigger.current?.focus({ preventScroll: true });
+    setActiveIndex(null);
+    triggers.current[openingIndex.current]?.focus({ preventScroll: true });
   }, []);
-  const caption = siteCopy.screenshotCaption(title);
-  const alt = siteCopy.previewAlt(title);
+
+  const move = useCallback((step: number) => {
+    setActiveIndex((index) =>
+      index === null ? null : (index + step + images.length) % images.length,
+    );
+  }, [images.length]);
+
+  useEffect(() => {
+    if (!canNavigate) return;
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+
+      event.preventDefault();
+      move(event.key === "ArrowLeft" ? -1 : 1);
+    }
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [canNavigate, move]);
+
+  if (!first) return null;
 
   return (
-    <figure className="mt-5">
-      <button
-        ref={trigger}
-        type="button"
-        aria-label={siteCopy.enlargeScreenshot(title)}
-        className="group block w-full cursor-zoom-in rounded-md text-left"
-        onClick={() => setIsOpen(true)}
-      >
-        <span className="block aspect-[16/10] overflow-hidden rounded-md border border-border bg-surface transition-colors group-hover:border-primary">
-          <Image
-            src={src}
-            alt={alt}
-            width={1200}
-            height={750}
-            sizes="(min-width: 1280px) 60vw, 100vw"
-            loading="eager"
-            className="size-full object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-          />
-        </span>
-      </button>
-      <figcaption className="mt-2 flex items-center justify-between gap-4 font-mono text-xs text-muted-foreground">
-        <span>{caption}</span>
-        <span aria-hidden="true">{siteCopy.enlarge}</span>
-      </figcaption>
-      {isOpen && (
-        <DocumentDialog title={caption} closeLabel={siteCopy.closeScreenshot(title)} onClose={closeModal}>
-          <div className="p-3 sm:p-5">
+    <div className="mt-5">
+      <figure>
+        <button
+          ref={(button) => { triggers.current[0] = button; }}
+          type="button"
+          aria-label={siteCopy.enlargeScreenshot(title)}
+          className="group block min-h-11 w-full cursor-zoom-in rounded-md text-left"
+          onClick={() => openModal(0)}
+        >
+          <span className="block aspect-[16/10] overflow-hidden rounded-md border border-border bg-surface transition-colors group-hover:border-primary">
             <Image
-              src={src}
-              alt={alt}
-              width={1200}
-              height={750}
-              sizes="(min-width: 1024px) 64rem, 100vw"
-              className="mx-auto h-auto max-h-[78dvh] w-auto max-w-full rounded border border-border object-contain"
+              src={first.src}
+              alt={first.alt}
+              width={first.width}
+              height={first.height}
+              sizes="(min-width: 1280px) 60vw, 100vw"
+              loading="eager"
+              className="size-full object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             />
+          </span>
+        </button>
+        <figcaption className="mt-2 font-mono text-xs text-muted-foreground">
+          <div className="flex items-center justify-between gap-4">
+            <span>{first.caption}</span>
+            <span aria-hidden="true">{siteCopy.enlarge}</span>
+          </div>
+          {date && (
+            <p className="mt-1">{siteCopy.screenshotsTaken} <time dateTime={date}>{formatDate(date)}</time></p>
+          )}
+        </figcaption>
+      </figure>
+      {thumbnails.length > 0 && (
+        <div className="mt-3 grid grid-cols-3 gap-3">
+          {thumbnails.map((image, index) => {
+            const imageIndex = index + 1;
+            return (
+              <button
+                key={image.src}
+                ref={(button) => { triggers.current[imageIndex] = button; }}
+                type="button"
+                aria-label={siteCopy.openScreenshot(image.caption)}
+                className="aspect-[16/10] min-h-11 min-w-11 cursor-zoom-in overflow-hidden rounded-md border border-border bg-surface transition-colors hover:border-primary"
+                onClick={() => openModal(imageIndex)}
+              >
+                <Image
+                  src={image.src}
+                  alt={image.alt}
+                  width={image.width}
+                  height={image.height}
+                  sizes="(min-width: 1280px) 20vw, 33vw"
+                  loading="lazy"
+                  className="size-full object-cover object-top"
+                />
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {currentImage && activeIndex !== null && (
+        <DocumentDialog title={currentImage.caption} closeLabel={siteCopy.closeScreenshot(title)} onClose={closeModal}>
+          <div className="p-3 sm:p-5">
+            {canNavigate && (
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <button type="button" className="action-primary min-h-11" onClick={() => move(-1)}>
+                  <ChevronLeft size={16} aria-hidden="true" />
+                  {siteCopy.previousScreenshot}
+                </button>
+                <span aria-live="polite" className="font-mono text-xs text-muted-foreground">
+                  {siteCopy.screenshotPosition(activeIndex + 1, images.length)}
+                </span>
+                <button type="button" className="action-primary min-h-11" onClick={() => move(1)}>
+                  {siteCopy.nextScreenshot}
+                  <ChevronRight size={16} aria-hidden="true" />
+                </button>
+              </div>
+            )}
+            <figure>
+              <Image
+                src={currentImage.src}
+                alt={currentImage.alt}
+                width={currentImage.width}
+                height={currentImage.height}
+                sizes="(min-width: 1024px) 64rem, 100vw"
+                className="mx-auto h-auto max-h-[78dvh] w-auto max-w-full rounded border border-border object-contain"
+              />
+              <figcaption className="mt-2 font-mono text-xs text-muted-foreground">{currentImage.caption}</figcaption>
+            </figure>
           </div>
         </DocumentDialog>
       )}
-    </figure>
+    </div>
   );
 }

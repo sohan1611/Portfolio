@@ -345,47 +345,58 @@ export function SystemDiagram({ diagram, title }: { diagram: SystemDiagramData; 
   }
 
   return (
-    <figure className="mt-5">
-      <DiagramViewer
-        title={title}
-        naturalWidth={width}
-        enlarged={renderSvg("system-diagram-arrow-lg", { width: "100%", height: "auto" })}
-      >
-        <div role="region" aria-label={siteCopy.systemDiagramLabel} tabIndex={0} className="overflow-x-auto">
-          {renderSvg("system-diagram-arrow", { minWidth: Math.round(width * 0.82), maxWidth: Math.round(width * 1.3) })}
-        </div>
-        <p className="mt-2 font-mono text-xs text-muted-foreground md:hidden">{siteCopy.systemDiagramScrollHint}</p>
-      </DiagramViewer>
-      <ul role="list" className="mt-3 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs text-muted-foreground">
-        {legendEntries.map((entry) => (
-          <li key={entry} className="flex items-center gap-2">
-            <LegendSwatch entry={entry} />
-            {legend[entry]}
-          </li>
-        ))}
-      </ul>
-      <figcaption className="mt-3 font-mono text-xs text-muted-foreground">{siteCopy.systemDiagramCaption}</figcaption>
-      <div className="sr-only">
-        <p>{siteCopy.systemDiagramComponents}</p>
-        <ul>
-          {nodes.map(({ id, label, sub, dormant }) => {
-            const detail = sub?.filter(Boolean).join(" ");
-            return (
-              <li key={id}>
-                {label}{detail && ` — ${detail}`}{dormant && `, ${legend.dormant.toLowerCase()}`}
-              </li>
-            );
-          })}
-        </ul>
-        <p>{siteCopy.systemDiagramConnections}</p>
-        <ul>
-          {edges.map(({ edge, key, fromLabel, toLabel }) => (
-            <li key={key}>
-              {fromLabel} → {toLabel}{edge.label && `: ${edge.label}`}{edge.async && ` (${legend.async.toLowerCase()})`}
+    <>
+      <figure className="mt-5">
+        <DiagramViewer
+          title={title}
+          naturalWidth={width}
+          enlarged={renderSvg("system-diagram-arrow-lg", { width: "100%", height: "auto" })}
+        >
+          <div role="region" aria-label={siteCopy.systemDiagramLabel} tabIndex={0} className="overflow-x-auto">
+            {renderSvg("system-diagram-arrow", { minWidth: Math.round(width * 0.82), maxWidth: Math.round(width * 1.3) })}
+          </div>
+          <p className="mt-2 font-mono text-xs text-muted-foreground md:hidden">{siteCopy.systemDiagramScrollHint}</p>
+        </DiagramViewer>
+        <ul role="list" className="mt-3 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs text-muted-foreground">
+          {legendEntries.map((entry) => (
+            <li key={entry} className="flex items-center gap-2">
+              <LegendSwatch entry={entry} />
+              {legend[entry]}
             </li>
           ))}
         </ul>
-      </div>
-    </figure>
+        <figcaption className="mt-3 font-mono text-xs text-muted-foreground">{siteCopy.systemDiagramCaption}</figcaption>
+      </figure>
+      <details className="mt-3 text-sm">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center font-mono text-xs text-primary">
+          {siteCopy.diagramTextVersion}
+        </summary>
+        <div className="space-y-4 md:grid md:grid-cols-2 md:gap-6 md:space-y-0">
+          <div>
+            <h3 className="text-sm font-bold">{siteCopy.systemDiagramComponents}</h3>
+            <ul role="list" className="mt-1 space-y-1 text-muted-foreground">
+              {nodes.map(({ id, label, sub, dormant }) => {
+                const detail = sub?.filter(Boolean).join(" ");
+                return (
+                  <li key={id}>
+                    {label}{detail && ` — ${detail}`}{dormant && `, ${legend.dormant.toLowerCase()}`}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+          <div>
+            <h3 className="text-sm font-bold">{siteCopy.systemDiagramConnections}</h3>
+            <ul role="list" className="mt-1 space-y-1 text-muted-foreground">
+              {edges.map(({ edge, key, fromLabel, toLabel }) => (
+                <li key={key}>
+                  {fromLabel} → {toLabel}{edge.label && `: ${edge.label}`}{edge.async && ` (${legend.async.toLowerCase()})`}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </details>
+    </>
   );
 }
